@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { RdtButton } from "@/components/sensory/RdtUI";
 import {
   SectionHero,
@@ -19,12 +20,10 @@ import {
 } from "@/components/sensory/RdtSectionsC";
 
 export default function SensorySeeker() {
+  const navigate = useNavigate();
+
   const handleCheckout = () => {
-    window.open(
-      "https://go.modernmomuniversity.com/adhd-toolkit-with-order-bump",
-      "_blank",
-      "noopener,noreferrer",
-    );
+    navigate({ to: "/checkout" });
   };
 
   const heroCtaRef = useRef<HTMLDivElement>(null);

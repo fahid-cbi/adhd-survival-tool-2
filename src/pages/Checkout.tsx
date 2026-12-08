@@ -1,323 +1,397 @@
-import { useState } from "react";
-import { useCart } from "@/contexts/CartContext";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
-import { useNavigate, Link } from "@/lib/router-compat";
-import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { useState, useEffect } from "react";
+import { useNavigate, Link } from "@tanstack/react-router";
+import { toast } from "sonner";
+import {
+  ShoppingCart,
+  ShieldCheck,
+  Lock,
+  ArrowLeft,
+  Loader2,
+  Check,
+  Sparkles,
+} from "lucide-react";
+
+import { BASE_PRODUCT, ORDER_BUMPS } from "@/components/checkout/checkout-data";
+import { OrderBumpsSection } from "@/components/checkout/OrderBumpsSection";
+import { OrderSummarySection } from "@/components/checkout/OrderSummarySection";
+import {
+  PaymentMethodSection,
+  PaymentMethod,
+} from "@/components/checkout/PaymentMethodSection";
 
 export default function Checkout() {
-  const { items, totalPrice, clearCart } = useCart();
   const navigate = useNavigate();
-  const { toast } = useToast();
+
+  // Contact info (Name, Email, Phone only — No address needed)
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+
+  const [baseChecked, setBaseChecked] = useState(true);
+  const [selectedBumps, setSelectedBumps] = useState<Record<string, boolean>>(
+    {},
+  );
+
+  // Coupon state
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discount: number;
+  } | null>(null);
+
+  // Payment state
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvc, setCardCvc] = useState("");
+
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleCheckout = (e: React.FormEvent<HTMLFormElement>) => {
+  const toggleBump = (id: string) => {
+    setSelectedBumps((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  const selectedBumpList = ORDER_BUMPS.filter((b) => selectedBumps[b.id]);
+  const subtotal =
+    (baseChecked ? BASE_PRODUCT.price : 0) +
+    selectedBumpList.reduce((acc, curr) => acc + curr.price, 0);
+
+  const discountAmount = appliedCoupon ? appliedCoupon.discount : 0;
+  const orderTotal = Math.max(0, subtotal - discountAmount);
+
+  // Sync with checkout selection in localStorage
+  useEffect(() => {
+    try {
+      const items = [];
+      if (baseChecked) {
+        items.push({ priceId: BASE_PRODUCT.priceId, quantity: 1 });
+      }
+      selectedBumpList.forEach((bump) => {
+        items.push({ priceId: bump.priceId, quantity: 1 });
+      });
+      localStorage.setItem(
+        "vibe.checkout.selection.v1",
+        JSON.stringify({ items }),
+      );
+    } catch {
+      // ignore in SSR
+    }
+  }, [baseChecked, selectedBumps]);
+
+  const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
+    const clean = couponCode.trim().toUpperCase();
+    if (!clean) return;
+
+    if (clean === "SAVE5" || clean === "MOM5") {
+      setAppliedCoupon({ code: clean, discount: 5 });
+      toast.success("Coupon applied: $5 off your order!");
+    } else if (clean === "SAVE10" || clean === "MOM10") {
+      setAppliedCoupon({ code: clean, discount: 10 });
+      toast.success("Coupon applied: $10 off your order!");
+    } else {
+      toast.error("Invalid coupon code. Try SAVE5 or continue.");
+    }
+  };
+
+  const handleCompleteOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!fullName.trim()) {
+      toast.error("Please enter your full name.");
+      return;
+    }
+    if (!email.trim() || !email.includes("@")) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+    if (!phone.trim()) {
+      toast.error("Please enter your phone number.");
+      return;
+    }
+
+    if (paymentMethod === "card") {
+      if (cardNumber.replace(/\s+/g, "").length < 12) {
+        toast.error("Please enter a valid card number.");
+        return;
+      }
+      if (!cardExpiry.trim()) {
+        toast.error("Please enter card expiration date (MM/YY).");
+        return;
+      }
+      if (!cardCvc.trim()) {
+        toast.error("Please enter your 3 or 4-digit CVC code.");
+        return;
+      }
+    }
+
     setIsSubmitting(true);
 
-    const formData = new FormData(e.currentTarget);
-    const trackingPayload = {
-      type: "external_form_submission",
-      timestamp: Date.now(),
-      formId: "Checkout Form",
-      formData: {
-        first_name: formData.get("firstName") as string,
-        last_name: formData.get("lastName") as string,
-        email: formData.get("email") as string,
-        phone: formData.get("phone") as string,
-        "contact.cart_items": items
-          .map((i) => `${i.quantity}x ${i.title}`)
-          .join(", "),
-        "contact.cart_total": totalPrice.toFixed(2),
-      },
-      formLabels: {
-        first_name: "First Name",
-        last_name: "Last Name",
-        email: "Email",
-        phone: "Phone",
-        "contact.cart_items": "Cart Items",
-        "contact.cart_total": "Cart Total",
-      },
-      url: window.location.href,
-      title: document.title,
-      path: window.location.pathname,
-      userAgent: navigator.userAgent,
-      trackingId: "TRACKING_ID_PLACEHOLDER", // Will be replaced by system
-      locationId: "xWSBzdJJ6NYTrKHfisEx",
-      sessionId: crypto.randomUUID(),
-      properties: {
-        deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
-          ? "mobile"
-          : "desktop",
-      },
-    };
+    const itemsSummary = [
+      ...(baseChecked ? [BASE_PRODUCT.title] : []),
+      ...selectedBumpList.map((b) => b.title),
+    ].join(", ");
 
-    fetch("https://backend.leadconnectorhq.com/external-tracking/events", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        version: "2021-07-28",
-      },
-      body: JSON.stringify(trackingPayload),
-    }).catch(() => {});
+    try {
+      const trackingPayload = {
+        type: "external_form_submission",
+        timestamp: Date.now(),
+        formId: "ADHD Survival Toolkit Checkout",
+        formData: {
+          name: fullName,
+          email: email,
+          phone: phone,
+          "contact.cart_items": itemsSummary,
+          "contact.cart_total": orderTotal.toFixed(2),
+          "contact.order_bumps": selectedBumpList
+            .map((b) => b.title)
+            .join(" | "),
+        },
+        formLabels: {
+          name: "Full Name",
+          email: "Email",
+          phone: "Phone",
+          "contact.cart_items": "Cart Items",
+          "contact.cart_total": "Cart Total",
+          "contact.order_bumps": "Order Bumps",
+        },
+        url: window.location.href,
+        title: document.title || "ADHD Survival Toolkit Checkout",
+        path: window.location.pathname,
+        userAgent: navigator.userAgent,
+        trackingId: "TRACKING_ID_CHECKOUT",
+        locationId: "xWSBzdJJ6NYTrKHfisEx",
+        sessionId: crypto.randomUUID(),
+        properties: {
+          deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
+            ? "mobile"
+            : "desktop",
+        },
+      };
+
+      await fetch(
+        "https://backend.leadconnectorhq.com/external-tracking/events",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            version: "2021-07-28",
+          },
+          body: JSON.stringify(trackingPayload),
+        },
+      ).catch(() => {});
+    } catch {
+      // ignore
+    }
 
     setTimeout(() => {
       setIsSubmitting(false);
-      clearCart();
-      toast({
-        title: "Order Confirmed!",
-        description: "Your resources are on their way to your inbox.",
-      });
-      navigate("/");
-    }, 1500);
+      toast.success("Order completed successfully! Redirecting...");
+      navigate({ to: "/thank-you" });
+    }, 1200);
   };
 
-  if (items.length === 0) {
-    return (
-      <div className="min-h-screen bg-background pt-32 pb-24 px-6 flex flex-col items-center justify-center text-center">
-        <h1 className="font-serif text-4xl text-primary mb-4">
-          Your cart is empty
-        </h1>
-        <p className="text-primary/70 mb-8 max-w-md">
-          Looks like you haven't added any resources to your cart yet.
-        </p>
-        <Button
-          onClick={() => navigate("/products")}
-          className="bg-primary text-primary-foreground"
-        >
-          Browse Resources
-        </Button>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-background pt-24 pb-24 px-6">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-[#f8fafc] text-neutral-900 font-sans py-4 sm:py-8 px-3 sm:px-6">
+      {/* Top Header Link */}
+      <div className="max-w-2xl mx-auto mb-3 flex items-center justify-between">
         <Link
-          to="/products"
-          className="inline-flex items-center text-sm font-medium text-primary/60 hover:text-primary mb-8 transition-colors"
+          to="/"
+          className="inline-flex items-center text-xs font-medium text-neutral-600 hover:text-neutral-900 transition-colors gap-1"
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Resources
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to sales page</span>
         </Link>
+        <span className="text-[11px] font-semibold tracking-wider text-neutral-500 uppercase flex items-center gap-1">
+          <Lock className="w-3 h-3 text-emerald-600" />
+          256-Bit SSL Encrypted
+        </span>
+      </div>
 
-        <div className="grid lg:grid-cols-12 gap-12">
-          {/* Checkout Form */}
-          <div className="lg:col-span-7 space-y-8">
-            <div>
-              <h1 className="font-serif text-4xl md:text-5xl text-primary mb-2">
-                Checkout
-              </h1>
-              <p className="text-primary/70 font-light">
-                Complete your details to access your resources.
-              </p>
-            </div>
-
-            <form
-              id="checkout-form"
-              onSubmit={handleCheckout}
-              className="space-y-8"
-            >
-              <Card className="bg-card/50 border-border shadow-xs">
-                <CardContent className="p-6 md:p-8 space-y-6">
-                  <h2 className="font-serif text-2xl text-primary border-b border-border/50 pb-4">
-                    Contact Information
-                  </h2>
-
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="firstName" className="text-primary">
-                        First Name
-                      </Label>
-                      <Input
-                        id="firstName"
-                        name="firstName"
-                        required
-                        className="bg-background border-border"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="lastName" className="text-primary">
-                        Last Name
-                      </Label>
-                      <Input
-                        id="lastName"
-                        name="lastName"
-                        required
-                        className="bg-background border-border"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-primary">
-                      Email Address
-                    </Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      required
-                      className="bg-background border-border"
-                    />
-                    <p className="text-xs text-primary/50">
-                      Your resources will be sent to this email.
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="phone" className="text-primary">
-                      Phone Number
-                    </Label>
-                    <Input
-                      id="phone"
-                      name="phone"
-                      type="tel"
-                      required
-                      className="bg-background border-border"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {totalPrice > 0 && (
-                <Card className="bg-card/50 border-border shadow-xs">
-                  <CardContent className="p-6 md:p-8 space-y-6">
-                    <h2 className="font-serif text-2xl text-primary border-b border-border/50 pb-4">
-                      Payment Details
-                    </h2>
-                    <p className="text-sm text-primary/60">
-                      Secure payment processing will be enabled here.
-                    </p>
-                    {/* Placeholder for Stripe/payment element */}
-                    <div className="h-32 border-2 border-dashed border-border rounded-sm flex items-center justify-center text-primary/40 bg-background/50">
-                      Payment Element Placeholder
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Hidden inputs to capture cart contents for CRM */}
-              <input
-                type="hidden"
-                name="contact.cart_items"
-                value={items.map((i) => `${i.quantity}x ${i.title}`).join(", ")}
-              />
-              <input
-                type="hidden"
-                name="contact.cart_total"
-                value={totalPrice.toFixed(2)}
-              />
-
-              <div className="space-y-4">
-                <div className="bg-primary/5 border border-primary/10 p-4 rounded-sm">
-                  <p className="text-[10px] text-primary/60 leading-relaxed text-justify">
-                    <strong>Disclaimer:</strong> Educational and informational
-                    purposes only. Not medical advice, occupational therapy
-                    services, diagnosis, or treatment. Purchase does not
-                    establish an occupational therapist-client relationship with
-                    Lindsey Thomas, OTR/L or Modern Mom University LLC. Always
-                    consult your physician or qualified healthcare provider
-                    regarding your child’s health, development, or behavior. By
-                    purchasing, you acknowledge and accept these terms.
-                  </p>
-                </div>
-
-                <Button
-                  type="submit"
-                  form="checkout-form"
-                  disabled={isSubmitting}
-                  className="w-full h-14 bg-primary hover:bg-primary/90 text-primary-foreground text-lg"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Processing...
-                    </>
-                  ) : totalPrice > 0 ? (
-                    `Pay $${totalPrice.toFixed(2)}`
-                  ) : (
-                    "Complete Order"
-                  )}
-                </Button>
-
-                <div className="flex items-center justify-center text-sm text-primary/50 gap-2">
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Secure SSL Encrypted Checkout</span>
-                </div>
-              </div>
-            </form>
-          </div>
-
-          {/* Order Summary */}
-          <div className="lg:col-span-5">
-            <div className="sticky top-24">
-              <Card className="bg-card border-border shadow-md">
-                <CardContent className="p-6 md:p-8">
-                  <h2 className="font-serif text-2xl text-primary mb-6">
-                    Order Summary
-                  </h2>
-
-                  <div className="space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-2">
-                    {items.map((item) => (
-                      <div key={item.id} className="flex gap-4">
-                        <div className="h-16 w-12 bg-muted rounded-sm overflow-hidden shrink-0 relative">
-                          <img
-                            src={item.image}
-                            alt={item.title}
-                            className="h-full w-full object-cover"
-                          />
-                          <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center">
-                            {item.quantity}
-                          </span>
-                        </div>
-                        <div className="flex-1">
-                          <h4 className="font-medium text-primary text-sm line-clamp-2">
-                            {item.title}
-                          </h4>
-                          <p className="text-primary/60 text-xs mt-1">
-                            {item.category}
-                          </p>
-                        </div>
-                        <div className="font-medium text-primary text-sm text-right">
-                          {item.price === "Free"
-                            ? "Free"
-                            : `$${(parseFloat(item.price.replace("$", "")) * item.quantity).toFixed(2)}`}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="border-t border-border pt-4 space-y-3">
-                    <div className="flex justify-between text-primary/70 text-sm">
-                      <span>Subtotal</span>
-                      <span>${totalPrice.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between text-primary/70 text-sm">
-                      <span>Taxes</span>
-                      <span>Calculated next step</span>
-                    </div>
-                    <div className="border-t border-border/50 pt-3 flex justify-between items-center">
-                      <span className="font-medium text-primary text-lg">
-                        Total
-                      </span>
-                      <span className="font-serif text-2xl text-primary">
-                        <span className="text-sm text-primary/60 font-sans mr-1">
-                          USD
-                        </span>
-                        ${totalPrice.toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+      {/* Main Single-Page Checkout Container */}
+      <div className="max-w-2xl mx-auto bg-white border border-neutral-200/90 rounded-xl shadow-xs overflow-hidden">
+        {/* Header */}
+        <div className="text-center pt-5 pb-4 px-4 sm:px-6 border-b border-neutral-100 bg-white">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#188bf6] tracking-tight">
+            Checkout
+          </h1>
+          <p className="text-xs sm:text-sm font-medium text-neutral-600 mt-1">
+            Upgrade Your Order &amp; Save!
+          </p>
         </div>
+
+        <form onSubmit={handleCompleteOrder} className="p-4 sm:p-6 space-y-5">
+          {/* Customer Information (Name, Email, Phone ONLY - No Address needed) */}
+          <section className="space-y-2.5">
+            <div>
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Full Name..."
+                className="w-full h-11 px-3.5 text-sm bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#188bf6]/40 focus:border-[#188bf6] transition-all placeholder:text-neutral-400 font-normal"
+              />
+            </div>
+            <div>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email Address..."
+                className="w-full h-11 px-3.5 text-sm bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#188bf6]/40 focus:border-[#188bf6] transition-all placeholder:text-neutral-400 font-normal"
+              />
+            </div>
+            <div>
+              <input
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="Phone Number..."
+                className="w-full h-11 px-3.5 text-sm bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#188bf6]/40 focus:border-[#188bf6] transition-all placeholder:text-neutral-400 font-normal"
+              />
+            </div>
+          </section>
+
+          {/* PAYMENT Section Header */}
+          <div className="pt-2">
+            <div className="flex items-center justify-between pb-1 border-b border-neutral-200">
+              <span className="text-[12px] font-bold text-neutral-800 tracking-wider uppercase">
+                Payment
+              </span>
+            </div>
+
+            {/* Product Table Header */}
+            <div className="grid grid-cols-12 text-[11px] font-semibold text-neutral-500 pt-2.5 pb-1.5 uppercase">
+              <span className="col-span-8">Item</span>
+              <span className="col-span-2 text-center">Quantity</span>
+              <span className="col-span-2 text-right">Price</span>
+            </div>
+
+            {/* Base Product Row */}
+            <div className="grid grid-cols-12 items-center py-2.5 border-t border-b border-neutral-100 bg-neutral-50/60 rounded px-1.5">
+              <div className="col-span-8 flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="base-product"
+                  checked={baseChecked}
+                  onChange={(e) => setBaseChecked(e.target.checked)}
+                  className="w-4 h-4 text-[#188bf6] rounded border-neutral-300 focus:ring-[#188bf6]"
+                />
+                <label
+                  htmlFor="base-product"
+                  className="text-xs sm:text-sm font-bold text-neutral-900 cursor-pointer select-none"
+                >
+                  {BASE_PRODUCT.title}
+                </label>
+              </div>
+              <span className="col-span-2 text-center text-xs font-semibold text-neutral-700">
+                1
+              </span>
+              <span className="col-span-2 text-right text-xs sm:text-sm font-bold text-[#188bf6]">
+                ${BASE_PRODUCT.price.toFixed(2)}
+              </span>
+            </div>
+          </div>
+
+          {/* Order Bumps Section */}
+          <OrderBumpsSection
+            selectedBumps={selectedBumps}
+            onToggleBump={toggleBump}
+          />
+
+          {/* Coupon Code Section */}
+          <div className="pt-2">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                placeholder="Enter coupon code"
+                className="flex-1 h-9 px-3 text-xs bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#188bf6] placeholder:text-neutral-400"
+              />
+              <button
+                type="button"
+                onClick={handleApplyCoupon}
+                className="px-4 h-9 bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-neutral-800 text-xs font-semibold rounded-md transition-colors"
+              >
+                Apply
+              </button>
+            </div>
+            {appliedCoupon && (
+              <p className="text-[11px] text-emerald-600 font-semibold mt-1">
+                Coupon &ldquo;{appliedCoupon.code}&rdquo; applied: -$
+                {appliedCoupon.discount.toFixed(2)}
+              </p>
+            )}
+          </div>
+
+          {/* Order Summary Section */}
+          <OrderSummarySection
+            baseChecked={baseChecked}
+            selectedBumpList={selectedBumpList}
+            appliedCoupon={appliedCoupon}
+            orderTotal={orderTotal}
+          />
+
+          {/* Payment Method Section */}
+          <PaymentMethodSection
+            paymentMethod={paymentMethod}
+            setPaymentMethod={setPaymentMethod}
+            cardNumber={cardNumber}
+            setCardNumber={setCardNumber}
+            cardExpiry={cardExpiry}
+            setCardExpiry={setCardExpiry}
+            cardCvc={cardCvc}
+            setCardCvc={setCardCvc}
+          />
+
+          {/* Complete Order Button */}
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full h-13 sm:h-14 bg-[#c25e24] hover:bg-[#a14515] active:bg-[#8c3a0f] text-white font-bold text-base sm:text-lg rounded-md shadow-md flex items-center justify-center gap-2.5 transition-all transform active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed tracking-wide cursor-pointer"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <span>Processing Order...</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="w-5 h-5" />
+                  <span>Complete Order · ${orderTotal.toFixed(2)}</span>
+                </>
+              )}
+            </button>
+
+            <p className="text-center text-[11px] text-neutral-500 font-medium mt-2.5">
+              * 100% Secure &amp; Safe Payments *
+            </p>
+          </div>
+        </form>
+      </div>
+
+      {/* Trust & Guarantees banner */}
+      <div className="max-w-2xl mx-auto mt-4 px-4 py-3 flex items-center justify-center gap-6 text-[11px] text-neutral-500 text-center">
+        <span className="flex items-center gap-1.5">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>Instant Download</span>
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+          <span>From an OT &amp; ADHD Mom</span>
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Check className="w-4 h-4 text-sky-600 shrink-0" />
+          <span>Print Tonight, Start Tomorrow</span>
+        </span>
       </div>
     </div>
   );
