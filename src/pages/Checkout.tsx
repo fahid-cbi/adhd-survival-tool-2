@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link } from "@/lib/router-compat";
 import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -122,7 +122,7 @@ export default function Checkout() {
               onSubmit={handleCheckout}
               className="space-y-8"
             >
-              <Card className="bg-card/50 border-border shadow-sm">
+              <Card className="bg-card/50 border-border shadow-xs">
                 <CardContent className="p-6 md:p-8 space-y-6">
                   <h2 className="font-serif text-2xl text-primary border-b border-border/50 pb-4">
                     Contact Information
@@ -185,7 +185,7 @@ export default function Checkout() {
               </Card>
 
               {totalPrice > 0 && (
-                <Card className="bg-card/50 border-border shadow-sm">
+                <Card className="bg-card/50 border-border shadow-xs">
                   <CardContent className="p-6 md:p-8 space-y-6">
                     <h2 className="font-serif text-2xl text-primary border-b border-border/50 pb-4">
                       Payment Details
@@ -265,7 +265,7 @@ export default function Checkout() {
                   <div className="space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-2">
                     {items.map((item) => (
                       <div key={item.id} className="flex gap-4">
-                        <div className="h-16 w-12 bg-muted rounded overflow-hidden shrink-0 relative">
+                        <div className="h-16 w-12 bg-muted rounded-sm overflow-hidden shrink-0 relative">
                           <img
                             src={item.image}
                             alt={item.title}

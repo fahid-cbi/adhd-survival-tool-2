@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 
 // Brand + product assets
@@ -90,7 +90,7 @@ export default function Choose() {
       <section className="px-6 pb-20 md:pb-28">
         <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6 md:gap-8">
           {/* LEFT — TOOLKIT ONLY */}
-          <div className="flex flex-col bg-card border border-accent/25 rounded-sm shadow-sm overflow-hidden">
+          <div className="flex flex-col bg-card border border-accent/25 rounded-sm shadow-xs overflow-hidden">
             <div className="bg-background/60 p-6 border-b border-accent/15 flex items-center justify-center">
               <div className="relative w-full max-w-[240px]">
                 <div className="absolute -inset-1 bg-accent/15 blur-xl rounded-full" />

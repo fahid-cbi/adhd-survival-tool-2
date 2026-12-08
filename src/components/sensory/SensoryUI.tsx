@@ -8,7 +8,7 @@ export const GoldLabel = ({ children }: { children: React.ReactNode }) => (
 
 export const GoldDivider = () => (
   <div className="flex justify-center py-6 sm:py-8" aria-hidden="true">
-    <div className="flex h-2.5 w-44 sm:w-56 overflow-hidden rounded-full shadow-sm">
+    <div className="flex h-2.5 w-44 sm:w-56 overflow-hidden rounded-full shadow-xs">
       <div className="flex-1 bg-stripe-1" />
       <div className="flex-1 bg-stripe-2" />
       <div className="flex-1 bg-stripe-3" />
@@ -53,7 +53,7 @@ export const PhotoFrame = ({
       {/* Washi tape accent at top corner */}
       <div
         aria-hidden="true"
-        className="absolute -top-3.5 left-6 sm:left-8 z-10 w-16 sm:w-20 h-5 sm:h-6 bg-[#F8BA88]/85 border-y border-[#ECA068]/50 shadow-sm backdrop-blur-[1px] rotate-[-6deg] rounded-sm pointer-events-none before:content-[''] before:absolute before:inset-0 before:bg-[repeating-linear-gradient(45deg,transparent,transparent_4px,rgba(255,255,255,0.25)_4px,rgba(255,255,255,0.25)_8px)]"
+        className="absolute -top-3.5 left-6 sm:left-8 z-10 w-16 sm:w-20 h-5 sm:h-6 bg-[#F8BA88]/85 border-y border-[#ECA068]/50 shadow-xs backdrop-blur-[1px] rotate-[-6deg] rounded-sm pointer-events-none before:content-[''] before:absolute before:inset-0 before:bg-[repeating-linear-gradient(45deg,transparent,transparent_4px,rgba(255,255,255,0.25)_4px,rgba(255,255,255,0.25)_8px)]"
       />
       {/* Scalloped stamp container */}
       <div className="stamp-frame bg-[#D46122] p-2 sm:p-2.5 rounded-2xl shadow-[0_12px_26px_-8px_rgba(5,40,68,0.28)]">

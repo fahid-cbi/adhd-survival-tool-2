@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Input } from "@/components/ui/input";
 
 export default function ComingSoon() {
@@ -248,7 +248,7 @@ export default function ComingSoon() {
 
               const className = `flex flex-col h-full bg-card/40 border p-8 rounded-sm group transition-all duration-300 ${
                 highlight
-                  ? "border-accent/40 bg-accent/5 hover:bg-accent/10 shadow-sm"
+                  ? "border-accent/40 bg-accent/5 hover:bg-accent/10 shadow-xs"
                   : "border-border/50 hover:border-accent/40 hover:bg-card/70"
               }`;
 

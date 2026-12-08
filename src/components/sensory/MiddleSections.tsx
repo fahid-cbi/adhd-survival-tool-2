@@ -154,7 +154,7 @@ function Mockup({ label, src }: Mock) {
         src={src}
         alt={`${label} printable`}
         loading="lazy"
-        className={`${size} h-auto rounded-md shadow-sm`}
+        className={`${size} h-auto rounded-md shadow-xs`}
       />
     );
   }
@@ -302,7 +302,7 @@ export function SectionWhatsInside({
             want to understand what&rsquo;s going on, not just get through
             tonight.
           </p>
-          <div className="max-w-2xl mx-auto border-2 border-accent bg-white/80 p-5 text-center shadow-sm">
+          <div className="max-w-2xl mx-auto border-2 border-accent bg-white/80 p-5 text-center shadow-xs">
             <p className="text-base text-foreground/90">
               Print on cardstock and slide them into sheet protectors. Your
               child points, you wipe and reuse.

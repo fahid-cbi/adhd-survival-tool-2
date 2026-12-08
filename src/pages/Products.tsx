@@ -182,7 +182,7 @@ export default function Products() {
                 className="pl-4 md:basis-1/2 lg:basis-1/3"
               >
                 <div className="p-1 h-full">
-                  <Card className="h-full bg-card/50 border-border hover:border-accent/50 transition-all duration-300 group flex flex-col shadow-sm hover:shadow-md overflow-hidden">
+                  <Card className="h-full bg-card/50 border-border hover:border-accent/50 transition-all duration-300 group flex flex-col shadow-xs hover:shadow-md overflow-hidden">
                     <div className="w-full aspect-[4/5] relative overflow-hidden bg-muted">
                       <img
                         src={product.image}
@@ -190,7 +190,7 @@ export default function Products() {
                         className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700 ease-out"
                       />
                       <div className="absolute top-4 left-4">
-                        <div className="w-10 h-10 rounded-full bg-background/90 backdrop-blur-md flex items-center justify-center shadow-sm">
+                        <div className="w-10 h-10 rounded-full bg-background/90 backdrop-blur-md flex items-center justify-center shadow-xs">
                           <product.icon
                             className="w-5 h-5 text-primary"
                             strokeWidth={1.5}
@@ -244,7 +244,7 @@ export default function Products() {
           {products.map((product) => (
             <Card
               key={product.id}
-              className="bg-card/30 border-border hover:bg-card/80 transition-all duration-300 flex flex-col group shadow-sm hover:shadow-md overflow-hidden"
+              className="bg-card/30 border-border hover:bg-card/80 transition-all duration-300 flex flex-col group shadow-xs hover:shadow-md overflow-hidden"
             >
               <div className="w-full aspect-[4/5] relative overflow-hidden bg-muted">
                 <img
@@ -253,7 +253,7 @@ export default function Products() {
                   className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
                 <div className="absolute top-4 left-4">
-                  <div className="w-8 h-8 rounded-full bg-background/90 backdrop-blur-md flex items-center justify-center shadow-sm">
+                  <div className="w-8 h-8 rounded-full bg-background/90 backdrop-blur-md flex items-center justify-center shadow-xs">
                     <product.icon
                       className="w-4 h-4 text-primary"
                       strokeWidth={1.5}

@@ -9,7 +9,7 @@ import {
   SheetFooter,
 } from "@/components/ui/sheet";
 import { useCart } from "@/contexts/CartContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useState } from "react";
 
 export function CartDrawer() {
@@ -63,7 +63,7 @@ export function CartDrawer() {
                   key={item.id}
                   className="flex gap-4 border-b border-border/50 pb-4"
                 >
-                  <div className="h-20 w-16 bg-muted rounded overflow-hidden shrink-0">
+                  <div className="h-20 w-16 bg-muted rounded-sm overflow-hidden shrink-0">
                     <img
                       src={item.image}
                       alt={item.title}

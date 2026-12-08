@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Book, Moon, Sun, Gift } from "lucide-react";
 import {
   Carousel,
@@ -300,7 +300,7 @@ export default function Index() {
             <div className="grid md:grid-cols-2 gap-6 w-full max-w-3xl">
               {/* Card A: Maternal */}
               <Card
-                className="bg-card/50 border-border hover:border-accent/50 transition-all duration-300 cursor-pointer group shadow-sm hover:shadow-md"
+                className="bg-card/50 border-border hover:border-accent/50 transition-all duration-300 cursor-pointer group shadow-xs hover:shadow-md"
                 onClick={() => handleStart("maternal")}
               >
                 <CardContent className="p-8 md:p-10 text-center flex flex-col h-full items-center">
@@ -331,7 +331,7 @@ export default function Index() {
 
               {/* Card B: Child */}
               <Card
-                className="bg-card/50 border-border hover:border-accent/50 transition-all duration-300 cursor-pointer group shadow-sm hover:shadow-md"
+                className="bg-card/50 border-border hover:border-accent/50 transition-all duration-300 cursor-pointer group shadow-xs hover:shadow-md"
                 onClick={() => handleStart("child")}
               >
                 <CardContent className="p-8 md:p-10 text-center flex flex-col h-full items-center">
@@ -479,7 +479,7 @@ export default function Index() {
                       >
                         <div className="p-1 h-full">
                           <Card
-                            className="h-full bg-card/50 border-border hover:border-accent/50 transition-all duration-300 group flex flex-col shadow-sm hover:shadow-md overflow-hidden cursor-pointer"
+                            className="h-full bg-card/50 border-border hover:border-accent/50 transition-all duration-300 group flex flex-col shadow-xs hover:shadow-md overflow-hidden cursor-pointer"
                             onClick={() => navigate("/products")}
                           >
                             <div className="w-full aspect-[4/5] relative overflow-hidden bg-muted">
@@ -489,7 +489,7 @@ export default function Index() {
                                 className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700 ease-out"
                               />
                               <div className="absolute top-4 left-4">
-                                <div className="w-10 h-10 rounded-full bg-background/90 backdrop-blur-md flex items-center justify-center shadow-sm">
+                                <div className="w-10 h-10 rounded-full bg-background/90 backdrop-blur-md flex items-center justify-center shadow-xs">
                                   <product.icon
                                     className="w-5 h-5 text-primary"
                                     strokeWidth={1.5}
@@ -586,7 +586,7 @@ export default function Index() {
                     />
                     <Label
                       htmlFor={`q${currentQuestion}-opt${idx}`}
-                      className="flex p-6 md:p-8 border border-border bg-card/50 hover:bg-card cursor-pointer transition-all duration-300 peer-data-[state=checked]:border-accent peer-data-[state=checked]:bg-accent/5 peer-data-[state=checked]:shadow-sm text-base md:text-lg text-primary/90 leading-relaxed rounded-sm"
+                      className="flex p-6 md:p-8 border border-border bg-card/50 hover:bg-card cursor-pointer transition-all duration-300 peer-data-[state=checked]:border-accent peer-data-[state=checked]:bg-accent/5 peer-data-[state=checked]:shadow-xs text-base md:text-lg text-primary/90 leading-relaxed rounded-sm"
                     >
                       {option.text}
                     </Label>
@@ -675,7 +675,7 @@ export default function Index() {
 
               <div className="grid md:grid-cols-2 gap-8">
                 {/* Single Product Option */}
-                <Card className="bg-card border-border hover:border-accent/30 transition-all duration-300 flex flex-col shadow-sm overflow-hidden">
+                <Card className="bg-card border-border hover:border-accent/30 transition-all duration-300 flex flex-col shadow-xs overflow-hidden">
                   <CardContent className="p-8 flex flex-col h-full items-center text-center">
                     <p className="text-xs tracking-widest uppercase text-primary/50 mb-4">
                       Core Protocol

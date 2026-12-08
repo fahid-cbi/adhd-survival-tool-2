@@ -1,4 +1,4 @@
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate } from "@/lib/router-compat";
 import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -200,7 +200,7 @@ export default function Upsell() {
                   <img
                     src={upsellProduct?.image}
                     alt={upsellProduct?.title}
-                    className="w-20 h-24 object-cover rounded-sm shadow-sm"
+                    className="w-20 h-24 object-cover rounded-sm shadow-xs"
                   />
                   <div>
                     <h4 className="font-serif text-xl text-primary">

@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { CircleDashed } from "lucide-react";
 import { CartDrawer } from "./CartDrawer";
 

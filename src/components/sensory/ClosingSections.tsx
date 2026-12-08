@@ -96,7 +96,7 @@ export function SectionQuestions() {
           <AccordionItem
             key={item.q}
             value={`q-${idx}`}
-            className="bg-white border border-accent/25 px-4 rounded-lg shadow-sm"
+            className="bg-white border border-accent/25 px-4 rounded-lg shadow-xs"
           >
             <AccordionTrigger className="text-left font-serif text-lg sm:text-xl text-primary font-semibold hover:no-underline py-4">
               {item.q}

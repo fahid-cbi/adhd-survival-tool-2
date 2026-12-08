@@ -201,7 +201,7 @@ export const SectionPurchaseRdt = ({
           className="max-w-[88%] bg-white border-[3px] border-rdt-teal rounded-2xl rounded-br-md px-5 py-4 font-krona text-rdt-teal text-[14px] sm:text-[16px] leading-[1.3]"
           style={{
             transform: "rotate(-1deg)",
-            boxShadow: "8px 8px 0 hsl(var(--rdt-yellow))",
+            boxShadow: "8px 8px 0 var(--rdt-yellow)",
           }}
         >
           YOU SAY NO, AND YOU CAN SEE THE MELTDOWN COMING.

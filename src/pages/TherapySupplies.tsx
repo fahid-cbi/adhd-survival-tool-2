@@ -5,7 +5,7 @@ import {
   Sparkles,
   ArrowRight,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 
 const spotlightItems = [
@@ -278,7 +278,7 @@ export default function TherapySupplies() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-[260px] md:w-auto flex-none snap-center group bg-background border border-border/50 rounded-xl p-4 flex flex-col justify-between hover:border-accent/50 hover:shadow-sm transition-all"
+                  className="w-[260px] md:w-auto flex-none snap-center group bg-background border border-border/50 rounded-xl p-4 flex flex-col justify-between hover:border-accent/50 hover:shadow-xs transition-all"
                 >
                   <div>
                     <h3 className="font-medium text-primary group-hover:text-accent transition-colors mb-1">
@@ -336,7 +336,7 @@ export default function TherapySupplies() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-[280px] md:w-auto flex-none snap-center group flex items-center justify-between p-4 bg-card border border-border/50 rounded-xl hover:border-accent/40 hover:shadow-sm transition-all"
+                  className="w-[280px] md:w-auto flex-none snap-center group flex items-center justify-between p-4 bg-card border border-border/50 rounded-xl hover:border-accent/40 hover:shadow-xs transition-all"
                 >
                   <div className="pr-4">
                     <h3 className="font-medium text-primary group-hover:text-accent transition-colors">
@@ -372,7 +372,7 @@ export default function TherapySupplies() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-[280px] md:w-auto flex-none snap-center group flex items-center justify-between p-4 bg-card border border-border/50 rounded-xl hover:border-accent/40 hover:shadow-sm transition-all"
+                  className="w-[280px] md:w-auto flex-none snap-center group flex items-center justify-between p-4 bg-card border border-border/50 rounded-xl hover:border-accent/40 hover:shadow-xs transition-all"
                 >
                   <div className="pr-4">
                     <h3 className="font-medium text-primary group-hover:text-accent transition-colors">
