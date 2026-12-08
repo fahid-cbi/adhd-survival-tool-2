@@ -195,9 +195,9 @@ export default function Checkout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-neutral-900 font-sans py-4 sm:py-8 px-3 sm:px-6">
+    <div className="min-h-screen bg-[#f8fafc] text-neutral-900 font-sans py-4 sm:py-6 px-4 sm:px-8 lg:px-12">
       {/* Top Header Link */}
-      <div className="max-w-2xl mx-auto mb-3 flex items-center justify-between">
+      <div className="w-full mb-3 flex items-center justify-between">
         <Link
           to="/"
           className="inline-flex items-center text-xs font-medium text-neutral-600 hover:text-neutral-900 transition-colors gap-1"
@@ -212,7 +212,7 @@ export default function Checkout() {
       </div>
 
       {/* Main Single-Page Checkout Container */}
-      <div className="max-w-2xl mx-auto bg-white border border-neutral-200/90 rounded-xl shadow-xs overflow-hidden">
+      <div className="w-full bg-white border border-neutral-200/90 rounded-xl shadow-xs overflow-hidden">
         {/* Header */}
         <div className="text-center pt-5 pb-4 px-4 sm:px-6 border-b border-neutral-100 bg-white">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#188bf6] tracking-tight">
@@ -223,7 +223,10 @@ export default function Checkout() {
           </p>
         </div>
 
-        <form onSubmit={handleCompleteOrder} className="p-4 sm:p-6 space-y-5">
+        <form
+          onSubmit={handleCompleteOrder}
+          className="p-5 sm:p-8 lg:p-10 space-y-5"
+        >
           {/* Customer Information (Name, Email, Phone ONLY - No Address needed) */}
           <section className="space-y-2.5">
             <div>
@@ -379,7 +382,7 @@ export default function Checkout() {
       </div>
 
       {/* Trust & Guarantees banner */}
-      <div className="max-w-2xl mx-auto mt-4 px-4 py-3 flex items-center justify-center gap-6 text-[11px] text-neutral-500 text-center">
+      <div className="w-full mt-4 px-4 py-3 flex items-center justify-center gap-6 text-[11px] text-neutral-500 text-center">
         <span className="flex items-center gap-1.5">
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>Instant Download</span>
