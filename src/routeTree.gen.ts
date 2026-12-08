@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BrainBoostOfferRouteImport } from './routes/brain-boost-offer'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ChooseRouteImport } from './routes/choose'
 import { Route as ConsultationRouteImport } from './routes/consultation'
@@ -22,6 +23,11 @@ import { Route as UpsellRouteImport } from './routes/upsell'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrainBoostOfferRoute = BrainBoostOfferRouteImport.update({
+  id: '/brain-boost-offer',
+  path: '/brain-boost-offer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -67,6 +73,7 @@ const UpsellRoute = UpsellRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/brain-boost-offer': typeof BrainBoostOfferRoute
   '/checkout': typeof CheckoutRoute
   '/choose': typeof ChooseRoute
   '/consultation': typeof ConsultationRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/brain-boost-offer': typeof BrainBoostOfferRoute
   '/checkout': typeof CheckoutRoute
   '/choose': typeof ChooseRoute
   '/consultation': typeof ConsultationRoute
@@ -90,6 +98,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/brain-boost-offer': typeof BrainBoostOfferRoute
   '/checkout': typeof CheckoutRoute
   '/choose': typeof ChooseRoute
   '/consultation': typeof ConsultationRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/brain-boost-offer'
     | '/checkout'
     | '/choose'
     | '/consultation'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/brain-boost-offer'
     | '/checkout'
     | '/choose'
     | '/consultation'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/brain-boost-offer'
     | '/checkout'
     | '/choose'
     | '/consultation'
@@ -137,6 +149,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BrainBoostOfferRoute: typeof BrainBoostOfferRoute
   CheckoutRoute: typeof CheckoutRoute
   ChooseRoute: typeof ChooseRoute
   ConsultationRoute: typeof ConsultationRoute
@@ -154,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brain-boost-offer': {
+      id: '/brain-boost-offer'
+      path: '/brain-boost-offer'
+      fullPath: '/brain-boost-offer'
+      preLoaderRoute: typeof BrainBoostOfferRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -217,6 +237,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BrainBoostOfferRoute: BrainBoostOfferRoute,
   CheckoutRoute: CheckoutRoute,
   ChooseRoute: ChooseRoute,
   ConsultationRoute: ConsultationRoute,

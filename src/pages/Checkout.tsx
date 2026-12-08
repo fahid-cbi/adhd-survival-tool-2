@@ -190,7 +190,7 @@ export default function Checkout() {
     setTimeout(() => {
       setIsSubmitting(false);
       toast.success("Order completed successfully! Redirecting...");
-      navigate({ to: "/thank-you" });
+      navigate({ to: "/brain-boost-offer" });
     }, 1200);
   };
 
