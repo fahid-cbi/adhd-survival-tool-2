@@ -1,0 +1,270 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ---- Legacy tokens (kept for any still-mounted legacy components) ---- */
+    --background: 40 100% 99%;
+    --foreground: 218 41% 24%;
+    --card: 0 0% 100%;
+    --card-foreground: 218 41% 24%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 218 41% 24%;
+    --primary: 226 80% 19%;
+    --primary-foreground: 40 100% 99%;
+    --secondary: 40 25% 88%;
+    --secondary-foreground: 226 80% 19%;
+    --muted: 40 20% 86%;
+    --muted-foreground: 218 20% 45%;
+    --accent: 36 59% 47%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 40 25% 84%;
+    --input: 40 25% 84%;
+    --ring: 36 59% 47%;
+    --radius: 0.5rem;
+    --picture-band: 188 45% 87%;
+    --navy-band: 207 86% 14%;
+    --cta: 21 72% 48%;
+    --cta-foreground: 0 0% 100%;
+    --teal: 189 65% 44%;
+    --yellow: 37 91% 55%;
+    --rust: 15 60% 40%;
+    --mauve: 325 17% 28%;
+    --cream: 41 42% 92%;
+    --stripe-1: 207 86% 14%;
+    --stripe-2: 194 40% 39%;
+    --stripe-3: 36 59% 47%;
+    --stripe-4: 15 60% 40%;
+    --stripe-5: 325 17% 28%;
+
+    /* ---- NEW: Bold, fun, kid-friendly redesign palette ---- */
+    --rdt-teal: 178 82% 39%; /* #12B5B0 main teal */
+    --rdt-deep: 189 80% 20%; /* #0A4F5C deep teal */
+    --rdt-orange: 29 100% 50%; /* #FF7A00 bright orange */
+    --rdt-yellow: 48 100% 62%; /* #FFD93D sunshine yellow */
+    --rdt-aqua: 173 58% 92%; /* #DDF6F3 light aqua */
+    --rdt-ink: 0 0% 8%; /* #141414 ink */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@layer components {
+  .btn-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.75rem;
+    padding: 0 2.25rem;
+    border-radius: 0.625rem;
+    background-color: hsl(var(--cta));
+    color: hsl(var(--cta-foreground));
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-size: 1.0625rem;
+    box-shadow: 0 10px 22px -8px rgba(212, 97, 34, 0.55);
+    transition:
+      transform 0.15s ease,
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+    cursor: pointer;
+  }
+  .btn-cta:hover {
+    background-color: hsl(21 70% 43%);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 26px -8px rgba(212, 97, 34, 0.6);
+  }
+  .btn-cta:active {
+    transform: scale(0.99);
+  }
+
+  .stamp-frame {
+    position: relative;
+    border-radius: 1.25rem;
+    background-color: hsl(var(--cta));
+    transform: none !important;
+    background-image: radial-gradient(
+      circle at 10px 10px,
+      transparent 4px,
+      hsl(var(--cta)) 4.5px
+    );
+  }
+
+  .toolkit-lift {
+    filter: drop-shadow(0 18px 32px rgba(5, 40, 68, 0.28));
+  }
+
+  /* ---------- REDESIGN FONTS ---------- */
+  .font-krona {
+    font-family: "Krona One", system-ui, sans-serif;
+  }
+  .font-poppins {
+    font-family: "Poppins", system-ui, sans-serif;
+  }
+  .font-gochi {
+    font-family: "Gochi Hand", cursive;
+  }
+
+  /* ---------- REDESIGN CHUNKY CARD ---------- */
+  .chunky {
+    background-color: #ffffff;
+    border: 3px solid hsl(var(--rdt-ink));
+    border-radius: 24px;
+  }
+
+  /* hard offset (no blur) shadows */
+  .shadow-hard-teal {
+    box-shadow: 8px 8px 0 hsl(var(--rdt-teal));
+  }
+  .shadow-hard-orange {
+    box-shadow: 8px 8px 0 hsl(var(--rdt-orange));
+  }
+  .shadow-hard-ink {
+    box-shadow: 8px 8px 0 hsl(var(--rdt-ink));
+  }
+  .shadow-hard-ink-sm {
+    box-shadow: 6px 6px 0 hsl(var(--rdt-ink));
+  }
+
+  /* ---------- REDESIGN PILL BUTTON ---------- */
+  .rdt-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 520px;
+    background-color: hsl(var(--rdt-orange));
+    color: hsl(var(--rdt-ink));
+    border: 3px solid hsl(var(--rdt-ink));
+    border-radius: 9999px;
+    font-family: "Krona One", sans-serif;
+    text-transform: uppercase;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    text-align: center;
+    padding: 18px 24px;
+    box-shadow: 6px 6px 0 hsl(var(--rdt-ink));
+    transition:
+      transform 0.1s ease,
+      box-shadow 0.1s ease;
+    cursor: pointer;
+  }
+  .rdt-btn:hover {
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 hsl(var(--rdt-ink));
+  }
+  .rdt-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 hsl(var(--rdt-ink));
+  }
+
+  /* ---------- REDESIGN TICKER ---------- */
+  .rdt-ticker-track {
+    display: inline-flex;
+    white-space: nowrap;
+    will-change: transform;
+    animation: rdt-ticker-scroll 28s linear infinite;
+  }
+  @keyframes rdt-ticker-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@layer utilities {
+  .bg-picture-band {
+    background-color: hsl(var(--picture-band));
+  }
+  .bg-navy-band {
+    background-color: hsl(var(--navy-band));
+  }
+  .bg-cta {
+    background-color: hsl(var(--cta));
+  }
+  .text-teal-accent {
+    color: hsl(var(--teal));
+  }
+  .text-rust {
+    color: hsl(var(--rust));
+  }
+  .bg-teal-accent {
+    background-color: hsl(var(--teal));
+  }
+  .bg-yellow-accent {
+    background-color: hsl(var(--yellow));
+  }
+  .bg-cream {
+    background-color: hsl(var(--cream));
+  }
+  .bg-stripe-1 {
+    background-color: hsl(var(--stripe-1));
+  }
+  .bg-stripe-2 {
+    background-color: hsl(var(--stripe-2));
+  }
+  .bg-stripe-3 {
+    background-color: hsl(var(--stripe-3));
+  }
+  .bg-stripe-4 {
+    background-color: hsl(var(--stripe-4));
+  }
+  .bg-stripe-5 {
+    background-color: hsl(var(--stripe-5));
+  }
+
+  /* ---------- REDESIGN PALETTE UTILITIES ---------- */
+  .bg-rdt-teal {
+    background-color: hsl(var(--rdt-teal));
+  }
+  .bg-rdt-deep {
+    background-color: hsl(var(--rdt-deep));
+  }
+  .bg-rdt-orange {
+    background-color: hsl(var(--rdt-orange));
+  }
+  .bg-rdt-yellow {
+    background-color: hsl(var(--rdt-yellow));
+  }
+  .bg-rdt-aqua {
+    background-color: hsl(var(--rdt-aqua));
+  }
+  .text-rdt-teal {
+    color: hsl(var(--rdt-teal));
+  }
+  .text-rdt-deep {
+    color: hsl(var(--rdt-deep));
+  }
+  .text-rdt-orange {
+    color: hsl(var(--rdt-orange));
+  }
+  .text-rdt-yellow {
+    color: hsl(var(--rdt-yellow));
+  }
+  .text-rdt-ink {
+    color: hsl(var(--rdt-ink));
+  }
+  .border-rdt-ink {
+    border-color: hsl(var(--rdt-ink));
+  }
+  .border-rdt-teal {
+    border-color: hsl(var(--rdt-teal));
+  }
+  .divide-rdt-ink > * + * {
+    border-color: hsl(var(--rdt-ink));
+  }
+}
