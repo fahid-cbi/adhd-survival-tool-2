@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { readCheckoutOrder, type CheckoutOrder } from "@/integrations/payments";
+import { persistFunnelParams } from "@/lib/funnel-params";
 
 const EMBLEM_URL =
   "https://files.leadconnectorhq.com/file/6afa37a77c3b573a62633536/mmu-email-logo.png";
@@ -179,6 +180,7 @@ export default function ThankYou() {
   const [order, setOrder] = useState<CheckoutOrder | null>(null);
 
   useEffect(() => {
+    persistFunnelParams();
     setOrder(readCheckoutOrder());
   }, []);
 

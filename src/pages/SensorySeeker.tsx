@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { currentFunnelSearch, persistFunnelParams } from "@/lib/funnel-params";
 import { RdtButton } from "@/components/sensory/RdtUI";
 import {
   SectionHero,
@@ -23,13 +24,15 @@ export default function SensorySeeker() {
   const navigate = useNavigate();
 
   const handleCheckout = () => {
-    navigate({ to: "/checkout" });
+    // Carry utm/tid (minus Stripe return params) into the checkout step.
+    navigate({ to: "/checkout", search: currentFunnelSearch() });
   };
 
   const heroCtaRef = useRef<HTMLDivElement>(null);
   const [showSticky, setShowSticky] = useState(false);
 
   useEffect(() => {
+    persistFunnelParams();
     const onScroll = () => {
       const el = heroCtaRef.current;
       if (!el) return;

@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { validateFunnelSearch } from "@/lib/funnel-params";
 import ThankYou from "@/pages/ThankYou";
 
 export const Route = createFileRoute("/thank-you")({
+  validateSearch: validateFunnelSearch,
   head: () => ({
     meta: [
       { title: "Thank You | Your Order Is Complete" },

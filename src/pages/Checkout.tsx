@@ -8,6 +8,10 @@ import {
   PaymentCheckoutBlock,
   isCheckoutReturn,
 } from "@/integrations/payments";
+import {
+  funnelSearchForNavigation,
+  persistFunnelParams,
+} from "@/lib/funnel-params";
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -41,6 +45,7 @@ export default function Checkout() {
   // Sync selection with localStorage for PaymentCheckoutBlock
   useEffect(() => {
     setIsMounted(true);
+    persistFunnelParams();
     try {
       localStorage.setItem(
         "vibe.checkout.selection.v1",
@@ -137,7 +142,14 @@ export default function Checkout() {
                 <PaymentCheckoutBlock
                   key={selectionKey}
                   upsellPath="/brain-boost-offer"
-                  onSuccess={() => navigate({ to: "/thank-you" })}
+                  onSuccess={() =>
+                    // Never skip straight to /thank-you: every paid order
+                    // lands on the one-click Brain Boost offer first.
+                    navigate({
+                      to: "/brain-boost-offer",
+                      search: funnelSearchForNavigation(),
+                    })
+                  }
                   fields={{ phone: "required", address: "hidden" }}
                 />
               </div>

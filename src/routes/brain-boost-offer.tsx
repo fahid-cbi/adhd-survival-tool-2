@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { validateFunnelSearch } from "@/lib/funnel-params";
 
 import { BrainBoostOffer } from "@/components/upsell/BrainBoostOffer";
 
 export const Route = createFileRoute("/brain-boost-offer")({
+  validateSearch: validateFunnelSearch,
   head: () => ({
     meta: [
       { title: "Brain Boost Cards: One-Time Offer | Modern Mom University" },

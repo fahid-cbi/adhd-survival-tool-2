@@ -1,6 +1,11 @@
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { PaymentUpsellBlock } from "@/integrations/payments";
+import {
+  funnelSearchForNavigation,
+  persistFunnelParams,
+} from "@/lib/funnel-params";
 
 const BRAIN_BOOST_PRODUCT_ID = "6b0d9efea9d8bbbc6381e98a";
 const BRAIN_BOOST_PRICE_ID = "6b0d9effa9d8bbbc6381e992";
@@ -148,21 +153,14 @@ function CheckIcon() {
 }
 
 export function BrainBoostOffer() {
-  const triggerUpsellPurchase = (e: React.MouseEvent) => {
-    e.preventDefault();
-    // Locate the native PaymentUpsellBlock primary action button inside the mounted block
-    const acceptBtn = document.querySelector<HTMLButtonElement>(
-      ".upsell-mount button[data-upsell-action='accept'], .upsell-mount button:not([data-upsell-action='decline'])",
-    );
-    if (acceptBtn) {
-      acceptBtn.click();
-    } else {
-      // Scroll smoothly down to the block so customer sees the confirm action
-      document
-        .querySelector(".upsell-anchor")
-        ?.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  // Carry utm/tid through to the thank-you page; sessionStorage backs up
+  // params the SDK's full-page redirect may drop from the URL.
+  const [thanksSearch, setThanksSearch] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    persistFunnelParams();
+    setThanksSearch(funnelSearchForNavigation());
+  }, []);
 
   return (
     <div className="bbo-root">
@@ -543,7 +541,11 @@ export function BrainBoostOffer() {
         </div>
 
         {/* NO THANKS */}
-        <Link to="/thank-you" className="nothanks block text-center my-3">
+        <Link
+          to="/thank-you"
+          search={thanksSearch}
+          className="nothanks block text-center my-3"
+        >
           No thanks, I&apos;ll skip this offer
         </Link>
 

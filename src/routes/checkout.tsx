@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { validateFunnelSearch } from "@/lib/funnel-params";
 import Checkout from "@/pages/Checkout";
 
 export const Route = createFileRoute("/checkout")({
+  validateSearch: validateFunnelSearch,
   head: () => ({
     meta: [
       { title: "Checkout | The ADHD Survival Toolkit for Parents" },
