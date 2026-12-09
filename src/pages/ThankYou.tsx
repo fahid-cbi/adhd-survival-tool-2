@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { readCheckoutOrder, type CheckoutOrder } from "@/integrations/payments";
+
 const EMBLEM_URL =
   "https://files.leadconnectorhq.com/file/6afa37a77c3b573a62633536/mmu-email-logo.png";
 
@@ -12,7 +15,176 @@ const INSTAGRAM_POSTS = [
 
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 
+function formatMoney(amount: number, currency: string) {
+  const code = currency.toUpperCase();
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: code,
+    }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${code}`;
+  }
+}
+
+function describeInterval(count: number, interval: string) {
+  if (count <= 1) return `every ${interval}`;
+  return `every ${count} ${interval}s`;
+}
+
+function ReceiptRow({
+  label,
+  value,
+  emphasis = false,
+}: {
+  label: string;
+  value: string;
+  emphasis?: boolean;
+}) {
+  return (
+    <div
+      className={
+        emphasis
+          ? "flex items-center justify-between border-t border-[#FDEDD3] pt-3 text-base font-bold text-[#052845]"
+          : "flex items-center justify-between text-sm text-[#414B56]"
+      }
+    >
+      <dt>{label}</dt>
+      <dd className="font-semibold tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+function OrderReceipt({ order }: { order: CheckoutOrder }) {
+  const { currency, totals } = order;
+  const discount = totals.discount ?? 0;
+  const taxes = totals.taxes.filter((t) => !t.inclusive && t.amount > 0);
+
+  return (
+    <section
+      aria-labelledby="receipt-heading"
+      className="mt-10 rounded-[20px] border-2 border-[#FDEDD3] bg-white px-6 py-8 text-left shadow-sm sm:px-8"
+    >
+      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#FDEDD3] pb-4">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-[0.28em] text-[#8E5F21]">
+            Order receipt
+          </p>
+          <h2
+            id="receipt-heading"
+            className="mt-1 text-2xl font-bold leading-snug text-[#052845] sm:text-3xl"
+            style={{ fontFamily: SERIF }}
+          >
+            Here&apos;s what you ordered
+          </h2>
+        </div>
+        <p className="text-sm text-[#6B7280]">
+          Order{" "}
+          <span className="font-bold text-[#052845] break-all">
+            {order.orderId}
+          </span>
+        </p>
+      </div>
+
+      {order.lines.length > 0 && (
+        <ul className="divide-y divide-[#FDEDD3]">
+          {order.lines.map((line, index) => (
+            <li
+              key={`${line.priceId}-${index}`}
+              className="flex items-center gap-4 py-4"
+            >
+              {line.image ? (
+                <img
+                  src={line.image}
+                  alt=""
+                  loading="lazy"
+                  className="h-14 w-14 flex-none rounded-lg bg-[#FDF5EA] object-cover"
+                />
+              ) : null}
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-bold text-[#052845]">
+                  {line.name}
+                </p>
+                <p className="text-sm text-[#6B7280]">
+                  Qty {line.quantity} × {formatMoney(line.unitAmount, currency)}
+                  {line.recurring
+                    ? ` · billed ${describeInterval(
+                        line.recurring.intervalCount,
+                        line.recurring.interval,
+                      )}`
+                    : ""}
+                </p>
+              </div>
+              <p className="flex-none font-bold tabular-nums text-[#052845]">
+                {formatMoney(line.unitAmount * line.quantity, currency)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <dl className="mt-4 space-y-2 border-t border-[#FDEDD3] pt-4">
+        <ReceiptRow
+          label="Subtotal"
+          value={formatMoney(totals.subtotal, currency)}
+        />
+        {discount > 0 && (
+          <ReceiptRow
+            label={
+              totals.couponCode
+                ? `Discount (${totals.couponCode})`
+                : "Discount"
+            }
+            value={`-${formatMoney(discount, currency)}`}
+          />
+        )}
+        {taxes.map((t, i) => (
+          <ReceiptRow
+            key={`${t.name}-${i}`}
+            label={t.name}
+            value={formatMoney(t.amount, currency)}
+          />
+        ))}
+        {totals.deliveryCost ? (
+          <ReceiptRow
+            label="Delivery"
+            value={formatMoney(totals.deliveryCost, currency)}
+          />
+        ) : null}
+        {totals.giftCard ? (
+          <ReceiptRow
+            label="Gift card"
+            value={`-${formatMoney(totals.giftCard, currency)}`}
+          />
+        ) : null}
+        <ReceiptRow
+          label="Total paid today"
+          value={formatMoney(order.amount, currency)}
+          emphasis
+        />
+        {totals.recurring ? (
+          <p className="pt-2 text-sm text-[#6B7280]">
+            Then{" "}
+            {formatMoney(totals.recurring.amount, currency)}{" "}
+            {describeInterval(
+              totals.recurring.intervalCount,
+              totals.recurring.interval,
+            )}
+          </p>
+        ) : null}
+      </dl>
+    </section>
+  );
+}
+
 export default function ThankYou() {
+  // The paid order lives in this browser tab only, so read it after hydration.
+  const [order, setOrder] = useState<CheckoutOrder | null>(null);
+
+  useEffect(() => {
+    setOrder(readCheckoutOrder());
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#FDF9F4] font-sans text-[#414B56]">
       {/* Top color bar */}
@@ -40,17 +212,16 @@ export default function ThankYou() {
           className="mt-3 text-4xl font-bold leading-tight text-[#052845] sm:text-5xl"
           style={{ fontFamily: SERIF }}
         >
-          Your toolkit is on its way to your inbox.
+          Your order is complete.
         </h1>
 
         <p className="mt-5 text-base leading-relaxed text-[#414B56] sm:text-lg">
-          We just emailed your{" "}
-          <strong className="text-[#052845]">
-            ADHD Survival Toolkit for Parents
-          </strong>{" "}
-          PDF straight to you. It's on its way right now — keep an eye on your
-          inbox.
+          {order
+            ? "Your receipt is below. Your digital products are on their way to your inbox."
+            : "Thank you for your purchase. Your digital products are on their way to your inbox."}
         </p>
+
+        {order && <OrderReceipt order={order} />}
 
         {/* Email delivery section */}
         <div className="mt-10 rounded-[20px] border-2 border-[#FDEDD3] bg-white px-6 py-8 text-left shadow-sm sm:px-8">
@@ -58,7 +229,7 @@ export default function ThankYou() {
             className="text-2xl font-bold leading-snug text-[#052845] sm:text-3xl"
             style={{ fontFamily: SERIF }}
           >
-            Can't find it? Here's where to look.
+            Can&apos;t find it? Here&apos;s where to look.
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[#414B56]">
             Sometimes our emails hide in the wrong folder. Check these three
@@ -85,7 +256,7 @@ export default function ThankYou() {
                   Your Promotions tab
                 </span>{" "}
                 — Gmail sometimes files our emails here. Drag it to your main
-                inbox so future emails land where you'll see them.
+                inbox so future emails land where you&apos;ll see them.
               </p>
             </li>
             <li className="flex items-start gap-4">
@@ -96,8 +267,8 @@ export default function ThankYou() {
                 <span className="font-bold text-[#052845]">
                   Your Spam folder
                 </span>{" "}
-                — if it landed here, mark it as <em>"Not spam"</em> so we can
-                reach you next time.
+                — if it landed here, mark it as <em>&quot;Not spam&quot;</em> so
+                we can reach you next time.
               </p>
             </li>
           </ul>
@@ -123,7 +294,7 @@ export default function ThankYou() {
           </h2>
           <p className="mt-4 text-base leading-relaxed text-[#414B56] sm:text-lg">
             Daily ADHD parenting tips, real-life moments, and tools you can use
-            tonight. Come say hi — we're @modernmomuniversity.
+            tonight. Come say hi — we&apos;re @modernmomuniversity.
           </p>
 
           <div className="mt-6">
@@ -158,7 +329,6 @@ export default function ThankYou() {
                   loading="lazy"
                   scrolling="no"
                   className="h-[500px] w-full border-0"
-                  allowTransparency
                 />
               </div>
             ))}
@@ -174,7 +344,7 @@ export default function ThankYou() {
             Start with Find It Fast.
           </h2>
           <p className="text-base leading-relaxed text-[#414B56] sm:text-lg">
-            Open the guide tonight, find today's hardest moment, and try one
+            Open the guide tonight, find today&apos;s hardest moment, and try one
             tool tomorrow morning. The Engine Meter is the easiest place to
             start. Print it, hang it on the fridge, and watch your child start
             pointing instead of exploding.
@@ -184,9 +354,9 @@ export default function ThankYou() {
 
       <footer className="border-t border-[#BE8331]/30 bg-[#FDF9F4] px-6 py-10 text-center text-xs leading-relaxed text-[#6B7280]">
         <p className="mx-auto max-w-3xl">
-          The ADHD Survival Toolkit for Parents is educational content, not
-          medical advice, and is not a substitute for care from your child's
-          healthcare provider. &copy; Modern Mom University. Follow{" "}
+          Our guides are educational content, not medical advice, and are not a
+          substitute for care from your child&apos;s healthcare provider. &copy;
+          Modern Mom University. Follow{" "}
           <a
             href={INSTAGRAM_PROFILE}
             target="_blank"
