@@ -301,11 +301,14 @@ export function BrainBoostOffer() {
             onClick={() => {
               try {
                 // Read current order and append Brain Boost Cards if not already present
-                const raw = sessionStorage.getItem("vibe.checkout.order-summary.v1");
+                const raw = sessionStorage.getItem(
+                  "vibe.checkout.order-summary.v1",
+                );
                 if (raw) {
                   const currentOrder = JSON.parse(raw);
                   const alreadyHas = currentOrder.lines?.some(
-                    (l: { productId?: string }) => l.productId === BRAIN_BOOST_PRODUCT_ID,
+                    (l: { productId?: string }) =>
+                      l.productId === BRAIN_BOOST_PRODUCT_ID,
                   );
                   if (!alreadyHas) {
                     const brainBoostLine = {
@@ -316,9 +319,16 @@ export function BrainBoostOffer() {
                       unitAmount: 12,
                       quantity: 1,
                     };
-                    const updatedLines = [...(currentOrder.lines || []), brainBoostLine];
-                    const updatedSubtotal = (currentOrder.totals?.subtotal || 0) + 12;
-                    const updatedTotal = (currentOrder.totals?.totalDueToday || currentOrder.amount || 0) + 12;
+                    const updatedLines = [
+                      ...(currentOrder.lines || []),
+                      brainBoostLine,
+                    ];
+                    const updatedSubtotal =
+                      (currentOrder.totals?.subtotal || 0) + 12;
+                    const updatedTotal =
+                      (currentOrder.totals?.totalDueToday ||
+                        currentOrder.amount ||
+                        0) + 12;
 
                     const updatedOrder = {
                       ...currentOrder,
@@ -572,11 +582,14 @@ export function BrainBoostOffer() {
             onClick={() => {
               try {
                 // Read current order and append Brain Boost Cards if not already present
-                const raw = sessionStorage.getItem("vibe.checkout.order-summary.v1");
+                const raw = sessionStorage.getItem(
+                  "vibe.checkout.order-summary.v1",
+                );
                 if (raw) {
                   const currentOrder = JSON.parse(raw);
                   const alreadyHas = currentOrder.lines?.some(
-                    (l: { productId?: string }) => l.productId === BRAIN_BOOST_PRODUCT_ID,
+                    (l: { productId?: string }) =>
+                      l.productId === BRAIN_BOOST_PRODUCT_ID,
                   );
                   if (!alreadyHas) {
                     const brainBoostLine = {
@@ -587,9 +600,16 @@ export function BrainBoostOffer() {
                       unitAmount: 12,
                       quantity: 1,
                     };
-                    const updatedLines = [...(currentOrder.lines || []), brainBoostLine];
-                    const updatedSubtotal = (currentOrder.totals?.subtotal || 0) + 12;
-                    const updatedTotal = (currentOrder.totals?.totalDueToday || currentOrder.amount || 0) + 12;
+                    const updatedLines = [
+                      ...(currentOrder.lines || []),
+                      brainBoostLine,
+                    ];
+                    const updatedSubtotal =
+                      (currentOrder.totals?.subtotal || 0) + 12;
+                    const updatedTotal =
+                      (currentOrder.totals?.totalDueToday ||
+                        currentOrder.amount ||
+                        0) + 12;
 
                     const updatedOrder = {
                       ...currentOrder,

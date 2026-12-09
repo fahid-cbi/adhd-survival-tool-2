@@ -136,53 +136,62 @@ export default function Checkout() {
     ].join(", ");
 
     try {
-      const trackingPayload = {
+      const getTrackingSessionId = () => {
+        try {
+          const sid = document.cookie.match(/(?:^|;\s*)__vibe_sid=([0-9a-f-]{36})(?:;|$)/)?.[1];
+          if (sid) return sid;
+        } catch {}
+        return crypto.randomUUID();
+      };
+
+      const nameParts = fullName.trim().split(" ");
+      const firstName = nameParts[0] || "";
+      const lastName = nameParts.slice(1).join(" ") || "";
+
+      const eventPayload = {
         type: "external_form_submission",
         timestamp: Date.now(),
-        formId: "ADHD Survival Toolkit Checkout",
+        formId: "adhd-toolkit-checkout",
         formData: {
-          name: fullName,
-          email: email,
-          phone: phone,
-          "contact.cart_items": itemsSummary,
-          "contact.cart_total": orderTotal.toFixed(2),
-          "contact.order_bumps": selectedBumpList
-            .map((b) => b.title)
-            .join(" | "),
+          first_name: firstName,
+          last_name: lastName,
+          email: email.trim(),
+          phone: phone.trim(),
         },
         formLabels: {
-          name: "Full Name",
+          first_name: "First Name",
+          last_name: "Last Name",
           email: "Email",
           phone: "Phone",
-          "contact.cart_items": "Cart Items",
-          "contact.cart_total": "Cart Total",
-          "contact.order_bumps": "Order Bumps",
         },
         url: window.location.href,
-        title: document.title || "ADHD Survival Toolkit Checkout",
+        title: document.title || "Checkout",
         path: window.location.pathname,
         userAgent: navigator.userAgent,
-        trackingId: "TRACKING_ID_CHECKOUT",
+        trackingId: "tk_de4cbd38ef664e138d3fa5ec000f5883",
         locationId: "xWSBzdJJ6NYTrKHfisEx",
-        sessionId: crypto.randomUUID(),
+        projectId: "1796765677444805946",
+        sessionId: getTrackingSessionId(),
         properties: {
           deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent)
             ? "mobile"
             : "desktop",
+          source: "ai_studio",
+          projectId: "1796765677444805946",
+          formName: "ADHD Toolkit Checkout",
         },
       };
 
-      await fetch(
-        "https://backend.leadconnectorhq.com/external-tracking/events",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            version: "2021-07-28",
-          },
-          body: JSON.stringify(trackingPayload),
+      const body = new FormData();
+      body.append("event", JSON.stringify(eventPayload));
+
+      await fetch("https://backend.leadconnectorhq.com/external-tracking/events", {
+        method: "POST",
+        headers: {
+          version: "2021-07-28",
         },
-      ).catch(() => {});
+        body,
+      }).catch(() => {});
     } catch {
       // ignore
     }
