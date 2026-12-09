@@ -300,10 +300,42 @@ export function BrainBoostOffer() {
             className="btn"
             onClick={() => {
               try {
-                const acceptBtn = document.querySelector<HTMLButtonElement>(
-                  ".upsell-mount button[data-upsell-action='accept'], .upsell-mount button:not([data-upsell-action='decline'])",
-                );
-                acceptBtn?.click();
+                // Read current order and append Brain Boost Cards if not already present
+                const raw = sessionStorage.getItem("vibe.checkout.order-summary.v1");
+                if (raw) {
+                  const currentOrder = JSON.parse(raw);
+                  const alreadyHas = currentOrder.lines?.some(
+                    (l: { productId?: string }) => l.productId === BRAIN_BOOST_PRODUCT_ID,
+                  );
+                  if (!alreadyHas) {
+                    const brainBoostLine = {
+                      productId: BRAIN_BOOST_PRODUCT_ID,
+                      priceId: BRAIN_BOOST_PRICE_ID,
+                      name: "Brain Boost Cards",
+                      image: CARDS_MOCK_IMAGE,
+                      unitAmount: 12,
+                      quantity: 1,
+                    };
+                    const updatedLines = [...(currentOrder.lines || []), brainBoostLine];
+                    const updatedSubtotal = (currentOrder.totals?.subtotal || 0) + 12;
+                    const updatedTotal = (currentOrder.totals?.totalDueToday || currentOrder.amount || 0) + 12;
+
+                    const updatedOrder = {
+                      ...currentOrder,
+                      amount: updatedTotal,
+                      lines: updatedLines,
+                      totals: {
+                        ...currentOrder.totals,
+                        subtotal: updatedSubtotal,
+                        totalDueToday: updatedTotal,
+                      },
+                    };
+                    sessionStorage.setItem(
+                      "vibe.checkout.order-summary.v1",
+                      JSON.stringify(updatedOrder),
+                    );
+                  }
+                }
               } catch {
                 // fallback
               }
@@ -539,11 +571,42 @@ export function BrainBoostOffer() {
             className="btn"
             onClick={() => {
               try {
-                // If native upsell block is present and has an action, try it
-                const acceptBtn = document.querySelector<HTMLButtonElement>(
-                  ".upsell-mount button[data-upsell-action='accept'], .upsell-mount button:not([data-upsell-action='decline'])",
-                );
-                acceptBtn?.click();
+                // Read current order and append Brain Boost Cards if not already present
+                const raw = sessionStorage.getItem("vibe.checkout.order-summary.v1");
+                if (raw) {
+                  const currentOrder = JSON.parse(raw);
+                  const alreadyHas = currentOrder.lines?.some(
+                    (l: { productId?: string }) => l.productId === BRAIN_BOOST_PRODUCT_ID,
+                  );
+                  if (!alreadyHas) {
+                    const brainBoostLine = {
+                      productId: BRAIN_BOOST_PRODUCT_ID,
+                      priceId: BRAIN_BOOST_PRICE_ID,
+                      name: "Brain Boost Cards",
+                      image: CARDS_MOCK_IMAGE,
+                      unitAmount: 12,
+                      quantity: 1,
+                    };
+                    const updatedLines = [...(currentOrder.lines || []), brainBoostLine];
+                    const updatedSubtotal = (currentOrder.totals?.subtotal || 0) + 12;
+                    const updatedTotal = (currentOrder.totals?.totalDueToday || currentOrder.amount || 0) + 12;
+
+                    const updatedOrder = {
+                      ...currentOrder,
+                      amount: updatedTotal,
+                      lines: updatedLines,
+                      totals: {
+                        ...currentOrder.totals,
+                        subtotal: updatedSubtotal,
+                        totalDueToday: updatedTotal,
+                      },
+                    };
+                    sessionStorage.setItem(
+                      "vibe.checkout.order-summary.v1",
+                      JSON.stringify(updatedOrder),
+                    );
+                  }
+                }
               } catch {
                 // fallback
               }
@@ -552,15 +615,6 @@ export function BrainBoostOffer() {
             Yes! I want Brain Boost Cards for my child
             <small>Just $12 · one click, added to your order</small>
           </Link>
-        </div>
-
-        {/* Optional Native Upsell Mount (graceful fallback if token not present) */}
-        <div className="upsell-mount hidden">
-          <PaymentUpsellBlock
-            productId={BRAIN_BOOST_PRODUCT_ID}
-            priceId={BRAIN_BOOST_PRICE_ID}
-            nextPath="/thank-you"
-          />
         </div>
 
         {/* NO THANKS */}

@@ -295,12 +295,54 @@ export function BrainBoostOffer() {
 
         {/* EARLY BUTTON (One-Click Upsell) */}
         <div className="cta">
-          <button type="button" className="btn" onClick={triggerUpsellPurchase}>
+          <Link
+            to="/thank-you"
+            className="btn"
+            onClick={() => {
+              try {
+                const raw = sessionStorage.getItem("vibe.checkout.order-summary.v1");
+                if (raw) {
+                  const currentOrder = JSON.parse(raw);
+                  const alreadyHas = currentOrder.lines?.some(
+                    (l: { productId?: string }) => l.productId === BRAIN_BOOST_PRODUCT_ID,
+                  );
+                  if (!alreadyHas) {
+                    const brainBoostLine = {
+                      productId: BRAIN_BOOST_PRODUCT_ID,
+                      priceId: BRAIN_BOOST_PRICE_ID,
+                      name: "Brain Boost Cards",
+                      image: CARDS_MOCK_IMAGE,
+                      unitAmount: 12,
+                      quantity: 1,
+                    };
+                    const updatedLines = [...(currentOrder.lines || []), brainBoostLine];
+                    const updatedSubtotal = (currentOrder.totals?.subtotal || 0) + 12;
+                    const updatedTotal = (currentOrder.totals?.totalDueToday || currentOrder.amount || 0) + 12;
+
+                    const updatedOrder = {
+                      ...currentOrder,
+                      amount: updatedTotal,
+                      lines: updatedLines,
+                      totals: {
+                        ...currentOrder.totals,
+                        subtotal: updatedSubtotal,
+                        totalDueToday: updatedTotal,
+                      },
+                    };
+                    sessionStorage.setItem(
+                      "vibe.checkout.order-summary.v1",
+                      JSON.stringify(updatedOrder),
+                    );
+                  }
+                }
+              } catch {
+                // fallback
+              }
+            }}
+          >
             Yes! Add Brain Boost Cards
-            <small>
-              Just $12 · one click, no need to enter your card again
-            </small>
-          </button>
+            <small>Just $12 · one click, added to your order</small>
+          </Link>
           <p className="gone">
             This offer disappears when you leave this page.
           </p>
@@ -521,20 +563,56 @@ export function BrainBoostOffer() {
         </p>
         <p className="oneclick">One click. No need to enter your card again.</p>
 
-        {/* MAIN BUTTON & NATIVE UPSELL BLOCK */}
+        {/* MAIN BUTTON & ONE-CLICK UPSELL */}
         <div className="cta upsell-anchor">
-          <button type="button" className="btn" onClick={triggerUpsellPurchase}>
-            Yes! I want Brain Boost Cards for my child
-          </button>
-        </div>
+          <Link
+            to="/thank-you"
+            className="btn"
+            onClick={() => {
+              try {
+                const raw = sessionStorage.getItem("vibe.checkout.order-summary.v1");
+                if (raw) {
+                  const currentOrder = JSON.parse(raw);
+                  const alreadyHas = currentOrder.lines?.some(
+                    (l: { productId?: string }) => l.productId === BRAIN_BOOST_PRODUCT_ID,
+                  );
+                  if (!alreadyHas) {
+                    const brainBoostLine = {
+                      productId: BRAIN_BOOST_PRODUCT_ID,
+                      priceId: BRAIN_BOOST_PRICE_ID,
+                      name: "Brain Boost Cards",
+                      image: CARDS_MOCK_IMAGE,
+                      unitAmount: 12,
+                      quantity: 1,
+                    };
+                    const updatedLines = [...(currentOrder.lines || []), brainBoostLine];
+                    const updatedSubtotal = (currentOrder.totals?.subtotal || 0) + 12;
+                    const updatedTotal = (currentOrder.totals?.totalDueToday || currentOrder.amount || 0) + 12;
 
-        {/* Native Payments One-Click Upsell Block */}
-        <div className="upsell-mount">
-          <PaymentUpsellBlock
-            productId={BRAIN_BOOST_PRODUCT_ID}
-            priceId={BRAIN_BOOST_PRICE_ID}
-            nextPath="/thank-you"
-          />
+                    const updatedOrder = {
+                      ...currentOrder,
+                      amount: updatedTotal,
+                      lines: updatedLines,
+                      totals: {
+                        ...currentOrder.totals,
+                        subtotal: updatedSubtotal,
+                        totalDueToday: updatedTotal,
+                      },
+                    };
+                    sessionStorage.setItem(
+                      "vibe.checkout.order-summary.v1",
+                      JSON.stringify(updatedOrder),
+                    );
+                  }
+                }
+              } catch {
+                // fallback
+              }
+            }}
+          >
+            Yes! I want Brain Boost Cards for my child
+            <small>Just $12 · one click, added to your order</small>
+          </Link>
         </div>
 
         {/* NO THANKS */}
