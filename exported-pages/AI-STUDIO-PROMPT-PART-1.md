@@ -1,31 +1,15 @@
 # AI Studio — Copy-Paste Prompt (Part 1 of 2)
 
-> Naye AI Studio project ke chat mein ye pura text paste karo.
-> AI Studio automatically Payments enable karke products catalog mein add karega,
-> phir ye 3 pages (checkout, brain-boost-offer, thank-you) bana dega.
+> Ye prompt SAME project ke liye hai. Payments already enabled hai,
+> products catalog mein already add hain, locationId aur images real hain.
+> Sirf ye files ko exact same code ke saath banao / overwrite karo.
+> Koi `REPLACE_WITH_*` placeholder nahi — sab IDs real hain.
 
 ---
 
-## STEP 1: Payments enable karo
-
-`More → Payments` enable karo. Phir catalog mein ye products add karo:
-
-1. **The ADHD Survival Toolkit for Parents** — $27 (one-time)
-2. **The Homework & Screens Battle Pack** — $9 (one-time)
-3. **The Sensory Seeker Survival Toolkit** — $17 (one-time)
-4. **The School Pack** — $9 (one-time)
-5. **Brain Boost Cards** — $12 (one-time)
-
-Products list karke mujhe har product ka `productId` aur `priceId` bata do,
-taaki main checkout-data aur upsell mein map kar sakoon.
-
----
-
-## STEP 2: Ye files banao (exact same code)
+## Files banao (exact same code)
 
 ### `src/components/checkout/checkout-data.ts`
-
-> REPLACE placeholders ko catalog se milne wale IDs se badal do.
 
 ```ts
 export interface OrderBump {
@@ -44,8 +28,8 @@ export interface OrderBump {
 export const ORDER_BUMPS: OrderBump[] = [
   {
     id: "battle-pack",
-    productId: "REPLACE_WITH_BATTLE_PACK_PRODUCT_ID",
-    priceId: "REPLACE_WITH_BATTLE_PACK_PRICE_ID",
+    productId: "6aea28e6c8660af2460ce463",
+    priceId: "6aea28e6c8660af2460ce46b",
     title: "Add The Homework & Screens Battle Pack · $9",
     price: 9,
     headline: "Are homework and screen time a daily battle?",
@@ -57,8 +41,8 @@ export const ORDER_BUMPS: OrderBump[] = [
   },
   {
     id: "sensory-toolkit",
-    productId: "REPLACE_WITH_SENSORY_TOOLKIT_PRODUCT_ID",
-    priceId: "REPLACE_WITH_SENSORY_TOOLKIT_PRICE_ID",
+    productId: "6aac2dab4c5e7b0f3e5541aa",
+    priceId: "6adfff342ce8699986a64806",
     title: "Add The Sensory Seeker Survival Toolkit · $17 (normally $27)",
     price: 17,
     originalPrice: 27,
@@ -71,8 +55,8 @@ export const ORDER_BUMPS: OrderBump[] = [
   },
   {
     id: "school-pack",
-    productId: "REPLACE_WITH_SCHOOL_PACK_PRODUCT_ID",
-    priceId: "REPLACE_WITH_SCHOOL_PACK_PRICE_ID",
+    productId: "6afa2bed3c710e6aa116318b",
+    priceId: "6afa2bed3c710e6aa1163198",
     title: "Add The School Pack · $9",
     price: 9,
     headline: "Added the Sensory Seeker toolkit?",
@@ -85,8 +69,8 @@ export const ORDER_BUMPS: OrderBump[] = [
 ];
 
 export const BASE_PRODUCT = {
-  productId: "REPLACE_WITH_TOOLKIT_PRODUCT_ID",
-  priceId: "REPLACE_WITH_TOOLKIT_PRICE_ID",
+  productId: "6acd1f2fa332b9e6cd1f9adf",
+  priceId: "6acd1f2fa332b9e6cd1f9ae7",
   title: "The ADHD Survival Toolkit for Parents",
   quantity: 1,
   price: 27,
@@ -121,6 +105,7 @@ export function OrderBumpsSection({
                 : "border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50/40"
             }`}
           >
+            {/* Bump Checkbox & Title bar */}
             <div className="flex items-center gap-2 pb-2">
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#c25e24] animate-pulse shrink-0" />
               <input
@@ -137,7 +122,10 @@ export function OrderBumpsSection({
                 {bump.title}
               </label>
             </div>
+
+            {/* Compact content layout: image thumbnail + description side-by-side */}
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4 pt-1">
+              {/* Compact Image Thumbnail */}
               <div className="w-28 sm:w-24 shrink-0 rounded-md overflow-hidden border border-neutral-200 bg-white shadow-xs">
                 <img
                   src={bump.image}
@@ -146,6 +134,8 @@ export function OrderBumpsSection({
                   loading="lazy"
                 />
               </div>
+
+              {/* Headline and Description */}
               <div className="flex-1 text-xs text-neutral-700 leading-relaxed">
                 <p className="font-bold text-neutral-900 mb-1">
                   {bump.headline}
@@ -186,11 +176,13 @@ export function OrderSummarySection({
       <div className="text-center text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">
         Order summary
       </div>
+
       <div className="grid grid-cols-12 text-[11px] font-semibold text-neutral-500 pb-1 uppercase">
         <span className="col-span-8">Item</span>
         <span className="col-span-2 text-center">Quantity</span>
         <span className="col-span-2 text-right">Amount</span>
       </div>
+
       <div className="divide-y divide-neutral-100 text-xs">
         {baseChecked && (
           <div className="grid grid-cols-12 py-1.5 text-neutral-800">
@@ -201,6 +193,7 @@ export function OrderSummarySection({
             </span>
           </div>
         )}
+
         {selectedBumpList.map((bump) => (
           <div
             key={bump.id}
@@ -215,6 +208,7 @@ export function OrderSummarySection({
             </span>
           </div>
         ))}
+
         {appliedCoupon && (
           <div className="grid grid-cols-12 py-1.5 text-emerald-600">
             <span className="col-span-8 font-medium">
@@ -227,6 +221,7 @@ export function OrderSummarySection({
           </div>
         )}
       </div>
+
       <div className="flex items-center justify-between pt-2.5 border-t border-neutral-300 font-bold text-sm sm:text-base">
         <span className="text-neutral-900">Order Total</span>
         <span className="text-neutral-900 text-base sm:text-lg">
@@ -269,6 +264,7 @@ export function PaymentMethodSection({
 }: PaymentMethodSectionProps) {
   return (
     <div className="border border-neutral-200 rounded-lg p-3 sm:p-4 bg-neutral-50/50 space-y-3">
+      {/* Payment Method Selector Tabs */}
       <div className="flex flex-wrap gap-1.5 pb-2 border-b border-neutral-200">
         <button
           type="button"
@@ -282,6 +278,7 @@ export function PaymentMethodSection({
           <CreditCard className="w-3.5 h-3.5" />
           <span>Card</span>
         </button>
+
         <button
           type="button"
           onClick={() => setPaymentMethod("bank")}
@@ -296,6 +293,7 @@ export function PaymentMethodSection({
             $5 back
           </span>
         </button>
+
         <button
           type="button"
           onClick={() => setPaymentMethod("klarna")}
@@ -307,6 +305,7 @@ export function PaymentMethodSection({
         >
           Klarna
         </button>
+
         <button
           type="button"
           onClick={() => setPaymentMethod("amazon_pay")}
@@ -318,6 +317,7 @@ export function PaymentMethodSection({
         >
           Amazon Pay
         </button>
+
         <button
           type="button"
           onClick={() => setPaymentMethod("cashapp")}
@@ -339,12 +339,19 @@ export function PaymentMethodSection({
               Secure, fast checkout with Link
             </span>
             <div className="flex items-center gap-1 font-mono text-[10px] font-semibold text-neutral-600">
-              <span className="px-1 py-0.5 bg-neutral-200/80 rounded">VISA</span>
+              <span className="px-1 py-0.5 bg-neutral-200/80 rounded">
+                VISA
+              </span>
               <span className="px-1 py-0.5 bg-neutral-200/80 rounded">MC</span>
-              <span className="px-1 py-0.5 bg-neutral-200/80 rounded">AMEX</span>
-              <span className="px-1 py-0.5 bg-neutral-200/80 rounded">DISC</span>
+              <span className="px-1 py-0.5 bg-neutral-200/80 rounded">
+                AMEX
+              </span>
+              <span className="px-1 py-0.5 bg-neutral-200/80 rounded">
+                DISC
+              </span>
             </div>
           </div>
+
           <div>
             <label className="block text-[11px] font-semibold text-neutral-600 mb-1">
               Card number
@@ -363,6 +370,7 @@ export function PaymentMethodSection({
               className="w-full h-10 px-3 text-xs bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#188bf6] font-mono tracking-wider"
             />
           </div>
+
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="block text-[11px] font-semibold text-neutral-600 mb-1">
@@ -381,7 +389,7 @@ export function PaymentMethodSection({
                   setCardExpiry(v);
                 }}
                 placeholder="MM / YY"
-                className="w-full h-10 text-xs bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#188bf6] font-mono"
+                className="w-full h-10 px-3 text-xs bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#188bf6] font-mono"
               />
             </div>
             <div>
@@ -397,7 +405,7 @@ export function PaymentMethodSection({
                   setCardCvc(e.target.value.replace(/\D/g, "").slice(0, 4))
                 }
                 placeholder="CVC"
-                className="w-full h-10 text-xs bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#188bf6] font-mono"
+                className="w-full h-10 px-3 text-xs bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#188bf6] font-mono"
               />
             </div>
           </div>
@@ -416,6 +424,16 @@ export function PaymentMethodSection({
 }
 ```
 
-> **Part 2 mein** baki 3 files (BrainBoostOffer.tsx, Checkout.tsx,
-> ThankYou.tsx) aur route files hain. Wo `AI-STUDIO-PROMPT-PART-2.md`
-> mein hain.
+---
+
+## Part 2 mein kya hai
+
+Part 2 (`AI-STUDIO-PROMPT-PART-2.md`) mein ye files hain:
+- `src/components/upsell/BrainBoostOffer.tsx` (Brain Boost upsell page)
+- `src/pages/Checkout.tsx` (full-width checkout)
+- `src/pages/ThankYou.tsx` (receipt + Instagram + email section)
+- `src/routes/checkout.tsx`
+- `src/routes/brain-boost-offer.tsx`
+- `src/routes/thank-you.tsx`
+
+Part 2 ka text bhi paste karo.

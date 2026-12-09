@@ -1,21 +1,22 @@
 # Exported Pages — Checkout, Brain Boost Offer, Thank You
 
-Ye 3 pages hain jo AI Studio project mein bane hain. Inhe kisi bhi
-dusre AI Studio (TanStack Start) project mein copy kar sakte ho.
+Ye 3 pages hain jo is AI Studio project mein bane hain. Ye prompt
+**SAME project** ke liye hai — Payments already enabled hai, products
+catalog mein already add hain, locationId aur images real hain.
 
 ## Sab se asaan tareeqa: Copy-Paste Prompt
 
 Naye AI Studio project ke chat mein ye do files ka text paste karo:
 
-1. **`AI-STUDIO-PROMPT-PART-1.md`** — setup instructions + checkout-data,
-   OrderBumpsSection, OrderSummarySection, PaymentMethodSection
+1. **`AI-STUDIO-PROMPT-PART-1.md`** — checkout-data, OrderBumpsSection,
+   OrderSummarySection, PaymentMethodSection (sab real IDs ke saath)
 2. **`AI-STUDIO-PROMPT-PART-2.md`** — BrainBoostOffer, Checkout, ThankYou
-   pages + 3 route files + replace summary table
+   pages + 3 route files + real IDs table
 
-AI Studio khud Payments enable karke products add karega, phir ye pages
-bana dega. Aap ko sirf product IDs aur images replace karne hain.
+Koi `REPLACE_WITH_*` placeholder nahi — sab product IDs, locationId aur
+images real hain. AI Studio ye files exact same code ke saath bana dega.
 
-## Folder structure (src/ ke andar daalo)
+## Folder structure (src/ ke andar)
 
 ```
 src/
@@ -42,54 +43,32 @@ src/
 /checkout  →  /brain-boost-offer  →  /thank-you
 ```
 
-## ZAROORI — ye cheezein change karni hain naye project mein
+## Real IDs (already mapped — no changes needed)
 
-### 1. Product IDs (checkout-data.ts)
-`src/components/checkout/checkout-data.ts` mein har product ka
-`productId` aur `priceId` apne naye sub-account ke catalog se
-replace karo:
+| Product | productId | priceId |
+|---|---|---|
+| The ADHD Survival Toolkit ($27) | `6acd1f2fa332b9e6cd1f9adf` | `6acd1f2fa332b9e6cd1f9ae7` |
+| Homework & Screens Battle Pack ($9) | `6aea28e6c8660af2460ce463` | `6aea28e6c8660af2460ce46b` |
+| Sensory Seeker Survival Toolkit ($17) | `6aac2dab4c5e7b0f3e5541aa` | `6adfff342ce8699986a64806` |
+| The School Pack ($9) | `6afa2bed3c710e6aa116318b` | `6afa2bed3c710e6aa1163198` |
+| Brain Boost Cards ($12) | `6b0d9efea9d8bbbc6381e98a` | `6b0d9effa9d8bbbc6381e992` |
 
-- `BASE_PRODUCT` — main toolkit product
-- `ORDER_BUMPS` — 3 order bump products (battle-pack, sensory-toolkit, school-pack)
+- **locationId**: `xWSBzdJJ6NYTrKHfisEx` (Checkout.tsx tracking payload)
+- **Images**: sab real URLs hain (vibe.filesafe.space + leadconnectorhq),
+  koi change nahi.
 
-IDs `More → Payments → Catalog` se milengi. Ya AI Studio ko bolo
-"products list karo" to wo `list_payment_products` se nikal dega.
-
-### 2. Brain Boost product IDs (BrainBoostOffer.tsx)
-File ke top par:
-```ts
-const BRAIN_BOOST_PRODUCT_ID = "6b0d9efea9d8bbbc6381e98a";
-const BRAIN_BOOST_PRICE_ID  = "6b0d9effa9d8bbbc6381e992";
-```
-Inhe naye "Brain Boost Cards" ($12, one-time) product se replace karo.
-
-### 3. Images
-- `checkout-data.ts` mein order bump images (`vibe.filesafe.space/...`)
-- `BrainBoostOffer.tsx` mein `CARDS_MOCK_IMAGE` (cards fan image)
-- `EMBLEM_URL` (MMU logo) — ye public URL hai, waise hi chalega
-
-Agar naye project mein images upload karo to unke URLs replace kar do.
-
-### 4. Payments enable karo
-Naye project mein `More → Payments` enable karo aur products catalog
-mein add karo. Bina iske checkout block kaam nahi karega.
-
-### 5. Tracking / locationId (Checkout.tsx)
-`handleCompleteOrder` mein `locationId: "xWSBzdJJ6NYTrKHfisEx"`
-purane sub-account ka hai. Naye sub-account ka locationId daalo,
-ya ye tracking block hata do agar zaroorat nahi.
-
-## Dependencies (pehle se installed hote hain AI Studio mein)
+## Dependencies (pehle se installed hain AI Studio mein)
 - `@tanstack/react-router` (Link, useNavigate)
 - `sonner` (toast)
 - `lucide-react` (icons)
 - `@/integrations/payments` (PaymentUpsellBlock, readCheckoutOrder) —
-  ye Payments enable hone par auto-install hota hai
+  Payments enable hone par auto-install hota hai
 
-## Note
-- Checkout abhi custom form hai (name/email/phone + card fields).
-  Agar native hosted checkout use karna ho to `PaymentCheckoutBlock`
-  import karo aur form ki jagah mount kar do — skill docs mein
-  pattern diya hua hai.
-- Thank You page `readCheckoutOrder()` se sirf wahi order dikhata hai
-  jo buyer ne actually kiya (browser tab mein stored).
+## Notes
+- Checkout custom form hai (name/email/phone + card). Native hosted
+  checkout chahiye to `PaymentCheckoutBlock` mount karo form ki jagah.
+- Thank You page `readCheckoutOrder()` se sirf wahi order dikhata hai jo
+  buyer ne actually kiya (browser tab mein stored).
+- Brain Boost page ke dono orange buttons native `PaymentUpsellBlock`
+  (one-click upsell) ko trigger karte hain, aur "No thanks" link seedha
+  `/thank-you` par jaata hai.
