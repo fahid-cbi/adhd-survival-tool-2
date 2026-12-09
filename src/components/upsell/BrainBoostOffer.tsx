@@ -9,7 +9,7 @@ const BRAIN_BOOST_PRICE_ID = "6b0d9effa9d8bbbc6381e992";
 const CARDS_MOCK_IMAGE =
   "https://vibe.filesafe.space/1796765677444805946/attachments/1f5f906c-c49e-45ed-8d3c-1d2107062bba.jpg";
 const EMBLEM_URL =
-  "https://vibe.filesafe.space/1791786433923042602/attachments/1be7a80e-4709-4056-b2ad-21f7dc5a7698.jpg";
+  "https://files.leadconnectorhq.com/file/6afa37a77c3b573a62633536/mmu-email-logo.png";
 
 const OFFER_CSS = `
   :root{
@@ -88,7 +88,7 @@ const OFFER_CSS = `
   .bbo-root .challenge p{margin:0;font-size:17px;color:#ffffff}
 
   .bbo-root .made{display:flex;align-items:center;justify-content:center;gap:12px;margin:28px 0 0;font-size:15px;font-weight:600;color:var(--navy)}
-  .bbo-root .made img{width:44px;height:44px;border-radius:50%;background:#ffffff;object-fit:cover}
+  .bbo-root .made img{max-height:54px;width:auto;border-radius:8px;background:#ffffff;object-fit:contain}
 
   .bbo-root .only{border:2px dashed var(--btn);border-radius:18px;padding:24px 20px;margin:36px 0 0;background:#ffffff}
   .bbo-root .only .eyebrow{color:var(--btn);margin-bottom:8px}
