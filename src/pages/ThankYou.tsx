@@ -131,9 +131,7 @@ function OrderReceipt({ order }: { order: CheckoutOrder }) {
         {discount > 0 && (
           <ReceiptRow
             label={
-              totals.couponCode
-                ? `Discount (${totals.couponCode})`
-                : "Discount"
+              totals.couponCode ? `Discount (${totals.couponCode})` : "Discount"
             }
             value={`-${formatMoney(discount, currency)}`}
           />
@@ -164,8 +162,7 @@ function OrderReceipt({ order }: { order: CheckoutOrder }) {
         />
         {totals.recurring ? (
           <p className="pt-2 text-sm text-[#6B7280]">
-            Then{" "}
-            {formatMoney(totals.recurring.amount, currency)}{" "}
+            Then {formatMoney(totals.recurring.amount, currency)}{" "}
             {describeInterval(
               totals.recurring.intervalCount,
               totals.recurring.interval,
@@ -344,8 +341,8 @@ export default function ThankYou() {
             Start with Find It Fast.
           </h2>
           <p className="text-base leading-relaxed text-[#414B56] sm:text-lg">
-            Open the guide tonight, find today&apos;s hardest moment, and try one
-            tool tomorrow morning. The Engine Meter is the easiest place to
+            Open the guide tonight, find today&apos;s hardest moment, and try
+            one tool tomorrow morning. The Engine Meter is the easiest place to
             start. Print it, hang it on the fridge, and watch your child start
             pointing instead of exploding.
           </p>
