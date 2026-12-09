@@ -4,18 +4,21 @@ import ThankYou from "@/pages/ThankYou";
 export const Route = createFileRoute("/thank-you")({
   head: () => ({
     meta: [
-      { title: "Thank You | Your ADHD Survival Toolkit Is Ready" },
+      { title: "Thank You | Your ADHD Survival Toolkit Is On Its Way" },
       {
         name: "description",
         content:
-          "Download your ADHD Survival Toolkit for Parents PDF and start with Find It Fast, the easiest first tool for daily meltdowns.",
+          "Your ADHD Survival Toolkit for Parents PDF has been sent to your email. Check your inbox, Promotions tab, and Spam folder, then follow @modernmomuniversity on Instagram.",
       },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Thank You | Your Toolkit Is Ready" },
+      {
+        property: "og:title",
+        content: "Thank You | Your Toolkit Is On Its Way",
+      },
       {
         property: "og:description",
         content:
-          "Your ADHD Survival Toolkit for Parents is ready to download and print tonight.",
+          "Your ADHD Survival Toolkit for Parents PDF has been emailed to you. Check your inbox, Promotions, and Spam folder.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
