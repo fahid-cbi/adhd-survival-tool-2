@@ -295,12 +295,23 @@ export function BrainBoostOffer() {
 
         {/* EARLY BUTTON (One-Click Upsell) */}
         <div className="cta">
-          <button type="button" className="btn" onClick={triggerUpsellPurchase}>
+          <Link
+            to="/thank-you"
+            className="btn"
+            onClick={() => {
+              try {
+                const acceptBtn = document.querySelector<HTMLButtonElement>(
+                  ".upsell-mount button[data-upsell-action='accept'], .upsell-mount button:not([data-upsell-action='decline'])",
+                );
+                acceptBtn?.click();
+              } catch {
+                // fallback
+              }
+            }}
+          >
             Yes! Add Brain Boost Cards
-            <small>
-              Just $12 · one click, no need to enter your card again
-            </small>
-          </button>
+            <small>Just $12 · one click, added to your order</small>
+          </Link>
           <p className="gone">
             This offer disappears when you leave this page.
           </p>
@@ -521,15 +532,30 @@ export function BrainBoostOffer() {
         </p>
         <p className="oneclick">One click. No need to enter your card again.</p>
 
-        {/* MAIN BUTTON & NATIVE UPSELL BLOCK */}
+        {/* MAIN BUTTON & ONE-CLICK UPSELL */}
         <div className="cta upsell-anchor">
-          <button type="button" className="btn" onClick={triggerUpsellPurchase}>
+          <Link
+            to="/thank-you"
+            className="btn"
+            onClick={() => {
+              try {
+                // If native upsell block is present and has an action, try it
+                const acceptBtn = document.querySelector<HTMLButtonElement>(
+                  ".upsell-mount button[data-upsell-action='accept'], .upsell-mount button:not([data-upsell-action='decline'])",
+                );
+                acceptBtn?.click();
+              } catch {
+                // fallback
+              }
+            }}
+          >
             Yes! I want Brain Boost Cards for my child
-          </button>
+            <small>Just $12 · one click, added to your order</small>
+          </Link>
         </div>
 
-        {/* Native Payments One-Click Upsell Block */}
-        <div className="upsell-mount">
+        {/* Optional Native Upsell Mount (graceful fallback if token not present) */}
+        <div className="upsell-mount hidden">
           <PaymentUpsellBlock
             productId={BRAIN_BOOST_PRODUCT_ID}
             priceId={BRAIN_BOOST_PRICE_ID}

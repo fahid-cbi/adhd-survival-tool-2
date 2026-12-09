@@ -141,10 +141,11 @@ export function PaymentMethodSection({
               <input
                 type="text"
                 required
-                maxLength={5}
+                maxLength={7}
                 value={cardExpiry}
                 onChange={(e) => {
-                  let v = e.target.value.replace(/\D/g, "").slice(0, 4);
+                  let v = e.target.value.replace(/\D/g, "");
+                  if (v.length > 4) v = v.slice(0, 4);
                   if (v.length > 2) {
                     v = v.slice(0, 2) + " / " + v.slice(2);
                   }

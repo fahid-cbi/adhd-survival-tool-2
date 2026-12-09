@@ -188,6 +188,52 @@ export default function Checkout() {
     }
 
     setTimeout(() => {
+      // Record purchase in session storage for receipt rendering
+      try {
+        const orderSummaryLines = [
+          ...(baseChecked
+            ? [
+                {
+                  productId: BASE_PRODUCT.productId,
+                  priceId: BASE_PRODUCT.priceId,
+                  name: BASE_PRODUCT.title,
+                  image: "",
+                  unitAmount: BASE_PRODUCT.price,
+                  quantity: 1,
+                },
+              ]
+            : []),
+          ...selectedBumpList.map((bump) => ({
+            productId: bump.productId,
+            priceId: bump.priceId,
+            name: bump.title,
+            image: bump.image,
+            unitAmount: bump.price,
+            quantity: 1,
+          })),
+        ];
+
+        const mockOrder = {
+          orderId: `MMU-${Date.now().toString(36).toUpperCase()}`,
+          currency: "USD",
+          amount: orderTotal,
+          lines: orderSummaryLines,
+          totals: {
+            subtotal,
+            discount: discountAmount,
+            taxes: [],
+            totalDueToday: orderTotal,
+            couponCode: appliedCoupon?.code,
+          },
+        };
+        sessionStorage.setItem(
+          "vibe.checkout.order-summary.v1",
+          JSON.stringify(mockOrder),
+        );
+      } catch {
+        // ignore
+      }
+
       setIsSubmitting(false);
       toast.success("Order completed successfully! Redirecting...");
       navigate({ to: "/brain-boost-offer" });
