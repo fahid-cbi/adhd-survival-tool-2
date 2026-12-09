@@ -3,6 +3,18 @@
 Ye 3 pages hain jo AI Studio project mein bane hain. Inhe kisi bhi
 dusre AI Studio (TanStack Start) project mein copy kar sakte ho.
 
+## Sab se asaan tareeqa: Copy-Paste Prompt
+
+Naye AI Studio project ke chat mein ye do files ka text paste karo:
+
+1. **`AI-STUDIO-PROMPT-PART-1.md`** — setup instructions + checkout-data,
+   OrderBumpsSection, OrderSummarySection, PaymentMethodSection
+2. **`AI-STUDIO-PROMPT-PART-2.md`** — BrainBoostOffer, Checkout, ThankYou
+   pages + 3 route files + replace summary table
+
+AI Studio khud Payments enable karke products add karega, phir ye pages
+bana dega. Aap ko sirf product IDs aur images replace karne hain.
+
 ## Folder structure (src/ ke andar daalo)
 
 ```
