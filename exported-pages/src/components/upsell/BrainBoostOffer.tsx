@@ -185,7 +185,7 @@ export function BrainBoostOffer() {
         </div>
 
         {/* 2. HEADLINE & PRODUCT HERO */}
-        <p className="hold">Hold on! Your order isn't finished yet.</p>
+        <p className="hold">Hold on! Your order isn&apos;t finished yet.</p>
         <h1>3 minutes a day to help your child focus, learn and calm down.</h1>
         <p className="lead">
           You just got the toolkit that shows you <em>why</em>.
@@ -215,14 +215,14 @@ export function BrainBoostOffer() {
           <span style={{ background: "var(--calm)" }}>12 CALM DOWN</span>
         </div>
         <p className="pull">
-          &ldquo;He's more focused and zoned in on the task.&rdquo;
+          &ldquo;He&rsquo;s more focused and zoned in on the task.&rdquo;
           <span>Amber, mom in London ★★★★★</span>
         </p>
 
         {/* 3. IS THIS YOUR CHILD */}
         <div className="rule" aria-hidden="true" />
         <p className="eyebrow">What every parent should know</p>
-        <h2>Your child's brain grows through their body.</h2>
+        <h2>Your child&apos;s brain grows through their body.</h2>
         <div className="lines">
           <p>
             Before a child can sit still, focus or calm down, their brain needs
@@ -243,10 +243,10 @@ export function BrainBoostOffer() {
           </span>
         </div>
         <p className="big">
-          Movement isn't a break from learning.
+          Movement isn&apos;t a break from learning.
           <br />
           <span className="hl-orange">
-            It's how the brain gets ready to learn.
+            It&apos;s how the brain gets ready to learn.
           </span>
         </p>
 
@@ -254,7 +254,7 @@ export function BrainBoostOffer() {
           <p className="eyebrow" style={{ marginBottom: "12px" }}>
             Picture this
           </p>
-          <p>It's 3:45. Homework is waiting.</p>
+          <p>It&apos;s 3:45. Homework is waiting.</p>
           <p>
             Instead of the bouncing and the stalling, your child grabs three
             cards.
@@ -272,7 +272,7 @@ export function BrainBoostOffer() {
             Breath to settle down.
           </p>
           <p className="pic-end">
-            Three minutes later, they're ready to sit down and start.
+            Three minutes later, they&apos;re ready to sit down and start.
           </p>
         </div>
 
@@ -285,7 +285,7 @@ export function BrainBoostOffer() {
             character, and then he does those exercises. He does 3 minutes
             before homework, and{" "}
             <span className="hl-orange">
-              now he gets through homework quicker because he's more focused and
+              now he gets through homework quicker because he’s more focused and
               zoned in on the task.
             </span>
             &rdquo;
@@ -295,54 +295,24 @@ export function BrainBoostOffer() {
 
         {/* EARLY BUTTON (One-Click Upsell) */}
         <div className="cta">
-          <Link
-            to="/thank-you"
+          <a
+            href="#upsell-section"
             className="btn"
-            onClick={() => {
-              try {
-                const raw = sessionStorage.getItem("vibe.checkout.order-summary.v1");
-                if (raw) {
-                  const currentOrder = JSON.parse(raw);
-                  const alreadyHas = currentOrder.lines?.some(
-                    (l: { productId?: string }) => l.productId === BRAIN_BOOST_PRODUCT_ID,
-                  );
-                  if (!alreadyHas) {
-                    const brainBoostLine = {
-                      productId: BRAIN_BOOST_PRODUCT_ID,
-                      priceId: BRAIN_BOOST_PRICE_ID,
-                      name: "Brain Boost Cards",
-                      image: CARDS_MOCK_IMAGE,
-                      unitAmount: 12,
-                      quantity: 1,
-                    };
-                    const updatedLines = [...(currentOrder.lines || []), brainBoostLine];
-                    const updatedSubtotal = (currentOrder.totals?.subtotal || 0) + 12;
-                    const updatedTotal = (currentOrder.totals?.totalDueToday || currentOrder.amount || 0) + 12;
-
-                    const updatedOrder = {
-                      ...currentOrder,
-                      amount: updatedTotal,
-                      lines: updatedLines,
-                      totals: {
-                        ...currentOrder.totals,
-                        subtotal: updatedSubtotal,
-                        totalDueToday: updatedTotal,
-                      },
-                    };
-                    sessionStorage.setItem(
-                      "vibe.checkout.order-summary.v1",
-                      JSON.stringify(updatedOrder),
-                    );
-                  }
-                }
-              } catch {
-                // fallback
+            onClick={(e) => {
+              const nativeBtn = document.querySelector<HTMLButtonElement>(
+                "#upsell-section button[data-upsell-action='accept'], #upsell-section button:not([data-upsell-action='decline'])",
+              );
+              if (nativeBtn) {
+                e.preventDefault();
+                nativeBtn.click();
               }
             }}
           >
             Yes! Add Brain Boost Cards
-            <small>Just $12 · one click, added to your order</small>
-          </Link>
+            <small>
+              Just $12 · one click, no need to enter your card again
+            </small>
+          </a>
           <p className="gone">
             This offer disappears when you leave this page.
           </p>
@@ -353,7 +323,7 @@ export function BrainBoostOffer() {
         <p className="eyebrow">The science</p>
         <h2>What the research shows</h2>
         <p>
-          Moving sends more blood and oxygen to the brain. That's the fuel
+          Moving sends more blood and oxygen to the brain. That&apos;s the fuel
           it needs to <strong>pay attention, slow down and listen.</strong>
         </p>
 
@@ -380,7 +350,7 @@ export function BrainBoostOffer() {
               In classrooms, short movement breaks helped kids stay on task, and{" "}
               <strong>the kids who struggled most improved the most.</strong>
               <span className="src">
-                Mahar et al., Medicine & Science in Sports & Exercise,
+                Mahar et al., Medicine &amp; Science in Sports &amp; Exercise,
                 2006
               </span>
             </p>
@@ -406,7 +376,7 @@ export function BrainBoostOffer() {
           Every day is training.
         </h2>
         <p>
-          Your child's brain is still building itself. Every time they
+          Your child&apos;s brain is still building itself. Every time they
           practice a skill, the brain makes that pathway{" "}
           <strong>stronger.</strong>
         </p>
@@ -435,7 +405,7 @@ export function BrainBoostOffer() {
             <span className="pill" style={{ background: "var(--power)" }}>
               2 · POWER UP
             </span>
-            <p>For when they're bouncing off the walls</p>
+            <p>For when they&apos;re bouncing off the walls</p>
           </div>
           <div className="color" style={{ background: "var(--calm-t)" }}>
             <span className="pill" style={{ background: "var(--calm)" }}>
@@ -543,10 +513,10 @@ export function BrainBoostOffer() {
           <p className="eyebrow">Limited-time offer</p>
           <h3>Only on this page. Only right now.</h3>
           <p>
-            Brain Boost Cards aren't sold in my shop or anywhere else. This
-            is the <strong>only time</strong> you'll see this offer.
+            Brain Boost Cards aren&apos;t sold in my shop or anywhere else. This
+            is the <strong>only time</strong> you&apos;ll see this offer.
           </p>
-          <p>Once you leave this page, it's gone.</p>
+          <p>Once you leave this page, it&apos;s gone.</p>
         </div>
 
         <div className="value">
@@ -554,7 +524,7 @@ export function BrainBoostOffer() {
             36 cards. 2 bonuses. <span className="hl-orange">$12.</span>
           </p>
           <p>
-            That's about <strong>33 cents a card</strong>, less than a
+            That&apos;s about <strong>33 cents a card</strong>, less than a
             coffee, for a daily brain habit your child can use for years.
           </p>
         </div>
@@ -564,60 +534,17 @@ export function BrainBoostOffer() {
         <p className="oneclick">One click. No need to enter your card again.</p>
 
         {/* MAIN BUTTON & ONE-CLICK UPSELL */}
-        <div className="cta upsell-anchor">
-          <Link
-            to="/thank-you"
-            className="btn"
-            onClick={() => {
-              try {
-                const raw = sessionStorage.getItem("vibe.checkout.order-summary.v1");
-                if (raw) {
-                  const currentOrder = JSON.parse(raw);
-                  const alreadyHas = currentOrder.lines?.some(
-                    (l: { productId?: string }) => l.productId === BRAIN_BOOST_PRODUCT_ID,
-                  );
-                  if (!alreadyHas) {
-                    const brainBoostLine = {
-                      productId: BRAIN_BOOST_PRODUCT_ID,
-                      priceId: BRAIN_BOOST_PRICE_ID,
-                      name: "Brain Boost Cards",
-                      image: CARDS_MOCK_IMAGE,
-                      unitAmount: 12,
-                      quantity: 1,
-                    };
-                    const updatedLines = [...(currentOrder.lines || []), brainBoostLine];
-                    const updatedSubtotal = (currentOrder.totals?.subtotal || 0) + 12;
-                    const updatedTotal = (currentOrder.totals?.totalDueToday || currentOrder.amount || 0) + 12;
-
-                    const updatedOrder = {
-                      ...currentOrder,
-                      amount: updatedTotal,
-                      lines: updatedLines,
-                      totals: {
-                        ...currentOrder.totals,
-                        subtotal: updatedSubtotal,
-                        totalDueToday: updatedTotal,
-                      },
-                    };
-                    sessionStorage.setItem(
-                      "vibe.checkout.order-summary.v1",
-                      JSON.stringify(updatedOrder),
-                    );
-                  }
-                }
-              } catch {
-                // fallback
-              }
-            }}
-          >
-            Yes! I want Brain Boost Cards for my child
-            <small>Just $12 · one click, added to your order</small>
-          </Link>
+        <div id="upsell-section" className="cta upsell-anchor space-y-4 my-6">
+          <PaymentUpsellBlock
+            productId={BRAIN_BOOST_PRODUCT_ID}
+            priceId={BRAIN_BOOST_PRICE_ID}
+            nextPath="/thank-you"
+          />
         </div>
 
         {/* NO THANKS */}
-        <Link to="/thank-you" className="nothanks">
-          No thanks, I'll skip this offer
+        <Link to="/thank-you" className="nothanks block text-center my-3">
+          No thanks, I&apos;ll skip this offer
         </Link>
 
         <p className="fine">
