@@ -29,8 +29,9 @@ const OFFER_CSS = `
   .bbo-root .rainbow span{flex:1}
   .bbo-root .wrap{max-width:620px;margin:0 auto;padding:22px 22px 40px}
 
-  /* Order processing bar - Sticky as requested */
-  .bbo-root .processing{position:sticky;top:0;z-index:30;height:56px;border:3px solid var(--btn);border-radius:10px;background:#ffffff;overflow:hidden;margin:6px 0 30px;box-shadow:0 4px 12px rgba(5,40,69,0.08)}
+  /* Full-width sticky order-processing header: solid cream + subtle bottom border/shadow */
+  .bbo-root .bbo-sticky{position:sticky;top:0;z-index:30;width:100%;background:#FDF9F4;border-bottom:1px solid rgba(190,131,49,0.35);box-shadow:0 6px 14px -8px rgba(5,40,69,0.25);padding:12px 22px}
+  .bbo-root .bbo-sticky .processing{position:relative;height:56px;max-width:620px;margin:0 auto;border:3px solid var(--btn);border-radius:10px;background:#ffffff;overflow:hidden;box-shadow:0 4px 12px rgba(5,40,69,0.08)}
   .bbo-root .processing .fill{position:absolute;inset:0 auto 0 0;width:0;background:repeating-linear-gradient(-45deg,var(--btn) 0 18px,#EB7552 18px 36px);background-size:51px 51px;animation:bbo-fill 2.2s ease-out forwards,bbo-stripes 1s linear infinite}
   .bbo-root .processing .label{position:absolute;top:0;bottom:0;left:0;width:72%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;letter-spacing:.04em;color:#ffffff;text-shadow:0 1px 2px rgba(5,40,69,.35)}
   @keyframes bbo-fill{to{width:72%}}
@@ -162,6 +163,24 @@ export function BrainBoostOffer() {
     setThanksSearch(funnelSearchForNavigation());
   }, []);
 
+  // Orange CTA: fire the native One-Click Upsell accept (saved card, $12).
+  // If the SDK block has not rendered an accept control yet, bring it into view.
+  const triggerNativeAccept = () => {
+    const section = document.getElementById("upsell-section");
+    const acceptBtn =
+      section?.querySelector<HTMLButtonElement>(
+        "button[data-upsell-action='accept']",
+      ) ??
+      section?.querySelector<HTMLButtonElement>(
+        "button:not([data-upsell-action='decline'])",
+      );
+    if (acceptBtn) {
+      acceptBtn.click();
+      return;
+    }
+    section?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   return (
     <div className="bbo-root">
       <style>{OFFER_CSS}</style>
@@ -175,13 +194,15 @@ export function BrainBoostOffer() {
         <span style={{ background: "#7B4EA8" }} />
       </div>
 
-      <main className="wrap">
-        {/* 1. ORDER PROCESSING BAR - Sticky */}
+      {/* 1. ORDER PROCESSING BAR - full-width sticky header */}
+      <header className="bbo-sticky">
         <div className="processing" role="status" aria-label="Order processing">
           <div className="fill" />
           <div className="label">Order Processing...</div>
         </div>
+      </header>
 
+      <main className="wrap">
         {/* 2. HEADLINE & PRODUCT HERO */}
         <p className="hold">Hold on! Your order isn&apos;t finished yet.</p>
         <h1>3 minutes a day to help your child focus, learn and calm down.</h1>
@@ -293,24 +314,12 @@ export function BrainBoostOffer() {
 
         {/* EARLY BUTTON (One-Click Upsell) */}
         <div className="cta">
-          <a
-            href="#upsell-section"
-            className="btn"
-            onClick={(e) => {
-              const nativeBtn = document.querySelector<HTMLButtonElement>(
-                "#upsell-section button[data-upsell-action='accept'], #upsell-section button:not([data-upsell-action='decline'])",
-              );
-              if (nativeBtn) {
-                e.preventDefault();
-                nativeBtn.click();
-              }
-            }}
-          >
+          <button type="button" className="btn" onClick={triggerNativeAccept}>
             Yes! Add Brain Boost Cards
             <small>
               Just $12 · one click, no need to enter your card again
             </small>
-          </a>
+          </button>
           <p className="gone">
             This offer disappears when you leave this page.
           </p>

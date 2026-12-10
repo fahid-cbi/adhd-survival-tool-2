@@ -45,6 +45,7 @@ export default function Checkout() {
   // Sync selection with localStorage for PaymentCheckoutBlock
   useEffect(() => {
     setIsMounted(true);
+    setIsReturn(isCheckoutReturn());
     persistFunnelParams();
     try {
       localStorage.setItem(
@@ -56,7 +57,8 @@ export default function Checkout() {
     }
   }, [selectionKey]);
 
-  const isReturn = typeof window !== "undefined" && isCheckoutReturn();
+  // Read after hydration so the server and client first render match.
+  const [isReturn, setIsReturn] = useState(false);
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-neutral-900 font-sans py-4 sm:py-6 px-4 sm:px-8 lg:px-12">
