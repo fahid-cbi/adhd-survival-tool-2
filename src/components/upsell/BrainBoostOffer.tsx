@@ -124,6 +124,23 @@ const OFFER_CSS = `
 
   /* Upsell block container integration */
   .bbo-root .upsell-mount{margin-top:14px}
+  .bbo-root .upsell-mount:empty{display:none}
+  /* Style native SDK accept button as orange CTA (light-DOM only) */
+  .bbo-root .upsell-mount button[data-upsell-action='accept'],
+  .bbo-root .upsell-mount button:not([data-upsell-action='decline']){
+    display:block;width:100%;padding:20px 16px;border:0;border-radius:14px;
+    background:var(--btn);color:#fff;font-family:Montserrat,Helvetica,Arial,sans-serif;
+    font-weight:800;font-size:19px;letter-spacing:.04em;text-transform:uppercase;
+    cursor:pointer;box-shadow:0 6px 0 var(--btn-dark);transition:all .15s ease;margin:0 0 10px
+  }
+  .bbo-root .upsell-mount button[data-upsell-action='accept']:hover,
+  .bbo-root .upsell-mount button:not([data-upsell-action='decline']):hover{
+    filter:brightness(1.05);transform:translateY(-1px)
+  }
+  .bbo-root .upsell-mount button[data-upsell-action='decline']{
+    display:inline-block;width:auto;margin:6px auto 0;background:transparent;color:#8A939C;
+    font-size:15px;text-decoration:underline;text-underline-offset:3px;box-shadow:none;padding:4px 8px
+  }
 
   @media (max-width:420px){
     .bbo-root .value-big{font-size:30px}
@@ -164,21 +181,52 @@ export function BrainBoostOffer() {
   }, []);
 
   // Orange CTA: fire the native One-Click Upsell accept (saved card, $12).
-  // If the SDK block has not rendered an accept control yet, bring it into view.
+  // Pierces Shadow DOM recursively and retries while the SDK renders
+  // asynchronously, so the first click always reaches the accept control.
   const triggerNativeAccept = () => {
-    const section = document.getElementById("upsell-section");
-    const acceptBtn =
-      section?.querySelector<HTMLButtonElement>(
-        "button[data-upsell-action='accept']",
-      ) ??
-      section?.querySelector<HTMLButtonElement>(
-        "button:not([data-upsell-action='decline'])",
+    type Clickable = HTMLElement & { click: () => void };
+
+    const findAccept = (root: ParentNode): Clickable | null => {
+      // 1. Explicit accept marker
+      const marked = root.querySelector<Clickable>(
+        "[data-upsell-action='accept']",
       );
-    if (acceptBtn) {
-      acceptBtn.click();
-      return;
-    }
-    section?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (marked) return marked;
+      // 2. Any clickable element that isn't the decline control
+      const clickables = root.querySelectorAll<Clickable>(
+        "button, [role='button'], a[href], input[type='submit']",
+      );
+      for (const el of Array.from(clickables)) {
+        if (el.getAttribute("data-upsell-action") !== "decline") return el;
+      }
+      // 3. Pierce every shadow root recursively
+      for (const node of Array.from(root.querySelectorAll("*"))) {
+        if (node.shadowRoot) {
+          const found = findAccept(node.shadowRoot);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+
+    const section = document.getElementById("upsell-section");
+    if (!section) return;
+
+    let attempts = 0;
+    const tryClick = () => {
+      const el = findAccept(section);
+      if (el) {
+        el.click();
+        return;
+      }
+      if (++attempts < 15) {
+        // SDK hasn't rendered the control yet — retry shortly
+        setTimeout(tryClick, 150);
+      } else {
+        section.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
+    tryClick();
   };
 
   return (
@@ -539,6 +587,16 @@ export function BrainBoostOffer() {
           Add Brain Boost Cards for just <span className="amt">$12</span>
         </p>
         <p className="oneclick">One click. No need to enter your card again.</p>
+
+        {/* SECOND ORANGE CTA — triggers native One-Click Upsell ($12) */}
+        <div className="cta">
+          <button type="button" className="btn" onClick={triggerNativeAccept}>
+            Yes! I want Brain Boost Cards for my child
+            <small>
+              Just $12 · one click, no need to enter your card again
+            </small>
+          </button>
+        </div>
 
         {/* MAIN BUTTON & ONE-CLICK UPSELL */}
         <div id="upsell-section" className="cta upsell-anchor space-y-4 my-6">
