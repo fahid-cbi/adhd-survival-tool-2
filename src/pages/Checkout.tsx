@@ -17,6 +17,32 @@ import {
 import { clearUpsellAccepted } from "@/lib/upsell-order";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
+/**
+ * Coupon placement inside the sealed checkout block.
+ *
+ * The block stacks its two columns on narrow screens, which puts the order
+ * summary — and the coupon field inside it — BELOW the Pay button, i.e. at the
+ * very bottom of the page. Re-flow the block's own cards so the summary (and
+ * therefore the coupon) sits directly above the Pay button instead.
+ *
+ * Layout-only: no DOM moves, no field changes, no payment logic touched. Scoped
+ * to the single-column width the block itself uses (measured: one column up to
+ * 900px, two columns from 960px), so the desktop sidebar layout is untouched.
+ * If the block's markup ever changes these rules simply stop matching and the
+ * block falls back to its own layout.
+ */
+const CHECKOUT_BLOCK_CSS = `
+  @media (max-width: 900px) {
+    .ghl-payment-checkout__main,
+    .ghl-payment-checkout__aside { display: contents; }
+    .ghl-payment-checkout__main > .ghl-payment-checkout__card:first-child { order: 1; }
+    .ghl-payment-checkout__main > .ghl-payment-checkout__card:nth-child(2) { order: 2; }
+    .ghl-payment-checkout__turnstile { order: 3; }
+    .ghl-payment-checkout__aside > .ghl-payment-checkout__card { order: 4; }
+    .ghl-payment-checkout__btn { order: 5; }
+  }
+`;
+
 export default function Checkout() {
   const navigate = useNavigate();
 
@@ -89,6 +115,7 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-neutral-900 font-sans py-4 sm:py-6 px-4 sm:px-8 lg:px-12">
+      <style>{CHECKOUT_BLOCK_CSS}</style>
       {/* Attribution + contact matching fields (utm_*, tid, contact_id, email) */}
       <AttributionHiddenFields formId="checkout" />
       {/* Top Header Link */}
