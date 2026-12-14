@@ -7,6 +7,11 @@ import {
   persistFunnelParams,
 } from "@/lib/funnel-params";
 import { recordUpsellAccepted } from "@/lib/upsell-order";
+import {
+  clickUpsellAccept,
+  watchUpsellOffer,
+  type UpsellOfferState,
+} from "@/lib/upsell-native";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 const BRAIN_BOOST_PRODUCT_ID = "6b0d9efea9d8bbbc6381e98a";
@@ -124,25 +129,31 @@ const OFFER_CSS = `
   .bbo-root .pull span{display:block;margin-top:6px;font-family:Montserrat,Helvetica,Arial,sans-serif;font-style:normal;font-weight:700;font-size:13px;letter-spacing:.06em;color:var(--gold)}
   .bbo-root .fine{font-size:12.5px;color:#6B7280;line-height:1.5;margin:34px 0 0}
 
-  /* Upsell block container integration */
-  .bbo-root .upsell-mount{margin-top:14px}
-  .bbo-root .upsell-mount:empty{display:none}
+  /* Upsell block container integration (the SDK mounts into #upsell-section) */
+  .bbo-root #upsell-section{margin-top:14px}
+  .bbo-root #upsell-section:empty{display:none}
   /* Style native SDK accept button as orange CTA (light-DOM only) */
-  .bbo-root .upsell-mount button[data-upsell-action='accept'],
-  .bbo-root .upsell-mount button:not([data-upsell-action='decline']){
+  .bbo-root #upsell-section button[data-upsell-action='accept'],
+  .bbo-root #upsell-section button:not([data-upsell-action='decline']){
     display:block;width:100%;padding:20px 16px;border:0;border-radius:14px;
     background:var(--btn);color:#fff;font-family:Montserrat,Helvetica,Arial,sans-serif;
     font-weight:800;font-size:19px;letter-spacing:.04em;text-transform:uppercase;
     cursor:pointer;box-shadow:0 6px 0 var(--btn-dark);transition:all .15s ease;margin:0 0 10px
   }
-  .bbo-root .upsell-mount button[data-upsell-action='accept']:hover,
-  .bbo-root .upsell-mount button:not([data-upsell-action='decline']):hover{
+  .bbo-root #upsell-section button[data-upsell-action='accept']:hover,
+  .bbo-root #upsell-section button:not([data-upsell-action='decline']):hover{
     filter:brightness(1.05);transform:translateY(-1px)
   }
-  .bbo-root .upsell-mount button[data-upsell-action='decline']{
+  .bbo-root #upsell-section button[data-upsell-action='decline']{
     display:inline-block;width:auto;margin:6px auto 0;background:transparent;color:#8A939C;
     font-size:15px;text-decoration:underline;text-underline-offset:3px;box-shadow:none;padding:4px 8px
   }
+  /* The SDK's raw "offer is no longer available" card is replaced by the page's
+     own on-brand notice, so the orange CTAs never sit next to a broken offer. */
+  .bbo-root #upsell-section .ghl-payment-checkout__empty{display:none}
+  .bbo-root .offer-unavailable{border:2px dashed var(--goldline);border-radius:18px;padding:22px 20px;margin:22px 0 0;background:#ffffff}
+  .bbo-root .offer-unavailable p{margin:0 0 10px;font-size:16px;line-height:1.5}
+  .bbo-root .offer-unavailable .btn{margin-top:8px}
 
   @media (max-width:420px){
     .bbo-root .value-big{font-size:30px}
@@ -196,60 +207,43 @@ export function BrainBoostOffer() {
       );
       if (!control) return;
       if (control.getAttribute("data-upsell-action") === "decline") return;
+      // The unavailable card's "Continue" link is not an acceptance.
+      if (control.closest(".ghl-payment-checkout__empty")) return;
       recordUpsellAccepted();
     };
     section.addEventListener("click", onClick, true);
     return () => section.removeEventListener("click", onClick, true);
   }, []);
 
-  // Orange CTA: fire the native One-Click Upsell accept (saved card, $12).
-  // Pierces Shadow DOM recursively and retries while the SDK renders
-  // asynchronously, so the first click always reaches the accept control.
-  const triggerNativeAccept = () => {
-    type Clickable = HTMLElement & { click: () => void };
+  // Whether the native One-Click Upsell rendered an accept control. Without a
+  // payment session the SDK shows its own "offer is no longer available" card;
+  // the page handles that state honestly instead of leaving dead buttons.
+  const [offerState, setOfferState] = useState<UpsellOfferState>("pending");
 
-    const findAccept = (root: ParentNode): Clickable | null => {
-      // 1. Explicit accept marker
-      const marked = root.querySelector<Clickable>(
-        "[data-upsell-action='accept']",
-      );
-      if (marked) return marked;
-      // 2. Any clickable element that isn't the decline control
-      const clickables = root.querySelectorAll<Clickable>(
-        "button, [role='button'], a[href], input[type='submit']",
-      );
-      for (const el of Array.from(clickables)) {
-        if (el.getAttribute("data-upsell-action") !== "decline") return el;
-      }
-      // 3. Pierce every shadow root recursively
-      for (const node of Array.from(root.querySelectorAll("*"))) {
-        if (node.shadowRoot) {
-          const found = findAccept(node.shadowRoot);
-          if (found) return found;
-        }
-      }
-      return null;
-    };
-
+  useEffect(() => {
     const section = document.getElementById("upsell-section");
     if (!section) return;
+    return watchUpsellOffer(section, setOfferState);
+  }, []);
 
-    let attempts = 0;
-    const tryClick = () => {
-      const el = findAccept(section);
-      if (el) {
-        recordUpsellAccepted();
-        el.click();
-        return;
-      }
-      if (++attempts < 15) {
-        // SDK hasn't rendered the control yet — retry shortly
-        setTimeout(tryClick, 150);
-      } else {
-        section.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    };
-    tryClick();
+  const scrollToUnavailable = () => {
+    document
+      .getElementById("offer-unavailable")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  // Orange CTA: fire the native One-Click Upsell accept (saved card, $12).
+  const triggerNativeAccept = () => {
+    const section = document.getElementById("upsell-section");
+    if (!section) return;
+    if (offerState === "unavailable") {
+      scrollToUnavailable();
+      return;
+    }
+    clickUpsellAccept(section, {
+      onAccept: recordUpsellAccepted,
+      onMissing: scrollToUnavailable,
+    });
   };
 
   return (
@@ -631,6 +625,24 @@ export function BrainBoostOffer() {
             nextPath="/thank-you"
           />
         </div>
+
+        {/* Honest fallback when the SDK has no payment session to charge */}
+        {offerState === "unavailable" && (
+          <div id="offer-unavailable" className="offer-unavailable">
+            <p>
+              <strong>
+                This one-click offer couldn&apos;t be loaded for this order.
+              </strong>
+            </p>
+            <p>
+              Your toolkit order is already paid. Continue to your downloads and
+              we&apos;ll email your receipt.
+            </p>
+            <Link to="/thank-you" search={thanksSearch} className="btn">
+              Continue to your downloads
+            </Link>
+          </div>
+        )}
 
         {/* NO THANKS */}
         <Link
