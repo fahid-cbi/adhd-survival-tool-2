@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { validateFunnelSearch } from "@/lib/funnel-params";
 import SensorySeeker from "@/pages/SensorySeeker";
 
 export const Route = createFileRoute("/")({
+  validateSearch: validateFunnelSearch,
   head: () => ({
     meta: [
       {

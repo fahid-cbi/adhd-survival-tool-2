@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import {
   attributionPayload,
+  firstTouchAttribution,
   isDebugTracking,
   isExternalTrackingLoaded,
 } from "@/lib/attribution";
@@ -21,11 +22,13 @@ const ROWS: { key: string; label: string }[] = [
 export function TrackingDebugBadge() {
   const [visible, setVisible] = useState(false);
   const [fields, setFields] = useState<Record<string, string>>({});
+  const [firstTouch, setFirstTouch] = useState<Record<string, string>>({});
   const [scriptLoaded, setScriptLoaded] = useState(false);
 
   useEffect(() => {
     if (!isDebugTracking()) return;
     setFields(attributionPayload());
+    setFirstTouch(firstTouchAttribution());
     setScriptLoaded(isExternalTrackingLoaded());
     setVisible(true);
   }, []);
@@ -61,6 +64,12 @@ export function TrackingDebugBadge() {
           </div>
         ))}
         <div className="flex justify-between gap-2 border-t border-border pt-1">
+          <dt className="text-muted-foreground">first-touch source</dt>
+          <dd className="max-w-[150px] truncate font-semibold">
+            {firstTouch.utm_source ?? "—"}
+          </dd>
+        </div>
+        <div className="flex justify-between gap-2">
           <dt className="text-muted-foreground">external-tracking.js</dt>
           <dd
             className={

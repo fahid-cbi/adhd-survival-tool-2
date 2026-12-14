@@ -86,16 +86,20 @@ function RootShell({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
-        <Scripts />
-        <script
-          src="https://link.m4suite.com/js/form_embed.js"
-          type="text/javascript"
-        />
-        {/* M4Suite external tracking — loaded once for every route */}
+        {/*
+          M4Suite external tracking — declared exactly once, before the closing
+          </body>, so it loads on every route without duplicate script tags.
+          Kept ahead of <Scripts /> so it is part of the server-rendered body.
+        */}
         <script
           src="https://link.m4suite.com/js/external-tracking.js"
           data-tracking-id="tk_de4cbd38ef664e138d3fa5ec000f5883"
         />
+        <script
+          src="https://link.m4suite.com/js/form_embed.js"
+          type="text/javascript"
+        />
+        <Scripts />
       </body>
     </html>
   );

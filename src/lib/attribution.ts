@@ -9,9 +9,17 @@
 
 const STRIPE_RETURN_KEYS = new Set([
   "payment_intent",
+  "payment_intent_client_secret",
   "setup_intent",
   "redirect_status",
 ]);
+
+/**
+ * Transient QA flags: valid for the page that received them only. They are
+ * never persisted or carried into the next funnel step, so `?debug_tracking=1`
+ * cannot make the debug badge sticky across the funnel.
+ */
+const NON_PERSISTED_KEYS = new Set(["debug_tracking"]);
 
 /** The attribution params we persist and carry between funnel steps. */
 export const ATTRIBUTION_KEYS = [
@@ -31,6 +39,7 @@ export type Attribution = Record<string, string>;
 
 const LOCAL_KEY = "attribution.v1";
 const SESSION_KEY = "funnel.params.v1";
+const FIRST_KEY = "attribution.first.v1";
 const EMAIL_KEY = "checkout.email.v1";
 
 function browserStorage(kind: "local" | "session"): Storage | null {
@@ -101,7 +110,11 @@ export function currentFunnelSearch(): Attribution {
     for (const [key, value] of new URLSearchParams(
       window.location.search,
     ).entries()) {
-      if (!STRIPE_RETURN_KEYS.has(key) && value) {
+      if (
+        !STRIPE_RETURN_KEYS.has(key) &&
+        !NON_PERSISTED_KEYS.has(key) &&
+        value
+      ) {
         out[key] = value;
       }
     }
@@ -116,6 +129,18 @@ export function storedFunnelSearch(): Attribution {
   return {
     ...readStore("local", LOCAL_KEY),
     ...readStore("session", SESSION_KEY),
+  };
+}
+
+/**
+ * First-touch attribution: the channel that originally brought this visitor in.
+ * Written once (in both storages) and never overwritten, so latest-touch
+ * campaigns cannot erase the source that earned the visit.
+ */
+export function firstTouchAttribution(): Attribution {
+  return {
+    ...readStore("local", FIRST_KEY),
+    ...readStore("session", FIRST_KEY),
   };
 }
 
@@ -163,8 +188,14 @@ export function persistFunnelParams(): Attribution {
     incoming,
   );
   if (Object.keys(merged).length > 0) {
+    // Latest touch — refreshed on every funnel step, in BOTH storages.
     writeStore("local", LOCAL_KEY, merged);
     writeStore("session", SESSION_KEY, merged);
+    // First touch — written once, never overwritten, in BOTH storages.
+    if (Object.keys(firstTouchAttribution()).length === 0) {
+      writeStore("local", FIRST_KEY, merged);
+      writeStore("session", FIRST_KEY, merged);
+    }
   }
   return merged;
 }

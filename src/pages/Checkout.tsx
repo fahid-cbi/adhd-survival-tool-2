@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link } from "@tanstack/react-router";
 import { ShieldCheck, Lock, ArrowLeft, Check, Sparkles } from "lucide-react";
 
@@ -11,6 +11,8 @@ import {
 import {
   funnelSearchForNavigation,
   persistFunnelParams,
+  isValidEmail,
+  storeEmail,
 } from "@/lib/funnel-params";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
@@ -43,6 +45,10 @@ export default function Checkout() {
 
   const selectionKey = JSON.stringify(items);
 
+  // Read after hydration so the server and client first render match.
+  const [isReturn, setIsReturn] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
+
   // Sync selection with localStorage for PaymentCheckoutBlock
   useEffect(() => {
     setIsMounted(true);
@@ -58,8 +64,25 @@ export default function Checkout() {
     }
   }, [selectionKey]);
 
-  // Read after hydration so the server and client first render match.
-  const [isReturn, setIsReturn] = useState(false);
+  // Normalize the email the sealed checkout collects (trim + lowercase) and
+  // keep it for the upsell + thank-you steps, so the CRM updates the same
+  // contact instead of creating a duplicate one.
+  useEffect(() => {
+    const root = formRef.current;
+    if (!root) return;
+    const capture = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (target.type !== "email") return;
+      if (isValidEmail(target.value)) storeEmail(target.value);
+    };
+    root.addEventListener("change", capture, true);
+    root.addEventListener("blur", capture, true);
+    return () => {
+      root.removeEventListener("change", capture, true);
+      root.removeEventListener("blur", capture, true);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-neutral-900 font-sans py-4 sm:py-6 px-4 sm:px-8 lg:px-12">
@@ -143,7 +166,7 @@ export default function Checkout() {
             </div>
 
             {(isMounted && items.length > 0) || isReturn ? (
-              <div className="w-full">
+              <div className="w-full" ref={formRef}>
                 <PaymentCheckoutBlock
                   key={selectionKey}
                   upsellPath="/brain-boost-offer"
