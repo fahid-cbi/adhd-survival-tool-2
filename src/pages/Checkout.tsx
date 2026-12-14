@@ -18,38 +18,67 @@ import { clearUpsellAccepted } from "@/lib/upsell-order";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 /**
- * Coupon placement inside the sealed checkout block.
+ * Vertical order on /checkout.
  *
- * The block's own desktop layout is two columns: contact + payment on the left,
- * a sticky order summary on the right. The coupon field lives inside that
- * summary, so it sits off to the side (and, once the columns stack, below the
- * Pay button — i.e. at the very bottom of the page).
+ * The sealed block renders its own cards (contact, payment, captcha, pay button)
+ * plus an aside order summary. Its desktop layout is two columns, so the summary
+ * sits off to the side and the coupon ends up at the bottom of the page.
  *
- * Re-flow the block's own cards into one column at every width, in the order
- * contact → payment → order summary (items, coupon, totals) → Pay button. The
- * coupon now sits in the card directly above the Pay button on desktop and
- * mobile alike.
+ * We flatten the block's wrappers with `display: contents` so its cards become
+ * siblings of this page's own "Select Your Package & Order Bumps" block inside a
+ * single flex column, then place everything with CSS `order`:
  *
- * Layout-only: no DOM moves, no fields hidden, no payment logic touched. If the
- * block's markup ever changes these selectors simply stop matching and the
- * block falls back to its own layout.
+ *   1 contact information
+ *   2 select your package & order bumps
+ *   3 payment (card details) + captcha
+ *   4 order summary (items, coupon, subtotal, total)
+ *   5 pay button
+ *
+ * Layout-only: no DOM moves, no fields hidden or duplicated, no payment logic
+ * touched. If the block's markup ever changes these selectors stop matching and
+ * the block simply falls back to its own layout.
  */
 const CHECKOUT_BLOCK_CSS = `
-  .ghl-payment-checkout__shell {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 24px !important;
+  .checkout-flow {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
   }
-  .ghl-payment-checkout__main,
-  .ghl-payment-checkout__aside { display: contents !important; }
-  .ghl-payment-checkout__main > .ghl-payment-checkout__card { order: 2; }
-  .ghl-payment-checkout__main > .ghl-payment-checkout__card:first-child { order: 1; }
-  .ghl-payment-checkout__turnstile { order: 3; }
-  .ghl-payment-checkout__aside > .ghl-payment-checkout__card {
+  .checkout-package { order: 2; }
+  .checkout-placeholder { order: 3; }
+
+  /* Flatten every wrapper between the page and the block's own cards. */
+  .checkout-payment,
+  .checkout-block-host,
+  .checkout-block-host > div,
+  .checkout-flow .ghl-payment-checkout,
+  .checkout-flow .ghl-payment-checkout__shell,
+  .checkout-flow .ghl-payment-checkout__main,
+  .checkout-flow .ghl-payment-checkout__aside {
+    display: contents !important;
+  }
+
+  /* 1 — Contact information */
+  .checkout-flow .ghl-payment-checkout__main > .ghl-payment-checkout__card:nth-child(1) {
+    order: 1;
+  }
+  /* 3 — Payment (card details) */
+  .checkout-flow .ghl-payment-checkout__main > .ghl-payment-checkout__card:nth-child(2) {
+    order: 3;
+  }
+  /* Captcha stays with the payment card, ahead of the summary. */
+  .checkout-flow .ghl-payment-checkout__main > *:not(.ghl-payment-checkout__card):not(.ghl-payment-checkout__btn) {
+    order: 3;
+  }
+  /* 4 — Order summary: items, coupon, subtotal, total */
+  .checkout-flow .ghl-payment-checkout__aside > * {
     order: 4;
     position: static !important;
   }
-  .ghl-payment-checkout__btn { order: 5; }
+  /* 5 — Pay button */
+  .checkout-flow .ghl-payment-checkout__btn {
+    order: 5;
+  }
 `;
 
 export default function Checkout() {
@@ -152,11 +181,16 @@ export default function Checkout() {
           <p className="text-xs sm:text-sm font-medium text-neutral-600 mt-1">
             Upgrade Your Order &amp; Save!
           </p>
+          <p className="text-[11px] text-neutral-500 mt-1.5 inline-flex items-center gap-1">
+            <Lock className="w-3 h-3 text-emerald-600" />
+            No physical address needed · Instant digital download
+          </p>
         </div>
 
-        <div className="p-5 sm:p-8 lg:p-10 space-y-6">
-          {/* Base Product and Order Bumps Selection */}
-          <div className="space-y-3">
+        {/* One ordered column: contact → package/bumps → payment → summary → pay */}
+        <div className="checkout-flow p-5 sm:p-8 lg:p-10">
+          {/* 2 — Select Your Package & Order Bumps */}
+          <div className="checkout-package space-y-3">
             <div className="flex items-center justify-between pb-1 border-b border-neutral-200">
               <span className="text-[12px] font-bold text-neutral-800 tracking-wider uppercase">
                 Select Your Package
@@ -192,20 +226,10 @@ export default function Checkout() {
             />
           </div>
 
-          {/* Native Platform Checkout with Contact Info (Phone required, Address hidden) and Real Payment Gateway */}
-          <div className="pt-2">
-            <div className="flex items-center justify-between pb-2 border-b border-neutral-200 mb-4">
-              <span className="text-[12px] font-bold text-neutral-800 tracking-wider uppercase">
-                Customer Information &amp; Payment
-              </span>
-              <span className="text-[11px] text-neutral-500 flex items-center gap-1">
-                <Lock className="w-3 h-3 text-emerald-600" />
-                No physical address needed · Instant digital download
-              </span>
-            </div>
-
+          {/* 1 / 3 / 4 / 5 — Sealed checkout: contact, payment, summary, pay */}
+          <div className="checkout-payment" ref={formRef}>
             {(isMounted && items.length > 0) || isReturn ? (
-              <div className="w-full" ref={formRef}>
+              <div className="checkout-block-host">
                 <PaymentCheckoutBlock
                   key={selectionKey}
                   upsellPath="/brain-boost-offer"
@@ -221,7 +245,7 @@ export default function Checkout() {
                 />
               </div>
             ) : (
-              <div className="py-8 text-center text-sm text-neutral-500 bg-neutral-50 rounded-lg border border-neutral-200">
+              <div className="checkout-placeholder py-8 text-center text-sm text-neutral-500 bg-neutral-50 rounded-lg border border-neutral-200">
                 Please select at least one product above to proceed with
                 checkout.
               </div>
