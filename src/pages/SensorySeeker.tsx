@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { currentFunnelSearch, persistFunnelParams } from "@/lib/funnel-params";
+import {
+  funnelSearchForNavigation,
+  persistFunnelParams,
+} from "@/lib/funnel-params";
 import { RdtButton } from "@/components/sensory/RdtUI";
 import {
   SectionHero,
@@ -24,8 +27,10 @@ export default function SensorySeeker() {
   const navigate = useNavigate();
 
   const handleCheckout = () => {
-    // Carry utm/tid (minus Stripe return params) into the checkout step.
-    navigate({ to: "/checkout", search: currentFunnelSearch() });
+    // Carry utm_*/tid/contact_id (minus Stripe return params) into checkout,
+    // including params persisted from an earlier step or storage.
+    persistFunnelParams();
+    navigate({ to: "/checkout", search: funnelSearchForNavigation() });
   };
 
   const heroCtaRef = useRef<HTMLDivElement>(null);

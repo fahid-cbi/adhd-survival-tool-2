@@ -6,6 +6,7 @@ import {
   funnelSearchForNavigation,
   persistFunnelParams,
 } from "@/lib/funnel-params";
+import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 const BRAIN_BOOST_PRODUCT_ID = "6b0d9efea9d8bbbc6381e98a";
 const BRAIN_BOOST_PRICE_ID = "6b0d9effa9d8bbbc6381e992";
@@ -232,6 +233,8 @@ export function BrainBoostOffer() {
   return (
     <div className="bbo-root">
       <style>{OFFER_CSS}</style>
+      {/* Attribution + contact matching fields (utm_*, tid, contact_id) */}
+      <AttributionHiddenFields formId="brain-boost-offer" />
 
       {/* Top rainbow accent bar */}
       <div className="rainbow" aria-hidden="true">

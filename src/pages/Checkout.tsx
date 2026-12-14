@@ -12,6 +12,7 @@ import {
   funnelSearchForNavigation,
   persistFunnelParams,
 } from "@/lib/funnel-params";
+import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -62,6 +63,8 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-neutral-900 font-sans py-4 sm:py-6 px-4 sm:px-8 lg:px-12">
+      {/* Attribution + contact matching fields (utm_*, tid, contact_id, email) */}
+      <AttributionHiddenFields formId="checkout" />
       {/* Top Header Link */}
       <div className="w-full mb-3 flex items-center justify-between">
         <Link

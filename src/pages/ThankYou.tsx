@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { readCheckoutOrder, type CheckoutOrder } from "@/integrations/payments";
 import { persistFunnelParams } from "@/lib/funnel-params";
+import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 const EMBLEM_URL =
   "https://files.leadconnectorhq.com/file/6afa37a77c3b573a62633536/mmu-email-logo.png";
@@ -186,6 +187,7 @@ export default function ThankYou() {
 
   return (
     <div className="min-h-screen bg-[#FDF9F4] font-sans text-[#414B56]">
+      <AttributionHiddenFields formId="thank-you" />
       {/* Top color bar */}
       <div className="flex h-2" aria-hidden="true">
         <span className="flex-1 bg-[#3F6FD1]" />

@@ -6,6 +6,7 @@ import {
   Link,
   Outlet,
   Scripts,
+  useLocation,
   useRouter,
 } from "@tanstack/react-router";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,6 +14,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { CartProvider } from "@/contexts/CartContext";
 import { reportVibeError } from "@/lib/vibe-error-reporting";
+import { syncAttributionIntoUrl } from "@/lib/attribution";
+import { TrackingDebugBadge } from "@/components/tracking/TrackingDebugBadge";
 import NotFound from "@/pages/NotFound";
 import appCss from "../styles.css?url";
 
@@ -88,6 +91,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
           src="https://link.m4suite.com/js/form_embed.js"
           type="text/javascript"
         />
+        {/* M4Suite external tracking — loaded once for every route */}
+        <script
+          src="https://link.m4suite.com/js/external-tracking.js"
+          data-tracking-id="tk_de4cbd38ef664e138d3fa5ec000f5883"
+        />
       </body>
     </html>
   );
@@ -101,11 +109,26 @@ function RootComponent() {
         <TooltipProvider>
           <Toaster />
           <Sonner />
+          <AttributionSync />
           <Outlet />
+          <TrackingDebugBadge />
         </TooltipProvider>
       </CartProvider>
     </QueryClientProvider>
   );
+}
+
+/**
+ * Keeps the stored attribution params in the address bar on every route
+ * transition, so a CTA or the payment SDK that drops the query string cannot
+ * break channel attribution or contact matching.
+ */
+function AttributionSync() {
+  const location = useLocation();
+  useEffect(() => {
+    syncAttributionIntoUrl();
+  }, [location.href]);
+  return null;
 }
 
 function RootError({ error, reset }: { error: unknown; reset: () => void }) {

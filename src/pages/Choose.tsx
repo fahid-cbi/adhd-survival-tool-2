@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "@/lib/router-compat";
+import { appendAttributionToUrl } from "@/lib/attribution";
 import { Button } from "@/components/ui/button";
 
 // Brand + product assets
@@ -44,8 +45,10 @@ const schoolPackIncludes = [
 export default function Choose() {
   const navigate = useNavigate();
 
+  // Carry stored utm_*/tid/contact_id onto the outbound payment link so the
+  // CRM matches the existing contact instead of creating a duplicate.
   const openCheckout = (url: string) =>
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(appendAttributionToUrl(url), "_blank", "noopener,noreferrer");
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans selection:bg-accent/20">
