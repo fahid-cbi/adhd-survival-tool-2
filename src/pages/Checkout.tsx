@@ -20,27 +20,36 @@ import { AttributionHiddenFields } from "@/components/tracking/AttributionHidden
 /**
  * Coupon placement inside the sealed checkout block.
  *
- * The block stacks its two columns on narrow screens, which puts the order
- * summary — and the coupon field inside it — BELOW the Pay button, i.e. at the
- * very bottom of the page. Re-flow the block's own cards so the summary (and
- * therefore the coupon) sits directly above the Pay button instead.
+ * The block's own desktop layout is two columns: contact + payment on the left,
+ * a sticky order summary on the right. The coupon field lives inside that
+ * summary, so it sits off to the side (and, once the columns stack, below the
+ * Pay button — i.e. at the very bottom of the page).
  *
- * Layout-only: no DOM moves, no field changes, no payment logic touched. Scoped
- * to the single-column width the block itself uses (measured: one column up to
- * 900px, two columns from 960px), so the desktop sidebar layout is untouched.
- * If the block's markup ever changes these rules simply stop matching and the
+ * Re-flow the block's own cards into one column at every width, in the order
+ * contact → payment → order summary (items, coupon, totals) → Pay button. The
+ * coupon now sits in the card directly above the Pay button on desktop and
+ * mobile alike.
+ *
+ * Layout-only: no DOM moves, no fields hidden, no payment logic touched. If the
+ * block's markup ever changes these selectors simply stop matching and the
  * block falls back to its own layout.
  */
 const CHECKOUT_BLOCK_CSS = `
-  @media (max-width: 900px) {
-    .ghl-payment-checkout__main,
-    .ghl-payment-checkout__aside { display: contents; }
-    .ghl-payment-checkout__main > .ghl-payment-checkout__card:first-child { order: 1; }
-    .ghl-payment-checkout__main > .ghl-payment-checkout__card:nth-child(2) { order: 2; }
-    .ghl-payment-checkout__turnstile { order: 3; }
-    .ghl-payment-checkout__aside > .ghl-payment-checkout__card { order: 4; }
-    .ghl-payment-checkout__btn { order: 5; }
+  .ghl-payment-checkout__shell {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 24px !important;
   }
+  .ghl-payment-checkout__main,
+  .ghl-payment-checkout__aside { display: contents !important; }
+  .ghl-payment-checkout__main > .ghl-payment-checkout__card { order: 2; }
+  .ghl-payment-checkout__main > .ghl-payment-checkout__card:first-child { order: 1; }
+  .ghl-payment-checkout__turnstile { order: 3; }
+  .ghl-payment-checkout__aside > .ghl-payment-checkout__card {
+    order: 4;
+    position: static !important;
+  }
+  .ghl-payment-checkout__btn { order: 5; }
 `;
 
 export default function Checkout() {
