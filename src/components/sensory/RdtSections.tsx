@@ -24,7 +24,7 @@ const PHOTO_ENGINE_METER_HERO =
 
 /* Hero reel: vertical 9:16 video from the media library + its cover frame. */
 const HERO_VIDEO_SRC =
-  "https://files.leadconnectorhq.com/file/6b207f452c0940f4df8000b9/adhd-reel-3-steps.mp4";
+  "https://files.leadconnectorhq.com/file/6b20816dfd32cd4cdbaad6ae/adhd-reel-3-steps.mp4";
 
 const HERO_VIDEO_POSTER =
   "https://files.leadconnectorhq.com/file/6b207f452c0940f4df8000b9/adhd-reel-3-steps-poster.jpg";
@@ -47,89 +47,93 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
   }, []);
 
   return (
-  <>
-    <TickerBar />
-    <section className="bg-rdt-aqua px-6 py-[72px] overflow-x-hidden relative">
-      <Sparkle color="orange" size={36} className="top-6 right-4" />
-      <div className="max-w-2xl mx-auto text-center relative">
-        <div className="flex justify-center">
-          <div className="relative inline-flex flex-col items-center">
-            <Sticker
-              emoji="🐯"
-              compact
-              bg="yellow"
-              className="left-1/2 -translate-x-1/2 -top-[44px]"
+    <>
+      <TickerBar />
+      <section className="bg-rdt-aqua px-6 py-[72px] overflow-x-hidden relative">
+        <Sparkle color="orange" size={36} className="top-6 right-4" />
+        <div className="max-w-2xl mx-auto text-center relative">
+          <div className="flex justify-center">
+            <div className="relative inline-flex flex-col items-center">
+              <Sticker
+                emoji="🐯"
+                compact
+                bg="yellow"
+                className="left-1/2 -translate-x-1/2 -top-[44px]"
+              />
+              <span className="inline-flex items-center justify-center bg-white border-[3px] border-rdt-ink rounded-full px-6 py-2 font-poppins font-extrabold text-[10px] sm:text-[12px] tracking-[0.18em] uppercase text-rdt-ink shadow-hard-ink-sm text-center leading-tight">
+                FOR KIDS WITH ADHD OR SIGNS OF IT
+                <br className="sm:hidden" />
+                <span className="text-rdt-orange">✦</span> AGES 4 TO 10
+              </span>
+            </div>
+          </div>
+
+          <h1 className="font-krona text-rdt-deep text-[34px] leading-[1.15] mt-12">
+            Help Your Child Handle Big Feelings, So One &ldquo;No&rdquo;
+            Doesn&rsquo;t{" "}
+            <span className="text-rdt-orange">Ruin the Whole Day</span>.
+          </h1>
+
+          {/* Hero reel — the frame hugs the 9:16 video itself: no card, no padding. */}
+          <div className="mt-9 flex justify-center">
+            <div className="w-[85vw] max-w-[380px] overflow-hidden rounded-[24px] border-[3px] border-rdt-ink shadow-hard-ink">
+              <video
+                ref={heroVideoRef}
+                src={HERO_VIDEO_SRC}
+                poster={HERO_VIDEO_POSTER}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                controls={false}
+                disablePictureInPicture
+                aria-label="Three steps to help your child name a big feeling — short video"
+                className="block aspect-[9/16] w-full h-full object-contain"
+              />
+            </div>
+          </div>
+
+          <div className="mt-7 space-y-2 font-poppins text-rdt-ink text-[18px] leading-[1.6]">
+            <p>Picture boards your child can point to when feelings get big.</p>
+            <p>Word-for-word scripts for you.</p>
+            <p>A 90-page plan for every hard part of the day.</p>
+          </div>
+
+          <p
+            className="font-gochi text-rdt-orange text-[26px] mt-7 leading-snug"
+            style={{ transform: "rotate(-2deg)" }}
+          >
+            Their boards. Their words. Their way to calm down.
+          </p>
+
+          <p className="font-poppins text-rdt-ink text-[18px] mt-5 leading-[1.6]">
+            Even if you&rsquo;re still waiting on a diagnosis, an OT spot or
+            school supports.
+          </p>
+
+          <p className="font-krona text-rdt-ink text-[88px] leading-none mt-10">
+            $27
+          </p>
+
+          <div className="mt-6 flex flex-col items-center">
+            <RdtButton
+              onClick={onCheckout}
+              label="YES, I WANT FEWER MELTDOWNS"
             />
-            <span className="inline-flex items-center justify-center bg-white border-[3px] border-rdt-ink rounded-full px-6 py-2 font-poppins font-extrabold text-[10px] sm:text-[12px] tracking-[0.18em] uppercase text-rdt-ink shadow-hard-ink-sm text-center leading-tight">
-              FOR KIDS WITH ADHD OR SIGNS OF IT
-              <br className="sm:hidden" />
-              <span className="text-rdt-orange">✦</span> AGES 4 TO 10
-            </span>
+            <p className="font-poppins text-rdt-ink text-[15px] mt-4">
+              Instant download. Print tonight.
+            </p>
+            <p className="font-poppins text-rdt-ink/80 text-[14px] mt-2">
+              By Lindsey Thomas, OTR/L{" "}
+              <span className="text-rdt-orange">✦</span> OT for 16 years{" "}
+              <span className="text-rdt-orange">✦</span> Mom of two boys with
+              ADHD
+            </p>
           </div>
         </div>
-
-        <h1 className="font-krona text-rdt-deep text-[34px] leading-[1.15] mt-12">
-          Help Your Child Handle Big Feelings, So One &ldquo;No&rdquo;
-          Doesn&rsquo;t{" "}
-          <span className="text-rdt-orange">Ruin the Whole Day</span>.
-        </h1>
-
-        {/* Hero reel — the frame hugs the 9:16 video itself: no card, no padding. */}
-        <div className="mt-9 flex justify-center">
-          <div className="w-[85vw] max-w-[380px] overflow-hidden rounded-[24px] border-[3px] border-rdt-ink shadow-hard-ink">
-            <video
-              ref={heroVideoRef}
-              src={HERO_VIDEO_SRC}
-              poster={HERO_VIDEO_POSTER}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              controls={false}
-              disablePictureInPicture
-              aria-label="Three steps to help your child name a big feeling — short video"
-              className="block aspect-[9/16] w-full h-full object-contain"
-            />
-          </div>
-        </div>
-
-        <div className="mt-7 space-y-2 font-poppins text-rdt-ink text-[18px] leading-[1.6]">
-          <p>Picture boards your child can point to when feelings get big.</p>
-          <p>Word-for-word scripts for you.</p>
-          <p>A 90-page plan for every hard part of the day.</p>
-        </div>
-
-        <p
-          className="font-gochi text-rdt-orange text-[26px] mt-7 leading-snug"
-          style={{ transform: "rotate(-2deg)" }}
-        >
-          Their boards. Their words. Their way to calm down.
-        </p>
-
-        <p className="font-poppins text-rdt-ink text-[18px] mt-5 leading-[1.6]">
-          Even if you&rsquo;re still waiting on a diagnosis, an OT spot or
-          school supports.
-        </p>
-
-        <p className="font-krona text-rdt-ink text-[88px] leading-none mt-10">
-          $27
-        </p>
-
-        <div className="mt-6 flex flex-col items-center">
-          <RdtButton onClick={onCheckout} label="YES, I WANT FEWER MELTDOWNS" />
-          <p className="font-poppins text-rdt-ink text-[15px] mt-4">
-            Instant download. Print tonight.
-          </p>
-          <p className="font-poppins text-rdt-ink/80 text-[14px] mt-2">
-            By Lindsey Thomas, OTR/L <span className="text-rdt-orange">✦</span>{" "}
-            OT for 16 years <span className="text-rdt-orange">✦</span> Mom of
-            two boys with ADHD
-          </p>
-        </div>
-      </div>
-    </section>
-    <InkDivider />
+      </section>
+      <InkDivider />
     </>
   );
 }
