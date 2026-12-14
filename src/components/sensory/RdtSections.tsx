@@ -22,11 +22,31 @@ import {
 const PHOTO_ENGINE_METER_HERO =
   "https://vibe.filesafe.space/1791786433923042602/attachments/b562031b-a019-404e-b4ed-b7249a46d2e8.jpg";
 
-const IMG_FANNED_MOCKUP =
-  "https://vibe.filesafe.space/1791786433923042602/attachments/eb194081-961f-4c84-be7b-7c000fa94387.png";
+/* Hero reel: vertical 9:16 video from the media library + its cover frame. */
+const HERO_VIDEO_SRC =
+  "https://files.leadconnectorhq.com/file/6b207f452c0940f4df8000b9/adhd-reel-3-steps.mp4";
+
+const HERO_VIDEO_POSTER =
+  "https://files.leadconnectorhq.com/file/6b207f452c0940f4df8000b9/adhd-reel-3-steps-poster.jpg";
 
 /* ============ SECTION 1: HERO ============ */
-export const SectionHero = ({ onCheckout }: { onCheckout: () => void }) => (
+export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
+  const heroVideoRef = React.useRef<HTMLVideoElement>(null);
+
+  // Autoplay can be refused (iOS low-power mode, some in-app browsers). Nudge it
+  // once the data is there; the poster stays visible if playback is blocked.
+  React.useEffect(() => {
+    const el = heroVideoRef.current;
+    if (!el) return;
+    const tryPlay = () => {
+      void el.play().catch(() => {});
+    };
+    tryPlay();
+    el.addEventListener("loadeddata", tryPlay);
+    return () => el.removeEventListener("loadeddata", tryPlay);
+  }, []);
+
+  return (
   <>
     <TickerBar />
     <section className="bg-rdt-aqua px-6 py-[72px] overflow-x-hidden relative">
@@ -54,21 +74,23 @@ export const SectionHero = ({ onCheckout }: { onCheckout: () => void }) => (
           <span className="text-rdt-orange">Ruin the Whole Day</span>.
         </h1>
 
-        <div className="mt-9 -mx-6 sm:mx-0">
-          <div className="relative w-full">
-            <div
-              aria-hidden="true"
-              className="absolute -inset-y-2 inset-x-3 sm:-inset-3 z-0 bg-rdt-yellow"
-              style={{ borderRadius: "42% 58% 58% 42% / 58% 42% 58% 42%" }}
+        {/* Hero reel — the frame hugs the 9:16 video itself: no card, no padding. */}
+        <div className="mt-9 flex justify-center">
+          <div className="w-[85vw] max-w-[380px] overflow-hidden rounded-[24px] border-[3px] border-rdt-ink shadow-hard-ink">
+            <video
+              ref={heroVideoRef}
+              src={HERO_VIDEO_SRC}
+              poster={HERO_VIDEO_POSTER}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              controls={false}
+              disablePictureInPicture
+              aria-label="Three steps to help your child name a big feeling — short video"
+              className="block aspect-[9/16] w-full h-full object-contain"
             />
-            <div className="relative z-10 chunky shadow-hard-ink p-1.5 sm:p-2">
-              <img
-                src={IMG_FANNED_MOCKUP}
-                alt="The ADHD Survival Toolkit — fanned picture boards your child can point to"
-                loading="lazy"
-                className="block w-full h-auto rounded-[12px] object-contain"
-              />
-            </div>
           </div>
         </div>
 
@@ -108,8 +130,9 @@ export const SectionHero = ({ onCheckout }: { onCheckout: () => void }) => (
       </div>
     </section>
     <InkDivider />
-  </>
-);
+    </>
+  );
+}
 
 /* ============ SECTION 2: THE PROBLEM ============ */
 export const SectionProblem = () => (
