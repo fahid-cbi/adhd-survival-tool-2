@@ -14,6 +14,7 @@ import {
   isValidEmail,
   storeEmail,
 } from "@/lib/funnel-params";
+import { clearUpsellAccepted } from "@/lib/upsell-order";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 export default function Checkout() {
@@ -54,6 +55,8 @@ export default function Checkout() {
     setIsMounted(true);
     setIsReturn(isCheckoutReturn());
     persistFunnelParams();
+    // A new purchase starts clean: no stale upsell on the next receipt.
+    clearUpsellAccepted();
     try {
       localStorage.setItem(
         "vibe.checkout.selection.v1",

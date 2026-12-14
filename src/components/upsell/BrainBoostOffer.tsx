@@ -6,6 +6,7 @@ import {
   funnelSearchForNavigation,
   persistFunnelParams,
 } from "@/lib/funnel-params";
+import { recordUpsellAccepted } from "@/lib/upsell-order";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 const BRAIN_BOOST_PRODUCT_ID = "6b0d9efea9d8bbbc6381e98a";
@@ -181,6 +182,26 @@ export function BrainBoostOffer() {
     setThanksSearch(funnelSearchForNavigation());
   }, []);
 
+  // Record the acceptance so the thank-you receipt can fold the $12 add-on into
+  // the main line-item list. Catches the SDK's own accept button as well as the
+  // orange CTAs that click it.
+  useEffect(() => {
+    const section = document.getElementById("upsell-section");
+    if (!section) return;
+    const onClick = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const control = target.closest(
+        "button, [role='button'], a[href], input[type='submit']",
+      );
+      if (!control) return;
+      if (control.getAttribute("data-upsell-action") === "decline") return;
+      recordUpsellAccepted();
+    };
+    section.addEventListener("click", onClick, true);
+    return () => section.removeEventListener("click", onClick, true);
+  }, []);
+
   // Orange CTA: fire the native One-Click Upsell accept (saved card, $12).
   // Pierces Shadow DOM recursively and retries while the SDK renders
   // asynchronously, so the first click always reaches the accept control.
@@ -217,6 +238,7 @@ export function BrainBoostOffer() {
     const tryClick = () => {
       const el = findAccept(section);
       if (el) {
+        recordUpsellAccepted();
         el.click();
         return;
       }

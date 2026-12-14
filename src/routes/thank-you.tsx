@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { validateFunnelSearch } from "@/lib/funnel-params";
+import { validatePaymentReturnSearch } from "@/lib/funnel-params";
 import ThankYou from "@/pages/ThankYou";
 
 export const Route = createFileRoute("/thank-you")({
-  validateSearch: validateFunnelSearch,
+  // Post-payment step: keep the payment-return params intact.
+  validateSearch: validatePaymentReturnSearch,
   head: () => ({
     meta: [
       { title: "Thank You | Your Order Is Complete" },

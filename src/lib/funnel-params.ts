@@ -6,6 +6,7 @@
 
 export {
   validateFunnelSearch,
+  validatePaymentReturnSearch,
   currentFunnelSearch,
   persistFunnelParams,
   storedFunnelSearch,

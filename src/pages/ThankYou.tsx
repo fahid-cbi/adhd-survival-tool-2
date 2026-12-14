@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { readCheckoutOrder, type CheckoutOrder } from "@/integrations/payments";
 import { persistFunnelParams } from "@/lib/funnel-params";
+import { mergeUpsellIntoOrder } from "@/lib/upsell-order";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 const EMBLEM_URL =
@@ -57,7 +58,13 @@ function ReceiptRow({
   );
 }
 
-function OrderReceipt({ order }: { order: CheckoutOrder }) {
+function OrderReceipt({
+  order,
+  upsellAdded,
+}: {
+  order: CheckoutOrder;
+  upsellAdded: boolean;
+}) {
   const { currency, totals } = order;
   const discount = totals.discount ?? 0;
   const taxes = totals.taxes.filter((t) => !t.inclusive && t.amount > 0);
@@ -162,6 +169,12 @@ function OrderReceipt({ order }: { order: CheckoutOrder }) {
           value={formatMoney(order.amount, currency)}
           emphasis
         />
+        {upsellAdded ? (
+          <p className="pt-1 text-sm text-[#6B7280]">
+            Includes your $12 Brain Boost Cards add-on — one click, same saved
+            card.
+          </p>
+        ) : null}
         {totals.recurring ? (
           <p className="pt-2 text-sm text-[#6B7280]">
             Then {formatMoney(totals.recurring.amount, currency)}{" "}
@@ -179,10 +192,16 @@ function OrderReceipt({ order }: { order: CheckoutOrder }) {
 export default function ThankYou() {
   // The paid order lives in this browser tab only, so read it after hydration.
   const [order, setOrder] = useState<CheckoutOrder | null>(null);
+  const [upsellAdded, setUpsellAdded] = useState(false);
 
   useEffect(() => {
     persistFunnelParams();
-    setOrder(readCheckoutOrder());
+    const paid = readCheckoutOrder();
+    if (!paid) return;
+    // Fold an accepted $12 Brain Boost upsell into the same receipt.
+    const merged = mergeUpsellIntoOrder(paid);
+    setOrder(merged.order);
+    setUpsellAdded(merged.upsellAdded);
   }, []);
 
   return (
@@ -222,7 +241,7 @@ export default function ThankYou() {
             : "Thank you for your purchase. Your digital products are on their way to your inbox."}
         </p>
 
-        {order && <OrderReceipt order={order} />}
+        {order && <OrderReceipt order={order} upsellAdded={upsellAdded} />}
 
         {/* Email delivery section */}
         <div className="mt-10 rounded-[20px] border-2 border-[#FDEDD3] bg-white px-6 py-8 text-left shadow-sm sm:px-8">

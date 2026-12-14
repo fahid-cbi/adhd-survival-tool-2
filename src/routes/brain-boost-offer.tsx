@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { validateFunnelSearch } from "@/lib/funnel-params";
+import { validatePaymentReturnSearch } from "@/lib/funnel-params";
 
 import { BrainBoostOffer } from "@/components/upsell/BrainBoostOffer";
 
 export const Route = createFileRoute("/brain-boost-offer")({
-  validateSearch: validateFunnelSearch,
+  // Post-payment step: keep the payment-return params so the sealed one-click
+  // upsell block can finish the charge.
+  validateSearch: validatePaymentReturnSearch,
   head: () => ({
     meta: [
       { title: "Brain Boost Cards: One-Time Offer | Modern Mom University" },

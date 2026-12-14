@@ -89,6 +89,7 @@ function writeStore(
 /**
  * Route validateSearch: strips Stripe return params, keeps everything else
  * (utm_*, tid, contact_id, ...) so they ride along in the URL between steps.
+ * Use it on the steps BEFORE payment (/, /choose, /checkout) only.
  */
 export function validateFunnelSearch(
   search: Record<string, unknown>,
@@ -100,6 +101,18 @@ export function validateFunnelSearch(
     }
   }
   return clean;
+}
+
+/**
+ * Route validateSearch for the POST-payment steps (/brain-boost-offer,
+ * /thank-you). Payment-return params (payment_intent, setup_intent,
+ * redirect_status, ...) are kept intact here: the sealed one-click upsell block
+ * needs them to finish the charge, so stripping them would break the offer.
+ */
+export function validatePaymentReturnSearch(
+  search: Record<string, unknown>,
+): Record<string, unknown> {
+  return { ...search };
 }
 
 /** The current URL's query params minus Stripe return params (browser only). */
