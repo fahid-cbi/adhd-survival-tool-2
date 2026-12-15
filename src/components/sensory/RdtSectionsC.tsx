@@ -227,7 +227,9 @@ export const SectionPurchaseRdt = ({
         Yours today, all together:
       </p>
 
-      <p className="font-krona text-rdt-orange text-[96px] leading-none">$27</p>
+      <p className="font-krona font-semibold text-rdt-navy text-[48px] sm:text-[64px] leading-none">
+        $27
+      </p>
 
       <div className="mt-6">
         <div className="bg-rdt-yellow border-[3px] border-rdt-ink rounded-2xl px-5 py-4 font-poppins text-rdt-ink text-[16px] leading-[1.6]">
