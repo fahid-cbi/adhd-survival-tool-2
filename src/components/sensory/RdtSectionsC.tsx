@@ -231,11 +231,15 @@ export const SectionPurchaseRdt = ({
         </div>
       </div>
 
-      <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-8 mb-4">
-        Valued at $87. Yours today for only
+      <p className="font-poppins font-semibold text-white text-[18px] mt-8">
+        Total value: $87
       </p>
 
-      <p className="font-krona font-semibold text-rdt-navy text-[48px] sm:text-[64px] leading-none">
+      <p className="font-poppins font-semibold text-white text-[18px] mt-1 mb-4">
+        Yours today for only
+      </p>
+
+      <p className="font-krona font-semibold text-rdt-bright-yellow text-[48px] sm:text-[64px] leading-none">
         $27
       </p>
 

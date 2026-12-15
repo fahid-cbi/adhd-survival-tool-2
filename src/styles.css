@@ -40,6 +40,7 @@
   --color-rdt-aqua: var(--rdt-aqua);
   --color-rdt-ink: var(--rdt-ink);
   --color-rdt-navy: var(--rdt-navy);
+  --color-rdt-bright-yellow: var(--rdt-bright-yellow);
   --color-teal-accent: var(--teal);
   --color-yellow-accent: var(--yellow);
   --font-sans: "Montserrat", sans-serif;
@@ -143,6 +144,7 @@
   --rdt-aqua: oklch(0.95641 0.02502 188.282);
   --rdt-ink: oklch(0.19305 0 0);
   --rdt-navy: #0a1c57;
+  --rdt-bright-yellow: #ffd84d;
 }
 
 .dark {
