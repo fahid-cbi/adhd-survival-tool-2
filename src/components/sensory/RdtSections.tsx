@@ -24,10 +24,10 @@ const PHOTO_ENGINE_METER_HERO =
 
 /* Hero reel: vertical 9:16 video from the media library + its cover frame. */
 const HERO_VIDEO_SRC =
-  "https://files.leadconnectorhq.com/file/6b20816dfd32cd4cdbaad6ae/adhd-reel-3-steps.mp4";
+  "https://files.leadconnectorhq.com/file/6b2083a8a157ae6c9d834021/adhd-reel-3-steps-1.mp4";
 
 const HERO_VIDEO_POSTER =
-  "https://files.leadconnectorhq.com/file/6b207f452c0940f4df8000b9/adhd-reel-3-steps-poster.jpg";
+  "https://files.leadconnectorhq.com/file/6b2083d2fab100c120ea05e0/adhd-reel-3-steps-poster-1.jpg";
 
 /* ============ SECTION 1: HERO ============ */
 export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
