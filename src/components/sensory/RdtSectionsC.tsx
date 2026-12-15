@@ -221,10 +221,18 @@ export const SectionPurchaseRdt = ({
         {VALUE_ROWS.map((row) => (
           <ValueRow key={row.item} item={row.item} price={row.price} />
         ))}
+        <div className="flex items-center justify-between bg-rdt-yellow border-[3px] border-rdt-ink rounded-2xl px-5 py-4">
+          <span className="font-poppins font-extrabold text-rdt-ink text-[15px] sm:text-[16px]">
+            Total value
+          </span>
+          <span className="font-krona text-rdt-ink text-[20px] sm:text-[22px] shrink-0 ml-4">
+            $87
+          </span>
+        </div>
       </div>
 
-      <p className="font-poppins text-white text-[18px] mt-8 mb-4">
-        Yours today, all together:
+      <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-8 mb-4">
+        Valued at $87. Yours today for only
       </p>
 
       <p className="font-krona font-semibold text-rdt-navy text-[48px] sm:text-[64px] leading-none">
@@ -478,7 +486,11 @@ export const SectionFinalCloseRdt = ({
         </div>
       </div>
 
-      <p className="font-krona text-rdt-ink text-[26px] mt-8">
+      <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-8">
+        Valued at $87. Yours today for only
+      </p>
+
+      <p className="font-krona text-rdt-ink text-[26px] mt-2">
         The ADHD Survival Toolkit | <span className="text-rdt-deep">$27</span>
       </p>
 

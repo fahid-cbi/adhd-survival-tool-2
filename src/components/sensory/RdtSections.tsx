@@ -112,8 +112,8 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
             school supports.
           </p>
 
-          <p className="font-poppins font-semibold text-rdt-navy text-[14px] mt-10">
-            Yours today
+          <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-10">
+            Valued at $87. Yours today for only
           </p>
 
           <p className="font-krona font-semibold text-rdt-navy text-[48px] sm:text-[64px] leading-none mt-2">
