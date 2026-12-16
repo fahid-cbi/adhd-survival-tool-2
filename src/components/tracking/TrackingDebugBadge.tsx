@@ -1,24 +1,25 @@
 import { useEffect, useState } from "react";
 
 import {
-  attributionPayload,
+  attributionSnapshot,
   firstTouchAttribution,
   isDebugTracking,
   isExternalTrackingLoaded,
 } from "@/lib/attribution";
 
+/**
+ * QA-only floating badge. Renders only with `?debug_tracking=1` and can be
+ * dismissed for the rest of the session. `contact_id` is intentionally not
+ * shown — it is no longer tracked anywhere in the funnel.
+ */
 const ROWS: { key: string; label: string }[] = [
   { key: "utm_source", label: "utm_source" },
   { key: "utm_medium", label: "utm_medium" },
   { key: "utm_campaign", label: "utm_campaign" },
+  { key: "utm_content", label: "utm_content" },
   { key: "tid", label: "tid" },
-  { key: "contact_id", label: "contact_id" },
 ];
 
-/**
- * QA-only floating badge. Renders only with `?debug_tracking=1` and can be
- * dismissed for the rest of the session.
- */
 export function TrackingDebugBadge() {
   const [visible, setVisible] = useState(false);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -27,13 +28,16 @@ export function TrackingDebugBadge() {
 
   useEffect(() => {
     if (!isDebugTracking()) return;
-    setFields(attributionPayload());
+    setFields(attributionSnapshot());
     setFirstTouch(firstTouchAttribution());
     setScriptLoaded(isExternalTrackingLoaded());
     setVisible(true);
   }, []);
 
   if (!visible) return null;
+
+  const display = (value: string | undefined) =>
+    value === undefined || value.trim() === "" ? "(blank)" : value;
 
   return (
     <aside
@@ -59,14 +63,14 @@ export function TrackingDebugBadge() {
           <div key={key} className="flex justify-between gap-2">
             <dt className="text-muted-foreground">{label}</dt>
             <dd className="max-w-[150px] truncate font-semibold">
-              {fields[key] ?? "—"}
+              {display(fields[key])}
             </dd>
           </div>
         ))}
         <div className="flex justify-between gap-2 border-t border-border pt-1">
           <dt className="text-muted-foreground">first-touch source</dt>
           <dd className="max-w-[150px] truncate font-semibold">
-            {firstTouch.utm_source ?? "—"}
+            {display(firstTouch.utm_source)}
           </dd>
         </div>
         <div className="flex justify-between gap-2">

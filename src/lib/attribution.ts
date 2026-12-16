@@ -1,11 +1,15 @@
 // Channel attribution + funnel parameter persistence.
 //
-// Captures utm_* / tid / contact_id / click ids on the first page load, mirrors
-// them into BOTH localStorage and sessionStorage, classifies fallback sources
-// (TikTok click id or referrer, then direct), and carries the stored values
-// across every internal step of the funnel
+// Captures utm_* / tid / click ids on the first page load, mirrors them into
+// BOTH localStorage and sessionStorage, classifies fallback sources (TikTok
+// click id or referrer, then direct), and carries the stored values across
+// every internal step of the funnel
 // (/ -> /choose -> /checkout -> /brain-boost-offer -> /thank-you) while always
 // stripping the Stripe return params that would break checkout routing.
+//
+// `contact_id` is deliberately NOT tracked: a shared link or an old session
+// could otherwise attach a purchase to the wrong contact. Legacy values are
+// purged on load (see purgeLegacyContactId).
 
 const STRIPE_RETURN_KEYS = new Set([
   "payment_intent",
@@ -21,19 +25,27 @@ const STRIPE_RETURN_KEYS = new Set([
  */
 const NON_PERSISTED_KEYS = new Set(["debug_tracking"]);
 
-/** The attribution params we persist and carry between funnel steps. */
-export const ATTRIBUTION_KEYS = [
+/**
+ * Keys that are never captured, stored, carried, or submitted. `contact_id`
+ * lives here so a shared link or stale session can never bind a purchase to
+ * somebody else's contact record.
+ */
+const DROPPED_KEYS = new Set(["contact_id", "contactId"]);
+
+/** The utm_* parameters we capture, persist and carry between funnel steps. */
+export const UTM_KEYS = [
   "utm_source",
   "utm_medium",
   "utm_campaign",
   "utm_content",
   "utm_term",
-  "tid",
-  "contact_id",
-  "cid",
-  "ttclid",
-  "fbclid",
 ] as const;
+
+/** Click identifiers that arrive with ad traffic. */
+export const CLICK_ID_KEYS = ["cid", "ttclid", "fbclid"] as const;
+
+/** The attribution params we persist and carry between funnel steps. */
+export const ATTRIBUTION_KEYS = [...UTM_KEYS, "tid", ...CLICK_ID_KEYS] as const;
 
 export type Attribution = Record<string, string>;
 
@@ -41,6 +53,11 @@ const LOCAL_KEY = "attribution.v1";
 const SESSION_KEY = "funnel.params.v1";
 const FIRST_KEY = "attribution.first.v1";
 const EMAIL_KEY = "checkout.email.v1";
+
+/** A value that is actually worth persisting or appending to a URL. */
+function filled(value: string | undefined): boolean {
+  return typeof value === "string" && value.trim() !== "";
+}
 
 function browserStorage(kind: "local" | "session"): Storage | null {
   if (typeof window === "undefined") return null;
@@ -62,7 +79,10 @@ function readStore(kind: "local" | "session", key: string): Attribution {
     if (!parsed || typeof parsed !== "object") return {};
     const out: Attribution = {};
     for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
-      if (typeof v === "string" && v) out[k] = v;
+      if (DROPPED_KEYS.has(k)) continue;
+      // Empty strings are kept on purpose: a blank utm_source is a real state
+      // (keyword/campaign traffic) and must not be re-classified as "direct".
+      if (typeof v === "string") out[k] = v;
       else if (typeof v === "number" || typeof v === "boolean")
         out[k] = String(v);
     }
@@ -87,16 +107,51 @@ function writeStore(
 }
 
 /**
- * Route validateSearch: strips Stripe return params, keeps everything else
- * (utm_*, tid, contact_id, ...) so they ride along in the URL between steps.
- * Use it on the steps BEFORE payment (/, /choose, /checkout) only.
+ * Delete every legacy `contact_id` trace: the bare storage keys and the key
+ * inside any stored attribution JSON object. Runs on every funnel page load so
+ * an old session or a shared link cannot attach a purchase to the wrong
+ * contact.
+ */
+export function purgeLegacyContactId(): void {
+  for (const kind of ["local", "session"] as const) {
+    const store = browserStorage(kind);
+    if (!store) continue;
+    try {
+      store.removeItem("contact_id");
+      store.removeItem("contactId");
+      for (const key of [LOCAL_KEY, SESSION_KEY, FIRST_KEY]) {
+        const raw = store.getItem(key);
+        if (!raw) continue;
+        const parsed: unknown = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") continue;
+        const record = parsed as Record<string, unknown>;
+        let touched = false;
+        for (const dropped of DROPPED_KEYS) {
+          if (dropped in record) {
+            Reflect.deleteProperty(record, dropped);
+            touched = true;
+          }
+        }
+        if (touched) store.setItem(key, JSON.stringify(record));
+      }
+    } catch {
+      // storage blocked or unreadable — nothing to purge
+    }
+  }
+}
+
+/**
+ * Route validateSearch: strips Stripe return params and the dropped
+ * `contact_id` key, keeps everything else (utm_*, tid, ...) so they ride along
+ * in the URL between steps. Use it on the steps BEFORE payment
+ * (/, /choose, /checkout) only.
  */
 export function validateFunnelSearch(
   search: Record<string, unknown>,
 ): Record<string, unknown> {
   const clean: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(search)) {
-    if (!STRIPE_RETURN_KEYS.has(key)) {
+    if (!STRIPE_RETURN_KEYS.has(key) && !DROPPED_KEYS.has(key)) {
       clean[key] = value;
     }
   }
@@ -108,11 +163,16 @@ export function validateFunnelSearch(
  * /thank-you). Payment-return params (payment_intent, setup_intent,
  * redirect_status, ...) are kept intact here: the sealed one-click upsell block
  * needs them to finish the charge, so stripping them would break the offer.
+ * `contact_id` is still dropped.
  */
 export function validatePaymentReturnSearch(
   search: Record<string, unknown>,
 ): Record<string, unknown> {
-  return { ...search };
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(search)) {
+    if (!DROPPED_KEYS.has(key)) clean[key] = value;
+  }
+  return clean;
 }
 
 /** The current URL's query params minus Stripe return params (browser only). */
@@ -126,6 +186,7 @@ export function currentFunnelSearch(): Attribution {
       if (
         !STRIPE_RETURN_KEYS.has(key) &&
         !NON_PERSISTED_KEYS.has(key) &&
+        !DROPPED_KEYS.has(key) &&
         value
       ) {
         out[key] = value;
@@ -157,35 +218,90 @@ export function firstTouchAttribution(): Attribution {
   };
 }
 
+/** Any utm_* parameter other than utm_source marks campaign/keyword traffic. */
+function hasCampaignSignal(record: Attribution): boolean {
+  return (
+    filled(record.utm_medium) ||
+    filled(record.utm_campaign) ||
+    filled(record.utm_content) ||
+    filled(record.utm_term)
+  );
+}
+
+function hasClickId(record: Attribution): boolean {
+  return CLICK_ID_KEYS.some((key) => filled(record[key]));
+}
+
 /**
- * Fallback channel classification when utm_source is missing:
- *  - ttclid present or a tiktok.com referrer  -> tiktok / social
- *  - no referrer at all and no utm_source     -> direct / website
- * A previously stored utm_source always wins, so a returning visitor keeps the
- * channel that first brought them in.
+ * Fallback channel classification.
+ *
+ *  1. An explicit utm_source on the incoming link always wins.
+ *  2. A link carrying utm_campaign / utm_content / utm_term / utm_medium but no
+ *     utm_source is keyword traffic: utm_source stays BLANK. A previously
+ *     stored "direct" (or any stale source) is cleared so keyword traffic is
+ *     never mislabelled as direct.
+ *  3. A stored source survives, except a stale "direct" that campaign traffic
+ *     has since disproved.
+ *  4. No source anywhere: ttclid or a tiktok.com referrer -> tiktok / social.
+ *  5. Only when utm_source, every utm_* param, every click id AND the referrer
+ *     are all empty -> direct / website.
+ *  6. Otherwise the source stays blank (never invented).
  */
 function classifySource(
   merged: Attribution,
   incoming: Attribution,
 ): Attribution {
-  if (merged.utm_source) return merged;
+  if (filled(incoming.utm_source)) {
+    return { ...merged, utm_source: incoming.utm_source };
+  }
+
+  if (hasCampaignSignal(incoming)) {
+    const next: Attribution = { ...merged, utm_source: "" };
+    // "website" is only ever the direct fallback; drop it with the source.
+    if (next.utm_medium === "website") next.utm_medium = "";
+    return next;
+  }
+
+  if (filled(merged.utm_source)) {
+    if (merged.utm_source === "direct" && hasCampaignSignal(merged)) {
+      return { ...merged, utm_source: "" };
+    }
+    return merged;
+  }
+
   const referrer = typeof document === "undefined" ? "" : document.referrer;
-  const clickId = incoming.ttclid ?? merged.ttclid;
-  if (clickId || /tiktok\.com/i.test(referrer)) {
+
+  if (filled(merged.ttclid) || /tiktok\.com/i.test(referrer)) {
     return {
       ...merged,
       utm_source: "tiktok",
-      utm_medium: merged.utm_medium ?? "social",
+      utm_medium: filled(merged.utm_medium) ? merged.utm_medium : "social",
     };
   }
-  if (!referrer && !incoming.utm_source) {
+
+  if (
+    !referrer &&
+    !hasCampaignSignal(merged) &&
+    !hasClickId(merged) &&
+    !filled(merged.utm_source)
+  ) {
     return {
       ...merged,
       utm_source: "direct",
-      utm_medium: merged.utm_medium ?? "website",
+      utm_medium: filled(merged.utm_medium) ? merged.utm_medium : "website",
     };
   }
-  return merged;
+
+  return { ...merged, utm_source: "" };
+}
+
+/**
+ * The merged attribution record including blank values — used by the QA badge
+ * so it can show an explicitly blank utm_source.
+ */
+export function attributionSnapshot(): Attribution {
+  const incoming = currentFunnelSearch();
+  return classifySource({ ...storedFunnelSearch(), ...incoming }, incoming);
 }
 
 /**
@@ -195,11 +311,8 @@ function classifySource(
  */
 export function persistFunnelParams(): Attribution {
   if (typeof window === "undefined") return {};
-  const incoming = currentFunnelSearch();
-  const merged = classifySource(
-    { ...storedFunnelSearch(), ...incoming },
-    incoming,
-  );
+  purgeLegacyContactId();
+  const merged = attributionSnapshot();
   if (Object.keys(merged).length > 0) {
     // Latest touch — refreshed on every funnel step, in BOTH storages.
     writeStore("local", LOCAL_KEY, merged);
@@ -213,10 +326,17 @@ export function persistFunnelParams(): Attribution {
   return merged;
 }
 
-/** Params to carry into the next funnel step: URL first, stored as fallback. */
+/**
+ * Params to carry into the next funnel step: URL first, stored as fallback.
+ * Empty values are dropped, so a blank utm_source never becomes a stray
+ * `utm_source=` parameter on an internal link.
+ */
 export function funnelSearchForNavigation(): Attribution {
-  const incoming = currentFunnelSearch();
-  return classifySource({ ...storedFunnelSearch(), ...incoming }, incoming);
+  const out: Attribution = {};
+  for (const [key, value] of Object.entries(attributionSnapshot())) {
+    if (filled(value)) out[key] = value;
+  }
+  return out;
 }
 
 /** Only the attribution keys, ready for hidden fields / payloads. */
@@ -225,7 +345,7 @@ export function attributionPayload(): Attribution {
   const out: Attribution = {};
   for (const key of ATTRIBUTION_KEYS) {
     const value = merged[key];
-    if (value) out[key] = value;
+    if (filled(value)) out[key] = value;
   }
   return out;
 }
@@ -236,7 +356,9 @@ export function appendAttributionToUrl(rawUrl: string): string {
   try {
     const url = new URL(rawUrl, window.location.origin);
     for (const [key, value] of Object.entries(funnelSearchForNavigation())) {
-      if (value && !url.searchParams.has(key)) url.searchParams.set(key, value);
+      if (filled(value) && !url.searchParams.has(key)) {
+        url.searchParams.set(key, value);
+      }
     }
     return url.toString();
   } catch {
@@ -247,7 +369,7 @@ export function appendAttributionToUrl(rawUrl: string): string {
 /**
  * Write the stored attribution into the address bar without triggering a
  * router navigation, so every step of the funnel keeps the params even when a
- * CTA or the payment SDK drops them.
+ * CTA or the payment SDK drops them. Any legacy `contact_id` is removed.
  */
 export function syncAttributionIntoUrl(): void {
   if (typeof window === "undefined") return;
@@ -255,8 +377,14 @@ export function syncAttributionIntoUrl(): void {
   try {
     const url = new URL(window.location.href);
     let changed = false;
+    for (const dropped of DROPPED_KEYS) {
+      if (url.searchParams.has(dropped)) {
+        url.searchParams.delete(dropped);
+        changed = true;
+      }
+    }
     for (const [key, value] of Object.entries(merged)) {
-      if (!value) continue;
+      if (!filled(value)) continue;
       if (url.searchParams.get(key) !== value) {
         url.searchParams.set(key, value);
         changed = true;

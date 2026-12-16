@@ -249,7 +249,7 @@ export function BrainBoostOffer() {
   return (
     <div className="bbo-root">
       <style>{OFFER_CSS}</style>
-      {/* Attribution + contact matching fields (utm_*, tid, contact_id) */}
+      {/* Attribution fields (utm_*, tid, click ids) for the upsell step */}
       <AttributionHiddenFields formId="brain-boost-offer" />
 
       {/* Top rainbow accent bar */}

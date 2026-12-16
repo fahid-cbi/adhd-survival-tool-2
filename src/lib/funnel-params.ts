@@ -12,6 +12,8 @@ export {
   storedFunnelSearch,
   funnelSearchForNavigation,
   attributionPayload,
+  attributionSnapshot,
+  purgeLegacyContactId,
   appendAttributionToUrl,
   syncAttributionIntoUrl,
   normalizeEmail,
@@ -21,6 +23,8 @@ export {
   isDebugTracking,
   isExternalTrackingLoaded,
   ATTRIBUTION_KEYS,
+  UTM_KEYS,
+  CLICK_ID_KEYS,
 } from "./attribution";
 
 export type { Attribution } from "./attribution";

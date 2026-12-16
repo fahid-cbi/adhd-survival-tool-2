@@ -27,8 +27,8 @@ export default function SensorySeeker() {
   const navigate = useNavigate();
 
   const handleCheckout = () => {
-    // Carry utm_*/tid/contact_id (minus Stripe return params) into checkout,
-    // including params persisted from an earlier step or storage.
+    // Carry utm_*/tid (minus Stripe return params) into checkout, including
+    // params persisted from an earlier step or storage.
     persistFunnelParams();
     navigate({ to: "/checkout", search: funnelSearchForNavigation() });
   };

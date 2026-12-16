@@ -154,7 +154,7 @@ export default function Checkout() {
   return (
     <div className="min-h-screen bg-[#f8fafc] text-neutral-900 font-sans py-4 sm:py-6 px-4 sm:px-8 lg:px-12">
       <style>{CHECKOUT_BLOCK_CSS}</style>
-      {/* Attribution + contact matching fields (utm_*, tid, contact_id, email) */}
+      {/* Attribution fields (utm_*, tid, click ids) + normalized email */}
       <AttributionHiddenFields formId="checkout" />
       {/* Top Header Link */}
       <div className="w-full mb-3 flex items-center justify-between">
