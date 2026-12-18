@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { PaymentUpsellBlock } from "@/integrations/payments";
-import { useUpsellCta } from "@/hooks/use-upsell-cta";
+import { useUpsellCta, type UpsellCtaState } from "@/hooks/use-upsell-cta";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 const BRAIN_BOOST_PRODUCT_ID = "6b0d9efea9d8bbbc6381e98a";
@@ -160,6 +160,14 @@ const OFFER_CSS = `
   .bbo-root .offer-unavailable p{margin:0 0 10px;font-size:16px;line-height:1.5}
   .bbo-root .offer-unavailable .btn{margin-top:8px}
 
+  /* Clean panel that keeps the sealed native accept control on screen and
+     clickable, right below the first orange CTA. Never hidden off-screen. */
+  .bbo-root .upsell-panel{border:2px solid var(--goldline);border-radius:18px;padding:16px 16px 18px;margin:18px 0 0;background:#ffffff;text-align:center}
+  .bbo-root .upsell-panel .panel-note{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  .bbo-root .upsell-panel #upsell-section{margin-top:0}
+  .bbo-root .cta .btn[aria-busy='true']{cursor:progress}
+  .bbo-root .cta .btn[aria-busy='true'] small{opacity:.9}
+
   @media (max-width:420px){
     .bbo-root .value-big{font-size:30px}
     .bbo-root .count{font-size:33px}
@@ -185,6 +193,58 @@ function CheckIcon() {
     >
       <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
+  );
+}
+
+/**
+ * One orange CTA. It shows a real processing state with a hard watchdog behind
+ * it (see useUpsellCta) and surfaces the SDK's own error text, so it can never
+ * sit on "Processing your $12 add-on…" forever.
+ */
+function UpsellCtaButton({
+  ctaState,
+  ctaError,
+  onClick,
+  label,
+  sub,
+  showError = false,
+}: {
+  ctaState: UpsellCtaState;
+  ctaError: string;
+  onClick: () => void;
+  label: string;
+  sub: string;
+  /** Only the primary CTA prints the error, so it never shows twice. */
+  showError?: boolean;
+}) {
+  const processing = ctaState === "processing";
+  return (
+    <>
+      <button
+        type="button"
+        className="btn"
+        onClick={onClick}
+        disabled={processing}
+        aria-busy={processing}
+      >
+        {processing ? (
+          <>
+            Processing your $12 add-on…
+            <small>Hang tight — don&apos;t close this page.</small>
+          </>
+        ) : (
+          <>
+            {label}
+            <small>{sub}</small>
+          </>
+        )}
+      </button>
+      {showError && ctaState === "error" && ctaError ? (
+        <p className="cta-error" role="alert">
+          {ctaError}
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -336,15 +396,36 @@ export function BrainBoostOffer() {
 
         {/* EARLY BUTTON (One-Click Upsell) */}
         <div className="cta">
-          <button type="button" className="btn" onClick={triggerNativeAccept}>
-            Yes! Add Brain Boost Cards
-            <small>
-              Just $12 · one click, no need to enter your card again
-            </small>
-          </button>
+          <UpsellCtaButton
+            ctaState={ctaState}
+            ctaError={ctaError}
+            onClick={triggerNativeAccept}
+            label="Yes! Add Brain Boost Cards"
+            sub="Just $12 · one click, no need to enter your card again"
+            showError
+          />
           <p className="gone">
             This offer disappears when you leave this page.
           </p>
+        </div>
+
+        {/* Sealed native one-click accept control, always visible and clickable
+            in its own clean panel right below the first orange CTA. It is never
+            hidden off-screen, so a real user gesture always reaches it. */}
+        <div id="upsell-panel" className="upsell-panel">
+          <p className="panel-note">
+            {offerState === "unavailable"
+              ? "One-click add-on unavailable for this order"
+              : "One-click add-on · charged to the card you just used"}
+          </p>
+          <div id="upsell-section" className="upsell-anchor">
+            <PaymentUpsellBlock
+              key={upsellKey}
+              productId={BRAIN_BOOST_PRODUCT_ID}
+              priceId={BRAIN_BOOST_PRICE_ID}
+              nextPath="/thank-you"
+            />
+          </div>
         </div>
 
         {/* 4. THE SCIENCE */}
@@ -564,20 +645,12 @@ export function BrainBoostOffer() {
 
         {/* SECOND ORANGE CTA — triggers native One-Click Upsell ($12) */}
         <div className="cta">
-          <button type="button" className="btn" onClick={triggerNativeAccept}>
-            Yes! I want Brain Boost Cards for my child
-            <small>
-              Just $12 · one click, no need to enter your card again
-            </small>
-          </button>
-        </div>
-
-        {/* MAIN BUTTON & ONE-CLICK UPSELL */}
-        <div id="upsell-section" className="cta upsell-anchor space-y-4 my-6">
-          <PaymentUpsellBlock
-            productId={BRAIN_BOOST_PRODUCT_ID}
-            priceId={BRAIN_BOOST_PRICE_ID}
-            nextPath="/thank-you"
+          <UpsellCtaButton
+            ctaState={ctaState}
+            ctaError={ctaError}
+            onClick={triggerNativeAccept}
+            label="Yes! I want Brain Boost Cards for my child"
+            sub="Just $12 · one click, no need to enter your card again"
           />
         </div>
 
