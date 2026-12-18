@@ -8,34 +8,76 @@
 
 type Clickable = HTMLElement;
 
-/** The SDK's "offer is no longer available" card (no payment session). */
+/** The SDK's "offer is no longer available" / "order still processing" card. */
 const EMPTY_STATE = ".ghl-payment-checkout__empty";
+/** The SDK's settled card, shared by the accepted and declined states. */
+const SUCCESS_STATE = ".ghl-payment-checkout__success";
+/** The SDK's own error text for a failed accept. */
+const ERROR_STATE = ".ghl-payment-checkout__error";
+/** The card's "Continue" link — never an accept control. */
+const CONTINUE_LINK = ".ghl-payment-checkout__offer-continue";
+/** The accept / decline button row. */
+const ACTIONS = ".ghl-payment-checkout__offer-actions";
+/** The heading inside a settled card. */
+const TITLE = ".ghl-payment-checkout__success-title";
 
-export type UpsellOfferState = "pending" | "ready" | "unavailable";
+export type UpsellOfferState =
+  | "pending"
+  | "ready"
+  | "unavailable"
+  | "pending-order"
+  | "accepted"
+  | "declined";
 
-/** True when the SDK settled on its unavailable card. */
+function text(el: Element | null): string {
+  return (el?.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
+function isDisabled(el: Element): boolean {
+  return el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true";
+}
+
+function isDecline(el: Element): boolean {
+  if (el.getAttribute("data-upsell-action") === "decline") return true;
+  return /^(no thanks|no, thanks|decline|skip|not now)/i.test(text(el));
+}
+
+/** True when the SDK settled on its unavailable / still-processing card. */
 export function hasUnavailableState(root: ParentNode): boolean {
   return Boolean(root.querySelector(EMPTY_STATE));
 }
 
+/** True when the SDK settled on its accepted / declined card. */
+export function hasSettledState(root: ParentNode): boolean {
+  return Boolean(root.querySelector(SUCCESS_STATE));
+}
+
+/** The SDK's own error message for the last accept attempt, if any. */
+export function readUpsellError(root: ParentNode): string {
+  return text(root.querySelector(ERROR_STATE));
+}
+
 /**
  * The one-click accept control, piercing shadow roots recursively. Returns null
- * while the SDK is still rendering, and while the offer is unavailable (the
- * unavailable card's "Continue" link is not an accept control).
+ * while the SDK is still rendering, while the offer is unavailable or already
+ * settled, and while the accept button is disabled mid-charge.
  */
 export function findUpsellAccept(root: ParentNode): Clickable | null {
-  if (hasUnavailableState(root)) return null;
+  if (hasUnavailableState(root) || hasSettledState(root)) return null;
 
   const marked = root.querySelector<Clickable>("[data-upsell-action='accept']");
-  if (marked) return marked;
+  if (marked && !isDisabled(marked)) return marked;
 
+  // The SDK renders the accept button first inside the offer-actions row.
+  const scope = root.querySelector(ACTIONS) ?? root;
   for (const el of Array.from(
-    root.querySelectorAll<Clickable>(
-      "button, [role='button'], a[href], input[type='submit']",
+    scope.querySelectorAll<Clickable>(
+      "button, [role='button'], input[type='submit']",
     ),
   )) {
-    if (el.getAttribute("data-upsell-action") === "decline") continue;
-    if (el.closest(EMPTY_STATE)) continue;
+    if (isDecline(el) || isDisabled(el)) continue;
+    if (el.closest(EMPTY_STATE) || el.closest(SUCCESS_STATE)) continue;
+    if (el.closest(CONTINUE_LINK)) continue;
     return el;
   }
 
@@ -48,43 +90,57 @@ export function findUpsellAccept(root: ParentNode): Clickable | null {
   return null;
 }
 
+/** Read the sealed block's current state from its rendered markup. */
+export function readUpsellState(root: ParentNode): UpsellOfferState {
+  const settled = root.querySelector(SUCCESS_STATE);
+  if (settled) {
+    const title = text(settled.querySelector(TITLE));
+    return /no problem|no thanks|declined/i.test(title)
+      ? "declined"
+      : "accepted";
+  }
+  const empty = root.querySelector(EMPTY_STATE);
+  if (empty) {
+    const title = text(empty.querySelector(TITLE));
+    return /still processing/i.test(title) ? "pending-order" : "unavailable";
+  }
+  if (findUpsellAccept(root)) return "ready";
+  return "pending";
+}
+
 /**
- * Watch the upsell mount until the SDK settles on an accept control or its
- * unavailable card. Returns a cleanup function.
+ * Watch the upsell mount and report every state change until the returned
+ * cleanup runs. A settled state can still change (retry, late render), so the
+ * observer stays live.
  */
 export function watchUpsellOffer(
   section: HTMLElement,
   onState: (state: UpsellOfferState) => void,
   timeoutMs = 10000,
 ): () => void {
-  let settled = false;
+  let last: UpsellOfferState | null = null;
 
-  const check = (): boolean => {
-    if (hasUnavailableState(section)) {
-      settled = true;
-      onState("unavailable");
-      return true;
+  const check = () => {
+    const state = readUpsellState(section);
+    if (state !== last) {
+      last = state;
+      onState(state);
     }
-    if (findUpsellAccept(section)) {
-      settled = true;
-      onState("ready");
-      return true;
-    }
-    return false;
   };
 
-  if (check()) return () => {};
+  check();
 
-  const observer = new MutationObserver(() => {
-    if (check()) observer.disconnect();
+  const observer = new MutationObserver(check);
+  observer.observe(section, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["disabled", "class"],
   });
-  observer.observe(section, { childList: true, subtree: true });
 
   const timer = window.setTimeout(() => {
-    if (settled || check()) return;
-    // Nothing rendered at all: treat it as unavailable so the page is never a
-    // dead end. The observer stays live, so a late render still flips to ready.
-    onState("unavailable");
+    if (readUpsellState(section) === "pending") onState("unavailable");
   }, timeoutMs);
 
   return () => {
@@ -95,17 +151,21 @@ export function watchUpsellOffer(
 
 /**
  * Click the native accept control (saved card, $12). Retries while the SDK is
- * still rendering; calls `onMissing` when no control ever appears.
+ * still rendering; calls `onMissing` when no clickable control ever appears.
+ * Returns a cancel function.
  */
 export function clickUpsellAccept(
   section: HTMLElement,
   handlers: { onAccept: () => void; onMissing: () => void },
   attempts = 15,
   delayMs = 150,
-): void {
+): () => void {
   let tries = 0;
+  let cancelled = false;
+  let timer: number | null = null;
 
   const attempt = () => {
+    if (cancelled) return;
     const el = findUpsellAccept(section);
     if (el) {
       handlers.onAccept();
@@ -113,11 +173,16 @@ export function clickUpsellAccept(
       return;
     }
     if (++tries < attempts) {
-      window.setTimeout(attempt, delayMs);
+      timer = window.setTimeout(attempt, delayMs);
       return;
     }
     handlers.onMissing();
   };
 
   attempt();
+
+  return () => {
+    cancelled = true;
+    if (timer !== null) window.clearTimeout(timer);
+  };
 }

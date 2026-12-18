@@ -1,17 +1,7 @@
-import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { PaymentUpsellBlock } from "@/integrations/payments";
-import {
-  funnelSearchForNavigation,
-  persistFunnelParams,
-} from "@/lib/funnel-params";
-import { recordUpsellAccepted } from "@/lib/upsell-order";
-import {
-  clickUpsellAccept,
-  watchUpsellOffer,
-  type UpsellOfferState,
-} from "@/lib/upsell-native";
+import { useUpsellCta } from "@/hooks/use-upsell-cta";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 const BRAIN_BOOST_PRODUCT_ID = "6b0d9efea9d8bbbc6381e98a";
@@ -132,22 +122,37 @@ const OFFER_CSS = `
   /* Upsell block container integration (the SDK mounts into #upsell-section) */
   .bbo-root #upsell-section{margin-top:14px}
   .bbo-root #upsell-section:empty{display:none}
-  /* Style native SDK accept button as orange CTA (light-DOM only) */
-  .bbo-root #upsell-section button[data-upsell-action='accept'],
-  .bbo-root #upsell-section button:not([data-upsell-action='decline']){
+  /* Style the native SDK accept button as the orange CTA (light DOM only).
+     The SDK renders accept first inside __offer-actions, so :first-child is the
+     accept control; every other button stays a quiet link. */
+  .bbo-root #upsell-section .ghl-payment-checkout__offer-actions button:first-child,
+  .bbo-root #upsell-section button[data-upsell-action='accept']{
     display:block;width:100%;padding:20px 16px;border:0;border-radius:14px;
     background:var(--btn);color:#fff;font-family:Montserrat,Helvetica,Arial,sans-serif;
     font-weight:800;font-size:19px;letter-spacing:.04em;text-transform:uppercase;
     cursor:pointer;box-shadow:0 6px 0 var(--btn-dark);transition:all .15s ease;margin:0 0 10px
   }
-  .bbo-root #upsell-section button[data-upsell-action='accept']:hover,
-  .bbo-root #upsell-section button:not([data-upsell-action='decline']):hover{
+  .bbo-root #upsell-section .ghl-payment-checkout__offer-actions button:first-child:hover,
+  .bbo-root #upsell-section button[data-upsell-action='accept']:hover{
     filter:brightness(1.05);transform:translateY(-1px)
   }
+  .bbo-root #upsell-section .ghl-payment-checkout__offer-actions button:first-child:disabled{
+    opacity:.8;cursor:progress;transform:none
+  }
+  .bbo-root #upsell-section .ghl-payment-checkout__offer-actions button:not(:first-child),
   .bbo-root #upsell-section button[data-upsell-action='decline']{
     display:inline-block;width:auto;margin:6px auto 0;background:transparent;color:#8A939C;
     font-size:15px;text-decoration:underline;text-underline-offset:3px;box-shadow:none;padding:4px 8px
   }
+  /* The SDK's own error text stays visible: it is the real reason a charge failed. */
+  .bbo-root #upsell-section .ghl-payment-checkout__error{
+    display:block;margin:0 0 12px;padding:12px 14px;border-radius:12px;
+    background:#FDECEA;border:1px solid var(--btn);color:#8A2B14;
+    font-size:15px;font-weight:600;text-align:left
+  }
+  /* Our own CTA processing + error states */
+  .bbo-root .btn[disabled]{opacity:.8;cursor:progress;transform:none;box-shadow:0 3px 0 var(--btn-dark)}
+  .bbo-root .cta-error{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#FDECEA;border:1px solid var(--btn);color:#8A2B14;font-size:15px;font-weight:600;text-align:left}
   /* The SDK's raw "offer is no longer available" card is replaced by the page's
      own on-brand notice, so the orange CTAs never sit next to a broken offer. */
   .bbo-root #upsell-section .ghl-payment-checkout__empty{display:none}
@@ -184,67 +189,17 @@ function CheckIcon() {
 }
 
 export function BrainBoostOffer() {
-  // Carry utm/tid through to the thank-you page; sessionStorage backs up
-  // params the SDK's full-page redirect may drop from the URL.
-  const [thanksSearch, setThanksSearch] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    persistFunnelParams();
-    setThanksSearch(funnelSearchForNavigation());
-  }, []);
-
-  // Record the acceptance so the thank-you receipt can fold the $12 add-on into
-  // the main line-item list. Catches the SDK's own accept button as well as the
-  // orange CTAs that click it.
-  useEffect(() => {
-    const section = document.getElementById("upsell-section");
-    if (!section) return;
-    const onClick = (event: Event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const control = target.closest(
-        "button, [role='button'], a[href], input[type='submit']",
-      );
-      if (!control) return;
-      if (control.getAttribute("data-upsell-action") === "decline") return;
-      // The unavailable card's "Continue" link is not an acceptance.
-      if (control.closest(".ghl-payment-checkout__empty")) return;
-      recordUpsellAccepted();
-    };
-    section.addEventListener("click", onClick, true);
-    return () => section.removeEventListener("click", onClick, true);
-  }, []);
-
-  // Whether the native One-Click Upsell rendered an accept control. Without a
-  // payment session the SDK shows its own "offer is no longer available" card;
-  // the page handles that state honestly instead of leaving dead buttons.
-  const [offerState, setOfferState] = useState<UpsellOfferState>("pending");
-
-  useEffect(() => {
-    const section = document.getElementById("upsell-section");
-    if (!section) return;
-    return watchUpsellOffer(section, setOfferState);
-  }, []);
-
-  const scrollToUnavailable = () => {
-    document
-      .getElementById("offer-unavailable")
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
-
-  // Orange CTA: fire the native One-Click Upsell accept (saved card, $12).
-  const triggerNativeAccept = () => {
-    const section = document.getElementById("upsell-section");
-    if (!section) return;
-    if (offerState === "unavailable") {
-      scrollToUnavailable();
-      return;
-    }
-    clickUpsellAccept(section, {
-      onAccept: recordUpsellAccepted,
-      onMissing: scrollToUnavailable,
-    });
-  };
+  // The CTA state machine (processing watchdog, error text, native fallback)
+  // lives in its own hook so this file stays presentation-only.
+  const {
+    offerState,
+    ctaState,
+    ctaError,
+    upsellKey,
+    thanksSearch,
+    triggerNativeAccept,
+    scrollToNotice,
+  } = useUpsellCta();
 
   return (
     <div className="bbo-root">
