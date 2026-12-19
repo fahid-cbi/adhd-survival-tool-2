@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, Link } from "@tanstack/react-router";
-import { ShieldCheck, Lock, ArrowLeft, Check, Sparkles } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { ShieldCheck, Lock, Check, Sparkles } from "lucide-react";
 
 import { BASE_PRODUCT, ORDER_BUMPS } from "@/components/checkout/checkout-data";
 import { OrderBumpsSection } from "@/components/checkout/OrderBumpsSection";
@@ -79,6 +79,17 @@ const CHECKOUT_BLOCK_CSS = `
   .checkout-flow .ghl-payment-checkout__btn {
     order: 5;
   }
+
+  /* Instant digital downloads: no shipping method section at all. */
+  .checkout-flow .ghl-payment-checkout div:has(> h2[id$="-shippingMethod"]) {
+    display: none !important;
+  }
+
+  /* Quantity is always 1: no plus/minus steppers and no "Remove" links. */
+  .checkout-flow .ghl-payment-checkout__line-edit,
+  .checkout-flow .ghl-payment-checkout__remove {
+    display: none !important;
+  }
 `;
 
 export default function Checkout() {
@@ -151,20 +162,40 @@ export default function Checkout() {
     };
   }, []);
 
+  // The catalog names carry a price suffix ("… @ 27"). Strip it from the order
+  // summary display only, so buyers read "The ADHD Survival Toolkit for
+  // Parents". Display-only: the block's own data and prices are untouched.
+  useEffect(() => {
+    const root = formRef.current;
+    if (!root) return;
+    const SUFFIX = /\s*@\s*\d+(?:[.,]\d+)?\s*$/;
+    const clean = () => {
+      root
+        .querySelectorAll(".ghl-payment-checkout__summary-line p")
+        .forEach((node) => {
+          const text = node.textContent ?? "";
+          if (!SUFFIX.test(text)) return;
+          const cleaned = text.replace(SUFFIX, "");
+          if (cleaned && cleaned !== text) node.textContent = cleaned;
+        });
+    };
+    clean();
+    const observer = new MutationObserver(clean);
+    observer.observe(root, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#f8fafc] text-neutral-900 font-sans py-4 sm:py-6 px-4 sm:px-8 lg:px-12">
       <style>{CHECKOUT_BLOCK_CSS}</style>
       {/* Attribution fields (utm_*, tid, click ids) + normalized email */}
       <AttributionHiddenFields formId="checkout" />
-      {/* Top Header Link */}
-      <div className="w-full mb-3 flex items-center justify-between">
-        <Link
-          to="/"
-          className="inline-flex items-center text-xs font-medium text-neutral-600 hover:text-neutral-900 transition-colors gap-1"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to sales page</span>
-        </Link>
+      {/* Secure-checkout badge */}
+      <div className="w-full mb-3 flex items-center justify-end">
         <span className="text-[11px] font-semibold tracking-wider text-neutral-500 uppercase flex items-center gap-1">
           <Lock className="w-3 h-3 text-emerald-600" />
           256-Bit SSL Encrypted

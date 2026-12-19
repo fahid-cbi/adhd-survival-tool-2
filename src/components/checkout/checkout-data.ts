@@ -47,7 +47,7 @@ export const ORDER_BUMPS: OrderBump[] = [
     price: 9,
     headline: "Added the Sensory Seeker toolkit?",
     description:
-      "Take it to school. The School Pack has a teacher letter that explains what your child's body needs, a classroom movement break board they can point to, and the exact questions to ask about movement breaks and fidgets. You're on the teacher's team, and this opens the conversation the easy way. Print it tonight, send it tomorrow.",
+      "Take it to school. The School Pack has a ready-to-send teacher letter, a classroom movement break board your child can point to, an All About Me page for teachers and aides, conversation starters for your next school meeting, a school-to-home note for hard days and a note for the coach. Print it tonight, send it tomorrow.",
     image:
       "https://vibe.filesafe.space/1796765677444805946/attachments/8b4497f3-7aa2-4e87-9b9f-b559be0a8b23.png",
     alt: "The Sensory Seeker School Pack",

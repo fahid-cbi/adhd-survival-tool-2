@@ -5,64 +5,92 @@ interface OrderBumpsSectionProps {
   onToggleBump: (id: string) => void;
 }
 
+/**
+ * Order bumps as bright cream cards: a pale-yellow header bar with a flashing
+ * red arrow, a square checkbox and the green headline, then the question +
+ * description paragraph, a thin dark rule, and the full-width product image.
+ *
+ * Presentation only — the selection still lives in the checkout page's state.
+ */
+const BUMP_CSS = `
+  .ob-list{display:flex;flex-direction:column;gap:14px}
+  .ob-card{background:#fffdf7;border:1px dashed #b9b4a7;border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease}
+  .ob-card:hover{border-color:#8f8a7c}
+  .ob-card--on{border-color:#1b7a3e;box-shadow:0 0 0 2px rgba(27,122,62,.14)}
+  .ob-head{display:flex;align-items:center;gap:9px;padding:10px 12px;background:#fff8d9;border-bottom:1px dashed #e2d9b0}
+  .ob-card--on .ob-head{background:#fff3b8}
+  .ob-arrow{width:20px;height:20px;flex:0 0 auto;color:#d92b2b;animation:ob-blink 1.4s ease-in-out infinite}
+  @keyframes ob-blink{0%,100%{opacity:1}50%{opacity:.15}}
+  @media (prefers-reduced-motion: reduce){.ob-arrow{animation:none}}
+  .ob-check{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:#1b7a3e;cursor:pointer}
+  .ob-title{font-size:16px;line-height:1.25;font-weight:800;color:#1b7a3e}
+  @media (min-width:640px){.ob-title{font-size:18px}}
+  .ob-body{margin:0;padding:11px 13px 13px;font-size:13px;line-height:1.55;color:#5b5b5b}
+  @media (min-width:640px){.ob-body{font-size:13.5px}}
+  .ob-q{font-weight:700;color:#8b1a1a;text-decoration:underline}
+  .ob-rule{height:1px;background:#2a2a2a;opacity:.75}
+  .ob-img{display:block;width:100%;height:auto;margin:0 auto}
+  /* Full width of the box on phones; on wide screens it stays large and crisp
+     instead of stretching to a metre tall. */
+  @media (min-width:640px){.ob-img{max-width:640px}}
+`;
+
 export function OrderBumpsSection({
   selectedBumps,
   onToggleBump,
 }: OrderBumpsSectionProps) {
   return (
-    <div className="space-y-3 pt-1">
+    <div className="ob-list">
+      <style>{BUMP_CSS}</style>
       {ORDER_BUMPS.map((bump) => {
         const isSelected = !!selectedBumps[bump.id];
         return (
           <div
             key={bump.id}
             onClick={() => onToggleBump(bump.id)}
-            className={`border rounded-lg p-3 sm:p-3.5 transition-all cursor-pointer select-none ${
-              isSelected
-                ? "border-[#c25e24] bg-[#fffaf5] shadow-xs"
-                : "border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50/40"
-            }`}
+            className={`ob-card${isSelected ? " ob-card--on" : ""}`}
           >
-            {/* Bump Checkbox & Title bar */}
-            <div className="flex items-center gap-2 pb-2">
-              <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#c25e24] animate-pulse shrink-0" />
+            {/* Header bar: flashing red arrow, square checkbox, green headline */}
+            <div className="ob-head">
+              <svg
+                className="ob-arrow"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M4 12h13M12 5l7 7-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
               <input
                 type="checkbox"
                 id={`bump-${bump.id}`}
                 checked={isSelected}
-                onChange={() => {}} // handled by card onClick
-                className="w-4 h-4 text-[#c25e24] rounded border-neutral-300 focus:ring-[#c25e24] cursor-pointer"
+                onChange={() => {}} // the whole card toggles
+                aria-label={bump.title}
+                className="ob-check"
               />
-              <label
-                htmlFor={`bump-${bump.id}`}
-                className="text-xs sm:text-sm font-bold text-[#b45309] cursor-pointer"
-              >
-                {bump.title}
-              </label>
+              <span className="ob-title">{bump.title}</span>
             </div>
 
-            {/* Compact content layout: image thumbnail + description side-by-side */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4 pt-1">
-              {/* Compact Image Thumbnail */}
-              <div className="w-28 sm:w-24 shrink-0 rounded-md overflow-hidden border border-neutral-200 bg-white shadow-xs">
-                <img
-                  src={bump.image}
-                  alt={bump.alt}
-                  className="w-full h-auto object-cover aspect-3/4"
-                  loading="lazy"
-                />
-              </div>
+            {/* Question (bold dark red, underlined) + description in one paragraph */}
+            <p className="ob-body">
+              <span className="ob-q">{bump.headline}</span> {bump.description}
+            </p>
 
-              {/* Headline and Description */}
-              <div className="flex-1 text-xs text-neutral-700 leading-relaxed">
-                <p className="font-bold text-neutral-900 mb-1">
-                  {bump.headline}
-                </p>
-                <p className="text-[11px] sm:text-xs text-neutral-600">
-                  {bump.description}
-                </p>
-              </div>
-            </div>
+            {/* Thin dark rule, then the full-width product image */}
+            <div className="ob-rule" />
+            <img
+              src={bump.image}
+              alt={bump.alt}
+              className="ob-img"
+              loading="lazy"
+            />
           </div>
         );
       })}
