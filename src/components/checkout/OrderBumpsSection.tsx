@@ -15,12 +15,12 @@ interface OrderBumpsSectionProps {
  * Presentation only — the selection still lives in the checkout page's state.
  */
 const BUMP_CSS = `
-  /* Each bump reads as its own offer: white card, solid warm-gold edge, soft
-     shadow, and generous empty space between cards. */
+  /* Each bump reads as its own offer: plain white card, solid warm-gold edge,
+     soft shadow, and generous empty space between cards. */
   .ob-list{display:flex;flex-direction:column;gap:28px}
-  .ob-card{background:var(--cream,#fffdf6);border:2px solid var(--yellow,#d9a53a);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 3px 14px rgba(42,32,18,.10);transition:border-color .18s ease,box-shadow .18s ease}
+  .ob-card{background:#fff;border:2px solid var(--yellow,#d9a53a);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 3px 14px rgba(42,32,18,.10);transition:border-color .18s ease,box-shadow .18s ease}
   .ob-card:hover{box-shadow:0 5px 18px rgba(42,32,18,.16)}
-  .ob-card--on{border-color:#1b7a3e;box-shadow:0 0 0 2px rgba(27,122,62,.16),0 4px 16px rgba(42,32,18,.12)}
+  .ob-card--on{background:#fff;border-color:#1b7a3e;box-shadow:0 0 0 2px rgba(27,122,62,.16),0 4px 16px rgba(42,32,18,.12)}
   .ob-head{display:flex;align-items:center;gap:9px;padding:10px 12px;background:#fff8d9;border-bottom:1px solid #e8dfb8}
   .ob-card--on .ob-head{background:#fff3b8}
   .ob-arrow{width:20px;height:20px;flex:0 0 auto;color:#d92b2b;animation:ob-blink 1.4s ease-in-out infinite}
