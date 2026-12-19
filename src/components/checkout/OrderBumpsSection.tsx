@@ -8,7 +8,9 @@ interface OrderBumpsSectionProps {
 /**
  * Order bumps as bright cream cards: a pale-yellow header bar with a flashing
  * red arrow, a square checkbox and the green headline, then the question +
- * description paragraph, a thin dark rule, and the full-width product image.
+ * description paragraph, a thin dark rule, then the product media block:
+ * live tagline, the full-bleed product image (its baked-in navy bar cropped
+ * off), and a live navy bar underneath.
  *
  * Presentation only — the selection still lives in the checkout page's state.
  */
@@ -29,10 +31,25 @@ const BUMP_CSS = `
   @media (min-width:640px){.ob-body{font-size:13.5px}}
   .ob-q{font-weight:700;color:#8b1a1a;text-decoration:underline}
   .ob-rule{height:1px;background:#2a2a2a;opacity:.75}
-  .ob-img{display:block;width:100%;height:auto;margin:0 auto}
-  /* Full width of the box on phones; on wide screens it stays large and crisp
-     instead of stretching to a metre tall. */
-  @media (min-width:640px){.ob-img{max-width:640px}}
+
+  /* Media block: edge to edge inside the card on phones, so the artwork is as
+     wide as the box allows. On wide screens it stays a readable size. */
+  .ob-media{display:block;width:100%;padding:0}
+  @media (min-width:640px){.ob-media{max-width:560px;margin:0 auto}}
+
+  /* Live tagline above the artwork */
+  .ob-tagline{margin:0;padding:12px 10px 10px;font-size:18px;line-height:1.28;font-weight:700;color:#1f2a37;text-align:center;letter-spacing:-.01em}
+  @media (min-width:640px){.ob-tagline{font-size:20px;padding:14px 12px 12px}}
+
+  /* The artwork is 1080x1080 with a 104px navy bar baked into the bottom
+     (it starts at row 976). The frame is that much shorter than the image, so
+     the baked bar is clipped away and the live bar below replaces it. */
+  .ob-figure{display:block;margin:0;overflow:hidden;background:#fff;aspect-ratio:1080/974}
+  .ob-img{display:block;width:100%;height:auto}
+
+  /* Live navy bar under the artwork */
+  .ob-specs{background:#0a2240;color:#fff;font-size:16px;line-height:1.35;font-weight:800;text-align:center;padding:10px 8px;letter-spacing:.01em}
+  @media (min-width:640px){.ob-specs{font-size:17px;padding:12px 10px}}
 `;
 
 export function OrderBumpsSection({
@@ -83,14 +100,20 @@ export function OrderBumpsSection({
               <span className="ob-q">{bump.headline}</span> {bump.description}
             </p>
 
-            {/* Thin dark rule, then the full-width product image */}
+            {/* Thin dark rule, then the media block */}
             <div className="ob-rule" />
-            <img
-              src={bump.image}
-              alt={bump.alt}
-              className="ob-img"
-              loading="lazy"
-            />
+            <div className="ob-media">
+              <p className="ob-tagline">{bump.tagline}</p>
+              <div className="ob-figure">
+                <img
+                  src={bump.image}
+                  alt={bump.alt}
+                  className="ob-img"
+                  loading="lazy"
+                />
+              </div>
+              <div className="ob-specs">{bump.specs}</div>
+            </div>
           </div>
         );
       })}
