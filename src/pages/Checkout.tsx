@@ -95,7 +95,6 @@ const CHECKOUT_BLOCK_CSS = `
 export default function Checkout() {
   const navigate = useNavigate();
 
-  const [baseChecked, setBaseChecked] = useState(true);
   const [selectedBumps, setSelectedBumps] = useState<Record<string, boolean>>(
     {},
   );
@@ -110,9 +109,10 @@ export default function Checkout() {
 
   const selectedBumpList = ORDER_BUMPS.filter((b) => selectedBumps[b.id]);
 
-  // Build items array from selection
+  // The toolkit is always included — it can never be unselected, so it is
+  // always part of the order total.
   const items = [
-    ...(baseChecked ? [{ priceId: BASE_PRODUCT.priceId, quantity: 1 }] : []),
+    { priceId: BASE_PRODUCT.priceId, quantity: 1 },
     ...selectedBumpList.map((bump) => ({
       priceId: bump.priceId,
       quantity: 1,
@@ -224,26 +224,23 @@ export default function Checkout() {
           <div className="checkout-package space-y-3">
             <div className="flex items-center justify-between pb-1 border-b border-neutral-200">
               <span className="text-[12px] font-bold text-neutral-800 tracking-wider uppercase">
-                Select Your Package
+                Your Order
               </span>
             </div>
 
-            {/* Base Product Row */}
+            {/* Base product — always included, cannot be unselected */}
             <div className="flex items-center justify-between py-3 px-4 border border-blue-200 bg-blue-50/50 rounded-lg">
-              <div className="flex items-center gap-2.5">
-                <input
-                  type="checkbox"
-                  id="base-product"
-                  checked={baseChecked}
-                  onChange={(e) => setBaseChecked(e.target.checked)}
-                  className="w-4 h-4 text-[#188bf6] rounded border-neutral-300 focus:ring-[#188bf6] cursor-pointer"
-                />
-                <label
-                  htmlFor="base-product"
-                  className="text-xs sm:text-sm font-bold text-neutral-900 cursor-pointer select-none"
+              <div className="flex items-center gap-3">
+                <span
+                  className="flex items-center justify-center w-6 h-6 rounded-full bg-[#16a34a] text-white shrink-0"
+                  aria-hidden="true"
                 >
+                  <Check className="w-4 h-4" strokeWidth={3} />
+                </span>
+                <span className="text-xs sm:text-sm font-bold text-neutral-900 select-none">
                   {BASE_PRODUCT.title}
-                </label>
+                </span>
+                <span className="sr-only">Included in your order</span>
               </div>
               <span className="text-xs sm:text-sm font-bold text-[#188bf6]">
                 ${BASE_PRODUCT.price.toFixed(2)}
