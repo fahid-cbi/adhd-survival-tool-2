@@ -231,11 +231,7 @@ export const SectionPurchaseRdt = ({
         </div>
       </div>
 
-      <p className="font-poppins font-semibold text-white text-[18px] mt-8">
-        Total value: $87
-      </p>
-
-      <p className="font-poppins font-semibold text-white text-[18px] mt-1 mb-4">
+      <p className="font-poppins font-semibold text-white text-[18px] mt-8 mb-4">
         Yours today for only
       </p>
 
@@ -290,19 +286,17 @@ const FOR_YOU_ITEMS = [
 const NOT_FOR_YOU_ITEMS: React.ReactNode[] = [
   "You\u2019re looking for a diagnosis. This is education, not an evaluation.",
   "Your child is under 4. This toolkit is written for ages 4 to 10.",
-  <>
-    Your biggest struggle is a child who crashes, climbs and never stops moving.
-    That&rsquo;s the{" "}
-    <a
-      href="https://sensory.modernmomuniversity.com/"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="font-extrabold text-rdt-teal underline"
-    >
-      Sensory Seeker Survival Toolkit
-    </a>
-    .
-  </>,
+  <a
+    href="https://bundle.modernmomuniversity.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="block"
+  >
+    Your child also crashes, climbs and never stops moving.{" "}
+    <span className="font-extrabold text-rdt-teal underline">
+      Get both toolkits together in the bundle and save $10.
+    </span>
+  </a>,
 ];
 
 export const SectionForYouRdt = () => (

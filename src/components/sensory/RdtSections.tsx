@@ -49,7 +49,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
   return (
     <>
       <TickerBar />
-      <section className="bg-rdt-aqua px-6 py-[72px] overflow-x-hidden relative">
+      <section className="bg-rdt-aqua px-6 pt-8 pb-[72px] sm:pt-[72px] overflow-x-hidden relative">
         <Sparkle color="orange" size={36} className="top-6 right-4" />
         <div className="max-w-2xl mx-auto text-center relative">
           <div className="flex justify-center">
@@ -68,14 +68,14 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
             </div>
           </div>
 
-          <h1 className="font-krona text-rdt-deep text-[34px] leading-[1.15] mt-12">
+          <h1 className="font-krona text-rdt-deep text-[34px] leading-[1.15] mt-8 sm:mt-12">
             Help Your Child Handle Big Feelings, So One &ldquo;No&rdquo;
             Doesn&rsquo;t{" "}
             <span className="text-rdt-orange">Ruin the Whole Day</span>.
           </h1>
 
           {/* Hero reel — the frame hugs the 9:16 video itself: no card, no padding. */}
-          <div className="mt-9 flex justify-center">
+          <div className="mt-6 sm:mt-9 flex justify-center">
             <div className="w-[85vw] max-w-[380px] overflow-hidden rounded-[24px] border-[3px] border-rdt-ink shadow-hard-ink">
               <video
                 ref={heroVideoRef}
@@ -94,25 +94,13 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
             </div>
           </div>
 
-          <div className="mt-7 space-y-2 font-poppins text-rdt-ink text-[18px] leading-[1.6]">
-            <p>Picture boards your child can point to when feelings get big.</p>
-            <p>Word-for-word scripts for you.</p>
-            <p>A 90-page plan for every hard part of the day.</p>
-          </div>
-
-          <p
-            className="font-gochi text-rdt-orange text-[26px] mt-7 leading-snug"
-            style={{ transform: "rotate(-2deg)" }}
-          >
-            Their boards. Their words. Their way to calm down.
+          {/* Price + CTA sit directly under the video. */}
+          <p className="font-poppins font-extrabold text-rdt-navy text-[18px] sm:text-[20px] mt-7 leading-[1.5]">
+            Christmas break is coming. Have a plan before they&rsquo;re home all
+            day.
           </p>
 
-          <p className="font-poppins text-rdt-ink text-[18px] mt-5 leading-[1.6]">
-            Even if you&rsquo;re still waiting on a diagnosis, an OT spot or
-            school supports.
-          </p>
-
-          <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-10">
+          <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-6">
             Valued at $87. Yours today for only
           </p>
 
@@ -135,6 +123,25 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
               ADHD
             </p>
           </div>
+
+          {/* The 5 short lines now sit below the button. */}
+          <div className="mt-9 space-y-2 font-poppins text-rdt-ink text-[18px] leading-[1.6]">
+            <p>Picture boards your child can point to when feelings get big.</p>
+            <p>Word-for-word scripts for you.</p>
+            <p>A 90-page plan for every hard part of the day.</p>
+          </div>
+
+          <p
+            className="font-gochi text-rdt-orange text-[26px] mt-7 leading-snug"
+            style={{ transform: "rotate(-2deg)" }}
+          >
+            Their boards. Their words. Their way to calm down.
+          </p>
+
+          <p className="font-poppins text-rdt-ink text-[18px] mt-5 leading-[1.6]">
+            Even if you&rsquo;re still waiting on a diagnosis, an OT spot or
+            school supports.
+          </p>
         </div>
       </section>
       <InkDivider />
