@@ -49,7 +49,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
   return (
     <>
       <TickerBar />
-      <section className="bg-rdt-aqua px-6 pt-8 pb-[72px] sm:pt-[72px] overflow-x-hidden relative">
+      <section className="bg-rdt-aqua px-6 pt-[64px] pb-[72px] overflow-x-hidden relative">
         <Sparkle color="orange" size={36} className="top-6 right-4" />
         <div className="max-w-2xl mx-auto text-center relative">
           <div className="flex justify-center">
@@ -60,10 +60,11 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
                 bg="yellow"
                 className="left-1/2 -translate-x-1/2 -top-[44px]"
               />
-              <span className="inline-flex items-center justify-center bg-white border-[3px] border-rdt-ink rounded-full px-6 py-2 font-poppins font-extrabold text-[10px] sm:text-[12px] tracking-[0.18em] uppercase text-rdt-ink shadow-hard-ink-sm text-center leading-tight">
-                FOR KIDS WITH ADHD OR SIGNS OF IT
-                <br className="sm:hidden" />
-                <span className="text-rdt-orange">✦</span> AGES 4 TO 10
+              <span className="inline-flex flex-col items-center justify-center bg-white border-[3px] border-rdt-ink rounded-full px-6 py-2 font-poppins font-extrabold text-[10px] sm:text-[12px] tracking-[0.18em] uppercase text-rdt-ink shadow-hard-ink-sm text-center leading-tight">
+                <span className="block">FOR KIDS WITH ADHD OR SIGNS OF IT</span>
+                <span className="block">
+                  <span className="text-rdt-orange">✦</span> AGES 4 TO 10
+                </span>
               </span>
             </div>
           </div>
