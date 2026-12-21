@@ -49,7 +49,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
   return (
     <>
       <TickerBar />
-      <section className="bg-rdt-aqua px-6 pt-[64px] pb-[72px] overflow-x-hidden relative">
+      <section className="bg-rdt-aqua px-6 pt-[76px] pb-[72px] overflow-x-hidden relative">
         <Sparkle color="orange" size={36} className="top-6 right-4" />
         <div className="max-w-2xl mx-auto text-center relative">
           <div className="flex justify-center">
