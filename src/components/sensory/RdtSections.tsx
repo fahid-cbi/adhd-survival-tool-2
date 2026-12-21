@@ -71,7 +71,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
             </div>
           </div>
 
-          <h1 className="font-krona text-rdt-deep text-[34px] leading-[1.15] mt-8 sm:mt-12">
+          <h1 className="font-krona text-rdt-deep text-[30px] min-[360px]:text-[34px] leading-[1.15] mt-8 sm:mt-12">
             Help Your Child Handle Big Feelings, So One &ldquo;No&rdquo;
             Doesn&rsquo;t{" "}
             <span className="text-rdt-orange">Ruin the Whole Day</span>.
