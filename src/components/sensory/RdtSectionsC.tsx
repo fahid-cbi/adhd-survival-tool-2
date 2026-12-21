@@ -3,7 +3,6 @@ import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import {
   BoldText,
   Chip,
-  ChunkyCard,
   Highlighter,
   PhotoBlob,
   PillTag,
@@ -163,34 +162,8 @@ export const SectionPurchaseRdt = ({
         Help your child calm down. And stop living on edge.
       </h2>
 
-      <div className="mt-8">
-        <ChunkyCard shadow="orange" className="text-rdt-ink">
-          <p className="font-krona text-rdt-teal text-[18px] mb-4">
-            Here&rsquo;s everything you get inside The ADHD Survival Toolkit:
-          </p>
-          <ul className="space-y-3 font-poppins text-rdt-ink text-[16px] leading-[1.5]">
-            <li className="flex gap-3">
-              <span className="text-rdt-teal font-krona shrink-0">✦</span>
-              <span>
-                7 picture boards that help your child notice, name and calm big
-                feelings
-              </span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-rdt-orange font-krona shrink-0">✦</span>
-              <span>4 parent tools with word-for-word scripts</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-rdt-teal font-krona shrink-0">✦</span>
-              <span>The 90-page ADHD Survival Plan</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-rdt-orange font-krona shrink-0">✦</span>
-              <span>Instant download. Print tonight, use tomorrow.</span>
-            </li>
-          </ul>
-        </ChunkyCard>
-      </div>
+      {/* The "what's inside" list now lives up in the hero, right above the
+          price — kept here only as the price breakdown below. */}
 
       <p className="font-poppins text-white/90 text-[18px] mt-7 leading-[1.6]">
         So the next time...
