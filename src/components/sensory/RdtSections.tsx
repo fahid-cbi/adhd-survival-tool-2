@@ -29,24 +29,6 @@ const HERO_VIDEO_SRC =
 const HERO_VIDEO_POSTER =
   "https://files.leadconnectorhq.com/file/6b2083d2fab100c120ea05e0/adhd-reel-3-steps-poster-1.jpg";
 
-/* Simple inline checkmark in brand orange — no emoji. */
-const CheckIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width="22"
-    height="22"
-    aria-hidden="true"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="3.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="shrink-0 mt-[3px] text-rdt-orange"
-  >
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
-
 /* ============ SECTION 1: HERO ============ */
 export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
   const heroVideoRef = React.useRef<HTMLVideoElement>(null);
@@ -119,77 +101,12 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
             day.
           </p>
 
-          {/* What's inside — moved up from the purchase section so moms see the
-              value before they see the price. */}
-          <div className="mt-7 text-left">
-            <ChunkyCard shadow="ink">
-              <p className="font-krona text-rdt-deep text-[17px] sm:text-[18px] leading-[1.3]">
-                Here&rsquo;s everything you get:
-              </p>
-              <ul className="mt-4 space-y-3 font-poppins text-rdt-ink text-[17px] sm:text-[18px] leading-[1.5]">
-                <li className="flex gap-3">
-                  <CheckIcon />
-                  <span>
-                    4 picture posters your child points to: My Body Clues, My
-                    Feelings Thermometer, My Calm-Down Menu and My Engine Meter
-                  </span>
-                </li>
-                <li className="flex gap-3">
-                  <CheckIcon />
-                  <span>
-                    <strong className="font-extrabold text-rdt-orange">
-                      BONUS
-                    </strong>
-                    : big 11x14 wall versions of all 4 posters
-                  </span>
-                </li>
-                <li className="flex gap-3">
-                  <CheckIcon />
-                  <span>Morning and bedtime picture routines</span>
-                </li>
-                <li className="flex gap-3">
-                  <CheckIcon />
-                  <span>
-                    A 7-day plan to teach the posters, then a 30-day plan with a
-                    chart and a certificate
-                  </span>
-                </li>
-                <li className="flex gap-3">
-                  <CheckIcon />
-                  <span>
-                    11 Hard Moments pages (meltdowns, shutdowns, mornings,
-                    bedtime, after school, rejection), each with the exact words
-                    to say
-                  </span>
-                </li>
-                <li className="flex gap-3">
-                  <CheckIcon />
-                  <span>
-                    Grown-up printables: Before I React, the Script Card and
-                    When It Feels Like Rejection
-                  </span>
-                </li>
-                <li className="flex gap-3">
-                  <CheckIcon />
-                  <span>
-                    How the ADHD brain is different, plus a 5-minute move to do
-                    before homework
-                  </span>
-                </li>
-              </ul>
-            </ChunkyCard>
-          </div>
-
           <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-7">
             Valued at $87. Yours today for only
           </p>
 
           <p className="font-krona font-semibold text-rdt-navy text-[48px] sm:text-[64px] leading-none mt-2">
             $27
-          </p>
-
-          <p className="font-poppins text-rdt-navy text-[15px] mt-3">
-            That&rsquo;s less than $1 a day for the 30-day plan.
           </p>
 
           <div className="mt-6 flex flex-col items-center">
