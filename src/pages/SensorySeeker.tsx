@@ -5,6 +5,7 @@ import {
   persistFunnelParams,
 } from "@/lib/funnel-params";
 import { RdtButton } from "@/components/sensory/RdtUI";
+import { ChristmasSaleBanner } from "@/components/ChristmasSaleBanner";
 import {
   SectionHero,
   SectionProblem,
@@ -51,6 +52,9 @@ export default function SensorySeeker() {
 
   return (
     <div className="min-h-screen bg-rdt-aqua font-poppins selection:bg-rdt-yellow/40">
+      {/* Christmas Flash Sale — very top, full width, above all existing content */}
+      <ChristmasSaleBanner />
+
       <SectionHero onCheckout={handleCheckout} />
 
       {/* hidden anchor ref so the sticky bar still triggers after the hero CTA */}

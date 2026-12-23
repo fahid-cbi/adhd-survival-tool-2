@@ -145,6 +145,11 @@
   --rdt-ink: oklch(0.19305 0 0);
   --rdt-navy: #0a1c57;
   --rdt-bright-yellow: #ffd84d;
+  /* Christmas Flash Sale banner palette */
+  --xmas-red: #a61c28;
+  --xmas-green: #14532d;
+  --xmas-gold: #ffd34d;
+  --xmas-coral: #ff6b5e;
 }
 
 .dark {
@@ -318,6 +323,81 @@
     }
     to {
       transform: translateX(-50%);
+    }
+  }
+
+  /* ---------- CHRISTMAS FLASH SALE BANNER ---------- */
+  .mmu-xmas {
+    background: var(--xmas-red);
+    color: #fff;
+    text-align: center;
+    padding: 0 12px 14px;
+    font-family: Helvetica, Arial, sans-serif;
+    line-height: 1.3;
+  }
+  .mmu-xmas__lights {
+    display: flex;
+    justify-content: space-around;
+    margin: 0 -12px 10px;
+    padding: 6px 4px;
+    background: var(--xmas-green);
+  }
+  .mmu-xmas__lights i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    animation: mmu-twinkle 1.4s ease-in-out infinite;
+  }
+  .mmu-xmas__lights i:nth-child(3n + 1) {
+    background: var(--xmas-gold);
+  }
+  .mmu-xmas__lights i:nth-child(3n + 2) {
+    background: var(--xmas-coral);
+    animation-delay: 0.45s;
+  }
+  .mmu-xmas__lights i:nth-child(3n) {
+    background: #fff;
+    animation-delay: 0.9s;
+  }
+  .mmu-xmas__heading {
+    font-size: 23px;
+    font-weight: 800;
+  }
+  .mmu-xmas__sub {
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .mmu-xmas__code {
+    display: inline-block;
+    margin: 10px 0 8px;
+    padding: 9px 20px;
+    background: #fff;
+    color: var(--xmas-red);
+    border: 3px dashed var(--xmas-gold);
+    border-radius: 12px;
+    font-size: 22px;
+    font-weight: 800;
+    animation: mmu-pulse 1.2s ease-in-out infinite;
+  }
+  .mmu-xmas__timer {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  @keyframes mmu-twinkle {
+    50% {
+      opacity: 0.2;
+    }
+  }
+  @keyframes mmu-pulse {
+    50% {
+      transform: scale(1.07);
+      background: var(--xmas-gold);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mmu-xmas * {
+      animation: none !important;
     }
   }
 }
