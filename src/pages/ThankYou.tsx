@@ -18,6 +18,65 @@ const INSTAGRAM_POSTS = [
 
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 
+type DownloadFile = { label: string; url: string };
+
+const SENSORY_SEEKER_FILE: DownloadFile = {
+  label: "Download Sensory Seeker Survival Toolkit",
+  url: "https://drive.google.com/file/d/1jEHJlhDcNRUiyGDNtq9E2h73hY-FTbUR/view?usp=sharing",
+};
+
+const ADHD_TOOLKIT_FILE: DownloadFile = {
+  label: "Download ADHD Survival Toolkit",
+  url: "https://drive.google.com/file/d/1n-cr77HvVKhLzVEzEBNfGlGSbmSKJ-PN/view?usp=sharing",
+};
+
+const SCHOOL_PACK_FILE: DownloadFile = {
+  label: "Download The School Pack",
+  url: "https://drive.google.com/file/d/1dd33olg19xzIBGOXjs-v257_-KOWWUzW/view?usp=sharing",
+};
+
+const HOMEWORK_PACK_FILE: DownloadFile = {
+  label: "Download Homework & Screens Pack",
+  url: "https://drive.google.com/file/d/1ebHuAhONobd-TFz0kXUbZncJpinKj_7c/view?usp=drivesdk",
+};
+
+const BRAIN_BOOST_FILES: DownloadFile[] = [
+  {
+    label: "Download Brain Boost Cards (Printable)",
+    url: "https://drive.google.com/file/d/1LsIn1om194rpI3h48Nxraf1ELqzt-O-K/view",
+  },
+  {
+    label: "Download Brain Boost Cards (Phone Version)",
+    url: "https://drive.google.com/file/d/1mfxF8mZyG_LgMZjZ9zuz1x_lGeVa3iCh/view",
+  },
+];
+
+/** Purchased productId -> the files that buyer can open right away. */
+const DOWNLOAD_MAP: Record<string, DownloadFile[]> = {
+  "6aac2dab4c5e7b0f3e5541aa": [SENSORY_SEEKER_FILE],
+  "6acd1f2fa332b9e6cd1f9adf": [ADHD_TOOLKIT_FILE],
+  "6adbcebf4533224cad04dcf5": [ADHD_TOOLKIT_FILE],
+  "6ad55267b5505583cb23f52c": [SENSORY_SEEKER_FILE, ADHD_TOOLKIT_FILE],
+  "6ac7fa68fd6e88b1d4c135e5": [SENSORY_SEEKER_FILE, SCHOOL_PACK_FILE],
+  "6afa2bed3c710e6aa116318b": [SCHOOL_PACK_FILE],
+  "6aea28e6c8660af2460ce463": [HOMEWORK_PACK_FILE],
+  "6b0d9efea9d8bbbc6381e98a": BRAIN_BOOST_FILES,
+};
+
+/** Every file the merged order entitles the buyer to, deduplicated by URL. */
+function downloadsForOrder(order: CheckoutOrder): DownloadFile[] {
+  const seen = new Set<string>();
+  const files: DownloadFile[] = [];
+  for (const line of order.lines) {
+    for (const file of DOWNLOAD_MAP[line.productId] ?? []) {
+      if (seen.has(file.url)) continue;
+      seen.add(file.url);
+      files.push(file);
+    }
+  }
+  return files;
+}
+
 function formatMoney(amount: number, currency: string) {
   const code = currency.toUpperCase();
   try {
@@ -189,6 +248,55 @@ function OrderReceipt({
   );
 }
 
+function InstantDownloads({ files }: { files: DownloadFile[] }) {
+  return (
+    <section
+      aria-labelledby="downloads-heading"
+      className="mt-10 rounded-[20px] border-2 border-[#FDEDD3] bg-white px-6 py-8 text-left shadow-sm sm:px-8"
+    >
+      <h2
+        id="downloads-heading"
+        className="text-2xl font-bold leading-snug text-[#052845] sm:text-3xl"
+        style={{ fontFamily: SERIF }}
+      >
+        Your Instant Downloads
+      </h2>
+      <p className="mt-3 text-base leading-relaxed text-[#414B56]">
+        Tap below to open your files right now. We&apos;ve also emailed these
+        links to your inbox so you always have them.
+      </p>
+
+      <div className="mt-6 flex flex-col gap-3">
+        {files.map((file) => (
+          <a
+            key={file.url}
+            href={file.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E4572E] px-5 py-4 text-center text-base font-bold text-white shadow-md transition hover:brightness-110 active:scale-[0.99]"
+          >
+            <svg
+              className="h-5 w-5 flex-none"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12" />
+              <path d="m7 11 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            <span>{file.label}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function ThankYou() {
   // The paid order lives in this browser tab only, so read it after hydration.
   const [order, setOrder] = useState<CheckoutOrder | null>(null);
@@ -203,6 +311,9 @@ export default function ThankYou() {
     setOrder(merged.order);
     setUpsellAdded(merged.upsellAdded);
   }, []);
+
+  // Files this buyer can open right now (empty when nothing matches).
+  const downloads = order ? downloadsForOrder(order) : [];
 
   return (
     <div className="min-h-screen bg-[#FDF9F4] font-sans text-[#414B56]">
@@ -237,9 +348,15 @@ export default function ThankYou() {
 
         <p className="mt-5 text-base leading-relaxed text-[#414B56] sm:text-lg">
           {order
-            ? "Your receipt is below. Your digital products are on their way to your inbox."
+            ? downloads.length > 0
+              ? "Your instant downloads and receipt are below — and we've also emailed your links to your inbox."
+              : "Your receipt is below. Your digital products are on their way to your inbox."
             : "Thank you for your purchase. Your digital products are on their way to your inbox."}
         </p>
+
+        {order && downloads.length > 0 && (
+          <InstantDownloads files={downloads} />
+        )}
 
         {order && <OrderReceipt order={order} upsellAdded={upsellAdded} />}
 
