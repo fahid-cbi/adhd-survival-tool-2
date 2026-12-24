@@ -28,8 +28,8 @@ import { AttributionHiddenFields } from "@/components/tracking/AttributionHidden
  * siblings of this page's own "Select Your Package & Order Bumps" block inside a
  * single flex column, then place everything with CSS `order`:
  *
- *   1 contact information
- *   2 select your package & order bumps
+ *   1 your order (toolkit + order bumps)
+ *   2 contact information
  *   3 payment (card details) + captcha
  *   4 order summary (items, coupon, subtotal, total)
  *   5 pay button
@@ -44,8 +44,8 @@ const CHECKOUT_BLOCK_CSS = `
     flex-direction: column !important;
     gap: 20px !important;
   }
-  .checkout-package { order: 2; }
-  .checkout-placeholder { order: 3; }
+  .checkout-package { order: 1; }
+  .checkout-placeholder { order: 2; }
 
   /* Flatten every wrapper between the page and the block's own cards. */
   .checkout-payment,
@@ -58,9 +58,9 @@ const CHECKOUT_BLOCK_CSS = `
     display: contents !important;
   }
 
-  /* 1 — Contact information */
+  /* 2 — Contact information */
   .checkout-flow .ghl-payment-checkout__main > .ghl-payment-checkout__card:nth-child(1) {
-    order: 1;
+    order: 2;
   }
   /* 3 — Payment (card details) */
   .checkout-flow .ghl-payment-checkout__main > .ghl-payment-checkout__card:nth-child(2) {
@@ -92,6 +92,17 @@ const CHECKOUT_BLOCK_CSS = `
   }
 `;
 
+/**
+ * The buyer fields the sealed block renders that we must survive a remount:
+ * full name, email, phone and the coupon code input.
+ */
+const RESTORE_SELECTORS = [
+  '[id$="-fullName"]',
+  '[id$="-email"]',
+  '[id$="-phone"]',
+  "#ghl-checkout-coupon",
+];
+
 export default function Checkout() {
   const navigate = useNavigate();
 
@@ -100,7 +111,37 @@ export default function Checkout() {
   );
   const [isMounted, setIsMounted] = useState(false);
 
+  // Read after hydration so the server and client first render match.
+  const [isReturn, setIsReturn] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  // Toggling a bump changes `selectionKey`, which remounts the sealed block and
+  // wipes whatever the buyer already typed. Capture the field values and the
+  // scroll offset before the remount, then put them back once the new form has
+  // mounted. `null` means "first mount — nothing to restore".
+  const pendingRestoreRef = useRef<{
+    values: Array<[string, string]>;
+    scrollY: number;
+  } | null>(null);
+
+  const captureFormState = () => {
+    const root = formRef.current;
+    const values: Array<[string, string]> = [];
+    if (root) {
+      for (const selector of RESTORE_SELECTORS) {
+        const field = root.querySelector<HTMLInputElement>(selector);
+        if (field?.value) values.push([selector, field.value]);
+      }
+    }
+    return {
+      values,
+      scrollY: typeof window === "undefined" ? 0 : window.scrollY,
+    };
+  };
+
+  // Functional update only, so every other bump keeps its exact state.
   const toggleBump = (id: string) => {
+    pendingRestoreRef.current = captureFormState();
     setSelectedBumps((prev) => ({
       ...prev,
       [id]: !prev[id],
@@ -121,10 +162,6 @@ export default function Checkout() {
 
   const selectionKey = JSON.stringify(items);
 
-  // Read after hydration so the server and client first render match.
-  const [isReturn, setIsReturn] = useState(false);
-  const formRef = useRef<HTMLDivElement>(null);
-
   // Sync selection with localStorage for PaymentCheckoutBlock
   useEffect(() => {
     setIsMounted(true);
@@ -140,6 +177,110 @@ export default function Checkout() {
     } catch {
       // ignore in SSR
     }
+  }, [selectionKey]);
+
+  // Put the buyer's typed values and scroll position back after a bump-change
+  // remount. Skipped on the first mount because no capture is pending.
+  useEffect(() => {
+    const pending = pendingRestoreRef.current;
+    if (!pending) return;
+    pendingRestoreRef.current = null;
+
+    const root = formRef.current;
+    if (!root) return;
+
+    const entries = pending.values;
+    let finished = false;
+    let restored = false;
+    let graceTimer: number | undefined;
+    let hardTimer: number | undefined;
+    let pinFrame: number | undefined;
+
+    // Keep the viewport where the buyer left it while the form is torn down and
+    // rebuilt (the page briefly gets shorter, which would clamp the scroll).
+    const pinScroll = () => {
+      if (finished) return;
+      window.scrollTo({ top: pending.scrollY, behavior: "instant" });
+      pinFrame = window.requestAnimationFrame(pinScroll);
+    };
+    const stopPinning = () => {
+      if (pinFrame !== undefined) window.cancelAnimationFrame(pinFrame);
+      pinFrame = undefined;
+    };
+
+    const applyValue = (field: HTMLInputElement, value: string) => {
+      const descriptor =
+        Object.getOwnPropertyDescriptor(
+          Object.getPrototypeOf(field),
+          "value",
+        ) ??
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+      if (descriptor?.set) descriptor.set.call(field, value);
+      else field.value = value;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      observer.disconnect();
+      stopPinning();
+      window.clearTimeout(hardTimer);
+      if (graceTimer !== undefined) window.clearTimeout(graceTimer);
+      // Nothing the remount auto-focused may scroll the page on its own.
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement && root.contains(active)) {
+        active.blur();
+      }
+      window.scrollTo({ top: pending.scrollY, behavior: "instant" });
+    };
+
+    const attempt = () => {
+      if (finished) return;
+      if (entries.length === 0) {
+        finish();
+        return;
+      }
+      let allFound = true;
+      for (const [selector, value] of entries) {
+        const field = root.querySelector<HTMLInputElement>(selector);
+        if (!field) {
+          allFound = false;
+          continue;
+        }
+        if (field.value === value) continue;
+        // After the first pass only refill fields the SDK cleared again.
+        if (restored && field.value !== "") continue;
+        applyValue(field, value);
+      }
+      if (!allFound || restored) return;
+      restored = true;
+      graceTimer = window.setTimeout(finish, 800);
+    };
+
+    const observer = new MutationObserver(attempt);
+    observer.observe(root, { childList: true, subtree: true });
+    hardTimer = window.setTimeout(finish, 3000);
+
+    // A deliberate scroll from the buyer wins over the pinning loop.
+    const cancelPin = () => stopPinning();
+    window.addEventListener("wheel", cancelPin, { passive: true });
+    window.addEventListener("touchstart", cancelPin, { passive: true });
+    window.addEventListener("keydown", cancelPin);
+
+    pinScroll();
+    attempt();
+
+    return () => {
+      observer.disconnect();
+      stopPinning();
+      window.clearTimeout(hardTimer);
+      if (graceTimer !== undefined) window.clearTimeout(graceTimer);
+      window.removeEventListener("wheel", cancelPin);
+      window.removeEventListener("touchstart", cancelPin);
+      window.removeEventListener("keydown", cancelPin);
+    };
   }, [selectionKey]);
 
   // Normalize the email the sealed checkout collects (trim + lowercase) and
@@ -218,9 +359,9 @@ export default function Checkout() {
           </p>
         </div>
 
-        {/* One ordered column: contact → package/bumps → payment → summary → pay */}
+        {/* One ordered column: your order/bumps → contact → payment → summary → pay */}
         <div className="checkout-flow p-5 sm:p-8 lg:p-10">
-          {/* 2 — Select Your Package & Order Bumps */}
+          {/* 1 — Your Order: toolkit + order bumps */}
           <div className="checkout-package space-y-3">
             <div className="flex items-center justify-between pb-1 border-b border-neutral-200">
               <span className="text-[12px] font-bold text-neutral-800 tracking-wider uppercase">
@@ -254,7 +395,7 @@ export default function Checkout() {
             />
           </div>
 
-          {/* 1 / 3 / 4 / 5 — Sealed checkout: contact, payment, summary, pay */}
+          {/* 2 / 3 / 4 / 5 — Sealed checkout: contact, payment, summary, pay */}
           <div className="checkout-payment" ref={formRef}>
             {(isMounted && items.length > 0) || isReturn ? (
               <div className="checkout-block-host">
