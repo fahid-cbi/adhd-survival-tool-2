@@ -377,6 +377,16 @@
       opacity: 0.2;
     }
   }
+  /* Reserve the banner's final height on phones so the live countdown filling
+     in after hydration cannot push the page down (layout shift). */
+  @media (max-width: 480px) {
+    .mmu-xmas {
+      min-height: 55px;
+    }
+    .mmu-xmas__line {
+      min-height: 33px;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .mmu-xmas * {
       animation: none !important;

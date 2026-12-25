@@ -1,6 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { validateFunnelSearch } from "@/lib/funnel-params";
 import SensorySeeker from "@/pages/SensorySeeker";
+import { HERO_VIDEO_POSTER } from "@/components/sensory/RdtSections";
+
+/**
+ * Webfont files used by the hero (headline + body copy). Preloading them means
+ * the first paint already uses the real font metrics, so the headline never
+ * reflows when the webfonts swap in — that reflow was the page's only
+ * meaningful layout shift on mobile.
+ */
+const KRONA_ONE_WOFF2 =
+  "https://fonts.gstatic.com/s/kronaone/v15/jAnEgHdjHcjgfIb1ZcUyNoWg.woff2";
+const POPPINS_400_WOFF2 =
+  "https://fonts.gstatic.com/s/poppins/v24/pxiEyp8kv8JHgFVrJJfecg.woff2";
+const POPPINS_700_WOFF2 =
+  "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlFQ.woff2";
+const POPPINS_800_WOFF2 =
+  "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLDD4Z1xlFQ.woff2";
 
 export const Route = createFileRoute("/")({
   validateSearch: validateFunnelSearch,
@@ -34,6 +50,44 @@ export const Route = createFileRoute("/")({
         name: "twitter:image",
         content:
           "https://assets.cdn.filesafe.space/xWSBzdJJ6NYTrKHfisEx/media/6acd750a011eef2fd1560543.png",
+      },
+    ],
+    links: [
+      // Hero cover frame: eager + high priority so the reel's first frame is
+      // there immediately (the reel is a <video>, so this is its poster image).
+      {
+        rel: "preload",
+        as: "image",
+        href: HERO_VIDEO_POSTER,
+        fetchPriority: "high",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: KRONA_ONE_WOFF2,
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: POPPINS_400_WOFF2,
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: POPPINS_700_WOFF2,
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: POPPINS_800_WOFF2,
+        crossOrigin: "anonymous",
       },
     ],
   }),

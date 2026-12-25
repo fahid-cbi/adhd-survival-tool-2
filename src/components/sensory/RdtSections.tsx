@@ -22,11 +22,12 @@ import {
 const PHOTO_ENGINE_METER_HERO =
   "https://vibe.filesafe.space/1791786433923042602/attachments/b562031b-a019-404e-b4ed-b7249a46d2e8.jpg";
 
-/* Hero reel: vertical 9:16 video from the media library + its cover frame. */
-const HERO_VIDEO_SRC =
+/* Hero reel: vertical 9:16 video from the media library + its cover frame.
+   Exported so the landing route can preload the poster at high priority. */
+export const HERO_VIDEO_SRC =
   "https://files.leadconnectorhq.com/file/6b2083a8a157ae6c9d834021/adhd-reel-3-steps-1.mp4";
 
-const HERO_VIDEO_POSTER =
+export const HERO_VIDEO_POSTER =
   "https://files.leadconnectorhq.com/file/6b2083d2fab100c120ea05e0/adhd-reel-3-steps-poster-1.jpg";
 
 /* ============ SECTION 1: HERO ============ */
@@ -91,9 +92,18 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
             </p>
           </div>
 
-          {/* Hero reel — the frame hugs the 9:16 video itself: no card, no padding. */}
+          {/* Hero reel — the frame hugs the 9:16 video itself: no card, no padding.
+              The reel is clickable and runs the exact same checkout handler
+              (persistFunnelParams + navigate) as the CTA buttons above/below.
+              The fixed 9:16 aspect-ratio plus a min-height reserve the frame's
+              full height before the video paints, so nothing jumps on mobile. */}
           <div className="mt-6 sm:mt-9 flex justify-center">
-            <div className="w-[85vw] max-w-[380px] overflow-hidden rounded-[24px] border-[3px] border-rdt-ink shadow-hard-ink">
+            <button
+              type="button"
+              onClick={onCheckout}
+              aria-label="Get The ADHD Survival Toolkit for Parents — go to checkout"
+              className="group relative block w-[85vw] max-w-[380px] aspect-[9/16] min-h-[420px] cursor-pointer overflow-hidden rounded-[24px] border-[3px] border-rdt-ink bg-rdt-ink p-0 shadow-hard-ink"
+            >
               <video
                 ref={heroVideoRef}
                 src={HERO_VIDEO_SRC}
@@ -106,9 +116,9 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
                 controls={false}
                 disablePictureInPicture
                 aria-label="Three steps to help your child name a big feeling — short video"
-                className="block aspect-[9/16] w-full h-full object-contain"
+                className="absolute inset-0 block h-full w-full object-contain"
               />
-            </div>
+            </button>
           </div>
 
           {/* Price + CTA sit directly under the video. */}
