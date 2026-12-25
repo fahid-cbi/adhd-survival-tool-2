@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /**
- * Christmas Flash Sale banner — exact port of the supplied HTML/CSS snippet.
+ * Christmas Flash Sale banner — compact one/two-line strip.
  *
  * Sits at the very top of the landing page, full width, above all existing
  * content. The countdown ticks live to Dec 25, 2026 at 11:59 PM ET and the
@@ -48,14 +48,13 @@ export function ChristmasSaleBanner() {
           <i key={index} />
         ))}
       </div>
-      <div className="mmu-xmas__heading">🎅 Christmas Flash Sale 🎄</div>
-      <div className="mmu-xmas__sub">Take $10 off your order today</div>
-      <div className="mmu-xmas__code">Use code GIFT10</div>
-      <div className="mmu-xmas__timer">
-        Ends Christmas night at 11:59 PM ET
-        <br />
-        <span>{msLeft === null ? "" : formatRemaining(msLeft)}</span>
-      </div>
+      <p className="mmu-xmas__line">
+        Christmas Flash Sale · $10 off with code GIFT10 · Ends Dec 25 at 11:59
+        PM ET
+        <span className="mmu-xmas__cd">
+          {msLeft === null ? "" : formatRemaining(msLeft)}
+        </span>
+      </p>
     </div>
   );
 }

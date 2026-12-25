@@ -69,11 +69,27 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
             </div>
           </div>
 
-          <h1 className="font-krona text-rdt-deep text-[30px] min-[360px]:text-[34px] leading-[1.15] mt-8 sm:mt-12">
+          <h1 className="font-krona text-rdt-deep text-[30px] min-[360px]:text-[34px] leading-[1.15] mt-5 sm:mt-12">
             Help Your Child Handle Big Feelings, So One &ldquo;No&rdquo;
             Doesn&rsquo;t{" "}
             <span className="text-rdt-orange">Ruin the Whole Day</span>.
           </h1>
+
+          {/* Price line + primary CTA sit above the video so the offer is
+              above the fold on a phone. Same checkout handler as everywhere. */}
+          <p className="font-poppins font-extrabold text-rdt-navy text-[16px] sm:text-[18px] mt-4 sm:mt-6 leading-[1.4]">
+            $27 · Only $17 with code GIFT10 · Instant Download
+          </p>
+
+          <div className="mt-4 sm:mt-6 flex flex-col items-center">
+            <RdtButton
+              onClick={onCheckout}
+              label="YES, I WANT FEWER MELTDOWNS"
+            />
+            <p className="font-poppins font-extrabold text-rdt-deep text-[14px] sm:text-[15px] mt-3">
+              14-Day Good Fit Promise
+            </p>
+          </div>
 
           {/* Hero reel — the frame hugs the 9:16 video itself: no card, no padding. */}
           <div className="mt-6 sm:mt-9 flex justify-center">

@@ -4,7 +4,6 @@ import {
   funnelSearchForNavigation,
   persistFunnelParams,
 } from "@/lib/funnel-params";
-import { RdtButton } from "@/components/sensory/RdtUI";
 import { ChristmasSaleBanner } from "@/components/ChristmasSaleBanner";
 import {
   SectionHero,
@@ -98,13 +97,24 @@ export default function SensorySeeker() {
         </p>
       </footer>
 
-      {/* MOBILE STICKY BOTTOM BAR */}
+      {/* MOBILE STICKY BOTTOM BAR — slim, price left / buy right */}
       {showSticky && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 p-3 bg-rdt-aqua border-t-[3px] border-rdt-ink z-50 flex flex-col items-center">
-          <RdtButton
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center gap-3 border-t-[3px] border-rdt-ink bg-rdt-aqua px-3 py-2">
+          <div className="flex shrink-0 flex-col leading-none">
+            <span className="font-krona text-[12px] text-rdt-ink opacity-60 line-through">
+              $27
+            </span>
+            <span className="font-krona text-[13px] text-rdt-deep mt-1">
+              $17 with GIFT10
+            </span>
+          </div>
+          <button
+            type="button"
             onClick={handleCheckout}
-            label="YES, I WANT FEWER MELTDOWNS"
-          />
+            className="ml-auto flex-1 max-w-[210px] rounded-full border-[3px] border-rdt-ink bg-rdt-orange px-4 py-2.5 font-krona text-[13px] uppercase leading-none text-rdt-ink shadow-hard-ink-sm transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+          >
+            Get the Toolkit →
+          </button>
         </div>
       )}
     </div>
