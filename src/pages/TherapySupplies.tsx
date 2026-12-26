@@ -406,7 +406,10 @@ export default function TherapySupplies() {
                 Modern Mom University
               </span>
             </div>
-            <p className="text-xs text-primary/40">
+            {/* The year is timezone-dependent: the server renders it in UTC and
+                the visitor's device in local time, so around a year boundary the
+                two disagree and React throws hydration error #418. */}
+            <p className="text-xs text-primary/40" suppressHydrationWarning>
               © {new Date().getFullYear()} Modern Mom University™. All rights
               reserved.
             </p>

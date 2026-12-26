@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "@/lib/router-compat";
 import { appendAttributionToUrl } from "@/lib/attribution";
 import { Button } from "@/components/ui/button";
+import { CopyrightYear } from "@/components/CopyrightYear";
 
 // Brand + product assets
 const LOGO_URL =
@@ -250,8 +251,7 @@ export default function Choose() {
           Modern Mom University
         </p>
         <p>
-          © {new Date().getFullYear()} Modern Mom University. All rights
-          reserved.
+          © <CopyrightYear /> Modern Mom University. All rights reserved.
         </p>
       </footer>
     </div>

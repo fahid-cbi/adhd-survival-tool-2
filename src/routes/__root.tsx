@@ -16,6 +16,7 @@ import { CartProvider } from "@/contexts/CartContext";
 import { reportVibeError } from "@/lib/vibe-error-reporting";
 import { syncAttributionIntoUrl } from "@/lib/attribution";
 import { TrackingDebugBadge } from "@/components/tracking/TrackingDebugBadge";
+import { ThirdPartyScripts } from "@/components/ThirdPartyScripts";
 import NotFound from "@/pages/NotFound";
 import appCss from "../styles.css?url";
 
@@ -63,20 +64,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         },
         { rel: "canonical", href: "/" },
       ],
-      scripts: [
-        {
-          children:
-            '(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zv71a7dsoc");',
-        },
-        {
-          // Meta Pixel base snippet (Pixel 1051045441239381). The
-          // __mmuMetaPixelInit flag makes init + PageView run exactly once even
-          // if the snippet is ever evaluated twice, and the inner loader still
-          // bails out when window.fbq already exists.
-          children:
-            "(function(){if(window.__mmuMetaPixelInit)return;window.__mmuMetaPixelInit=true;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');window.fbq('init','1051045441239381');window.fbq('track','PageView');})();",
-        },
-      ],
+      // Analytics/tracking tags are injected after hydration by
+      // <ThirdPartyScripts /> (see that file for why). Keeping them out of the
+      // server HTML is what stops React error #418.
     }),
     shellComponent: RootShell,
     component: RootComponent,
@@ -100,19 +90,6 @@ function RootShell({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
-        {/*
-          M4Suite external tracking — declared exactly once, before the closing
-          </body>, so it loads on every route without duplicate script tags.
-          Kept ahead of <Scripts /> so it is part of the server-rendered body.
-        */}
-        <script
-          src="https://link.m4suite.com/js/external-tracking.js"
-          data-tracking-id="tk_de4cbd38ef664e138d3fa5ec000f5883"
-        />
-        <script
-          src="https://link.m4suite.com/js/form_embed.js"
-          type="text/javascript"
-        />
         <Scripts />
       </body>
     </html>
@@ -130,6 +107,7 @@ function RootComponent() {
           <AttributionSync />
           <Outlet />
           <TrackingDebugBadge />
+          <ThirdPartyScripts />
         </TooltipProvider>
       </CartProvider>
     </QueryClientProvider>

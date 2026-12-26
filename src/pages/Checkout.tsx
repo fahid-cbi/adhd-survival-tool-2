@@ -46,7 +46,12 @@ const CHECKOUT_BLOCK_CSS = `
     gap: 20px !important;
   }
   .checkout-package { order: 1; }
-  .checkout-placeholder { order: 2; }
+  /* The sealed block mounts one tick after hydration. Reserving the loading
+     placeholder's height means the swap cannot push the page down (CLS). */
+  .checkout-placeholder {
+    order: 2;
+    min-height: 520px;
+  }
 
   /* Flatten every wrapper between the page and the block's own cards. */
   .checkout-payment,
