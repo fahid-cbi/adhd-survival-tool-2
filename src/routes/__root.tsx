@@ -65,11 +65,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ],
       scripts: [
         {
-          src: "https://analytics.m4suite.com/m4a.js",
-          "data-key": "m4a_80ad7df7d4cd4fc0bcf61677f70ad4ff",
-          async: true,
-        },
-        {
           children:
             '(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zv71a7dsoc");',
         },

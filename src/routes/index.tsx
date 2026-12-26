@@ -17,6 +17,12 @@ const POPPINS_700_WOFF2 =
   "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlFQ.woff2";
 const POPPINS_800_WOFF2 =
   "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLDD4Z1xlFQ.woff2";
+// Poppins 600 sets the price lines and Gochi Hand sets the handwritten asides,
+// so both are preloaded too: a late swap in either one reflows the hero.
+const POPPINS_600_WOFF2 =
+  "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2";
+const GOCHI_HAND_WOFF2 =
+  "https://fonts.gstatic.com/s/gochihand/v27/hES06XlsOjtJsgCkx1Pkfon_-w.woff2";
 
 export const Route = createFileRoute("/")({
   validateSearch: validateFunnelSearch,
@@ -87,6 +93,20 @@ export const Route = createFileRoute("/")({
         as: "font",
         type: "font/woff2",
         href: POPPINS_800_WOFF2,
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: POPPINS_600_WOFF2,
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: GOCHI_HAND_WOFF2,
         crossOrigin: "anonymous",
       },
     ],

@@ -347,6 +347,9 @@ export default function ThankYou() {
         <img
           src={EMBLEM_URL}
           alt="Modern Mom University logo"
+          width={240}
+          height={239}
+          decoding="async"
           className="mx-auto h-20 w-auto"
         />
 
@@ -361,7 +364,9 @@ export default function ThankYou() {
           Your order is complete.
         </h1>
 
-        <p className="mt-5 text-base leading-relaxed text-[#414B56] sm:text-lg">
+        {/* The subtitle depends on the order read after hydration. Reserving its
+            height means the swap cannot push the cards below it down (CLS). */}
+        <p className="mt-5 min-h-[88px] text-base leading-relaxed text-[#414B56] sm:min-h-[64px] sm:text-lg">
           {order
             ? downloads.length > 0
               ? "Your instant downloads and receipt are below — and we've also emailed your links to your inbox."

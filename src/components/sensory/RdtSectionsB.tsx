@@ -87,7 +87,10 @@ export const SectionMeetToolkit = ({
             <img
               src={IMG_PRODUCT_FULL}
               alt="The ADHD Survival Toolkit — all 11 printables and the guide cover"
+              width={2524}
+              height={1133}
               loading="lazy"
+              decoding="async"
               className="block w-full h-auto rounded-[16px] object-contain"
             />
           </div>
@@ -358,7 +361,10 @@ function BoardImageFrame({ src, alt }: BoardImage) {
         <img
           src={src}
           alt={alt}
+          width={1237}
+          height={1600}
           loading="lazy"
+          decoding="async"
           className="block w-full h-auto rounded-[16px] object-contain"
         />
       </div>
@@ -532,7 +538,10 @@ export const SectionWhatsInsideRdt = () => (
                   <img
                     src={k.src}
                     alt={k.alt}
+                    width={1237}
+                    height={1600}
                     loading="lazy"
+                    decoding="async"
                     className="block w-full h-auto rounded-[16px] object-contain"
                   />
                 </div>

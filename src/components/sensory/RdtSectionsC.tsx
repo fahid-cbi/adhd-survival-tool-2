@@ -450,7 +450,10 @@ export const SectionFinalCloseRdt = ({
             <img
               src={IMG_PRODUCT}
               alt="The ADHD Survival Toolkit printables mockup"
+              width={2524}
+              height={1133}
               loading="lazy"
+              decoding="async"
               className="block w-full h-auto rounded-[16px] object-contain"
             />
           </div>

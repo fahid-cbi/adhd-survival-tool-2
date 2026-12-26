@@ -24,8 +24,10 @@ export const TickerBar = () => {
       ))}
     </span>
   );
+  // min-h reserves the bar's final height so the webfont swap cannot grow it
+  // and push the whole hero down (CLS).
   return (
-    <div className="bg-rdt-yellow border-b-[3px] border-rdt-ink overflow-hidden py-2.5">
+    <div className="bg-rdt-yellow border-b-[3px] border-rdt-ink overflow-hidden py-2.5 min-h-[47px]">
       <div className="rdt-ticker-track">
         {group}
         {group}
@@ -188,11 +190,16 @@ export const ChunkyCard = ({
 export const PhotoBlob = ({
   src,
   alt,
+  width = 1100,
+  height = 1080,
   blobColor = "yellow",
   className = "",
 }: {
   src: string;
   alt: string;
+  /** Intrinsic pixel size: reserves the frame before the file arrives (CLS). */
+  width?: number;
+  height?: number;
   blobColor?: "yellow" | "teal";
   className?: string;
 }) => (
@@ -209,7 +216,10 @@ export const PhotoBlob = ({
       <img
         src={src}
         alt={alt}
+        width={width}
+        height={height}
         loading="lazy"
+        decoding="async"
         className="block w-full h-auto rounded-[16px] object-contain"
       />
     </div>
