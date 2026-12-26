@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { readCheckoutOrder, type CheckoutOrder } from "@/integrations/payments";
 import { persistFunnelParams } from "@/lib/funnel-params";
 import { mergeUpsellIntoOrder } from "@/lib/upsell-order";
+import { isBrainBoostOnlyOrder, readBaseOrder } from "@/lib/upsell-fallback";
 import { trackMetaPurchaseOnce } from "@/lib/meta-pixel";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
@@ -306,13 +307,19 @@ export default function ThankYou() {
   useEffect(() => {
     persistFunnelParams();
     const paid = readCheckoutOrder();
-    if (!paid) {
+    // The wallet fallback pays the $12 add-on through its own checkout, which
+    // writes its own (add-on only) order summary. When that happened, build the
+    // receipt from the order saved before it, so the buyer still sees the
+    // toolkit AND the add-on.
+    const base = readBaseOrder();
+    const source = base && (!paid || isBrainBoostOnlyOrder(paid)) ? base : paid;
+    if (!source) {
       // No paid order in this tab: report the visit without a value.
       trackMetaPurchaseOnce(null);
       return;
     }
     // Fold an accepted $12 Brain Boost upsell into the same receipt.
-    const merged = mergeUpsellIntoOrder(paid);
+    const merged = mergeUpsellIntoOrder(source);
     setOrder(merged.order);
     setUpsellAdded(merged.upsellAdded);
     // Meta Pixel Purchase — once per order per session, so a refresh of

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { PaymentUpsellBlock } from "@/integrations/payments";
 import { useUpsellCta, type UpsellCtaState } from "@/hooks/use-upsell-cta";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
+import { BrainBoostFallbackCheckout } from "./BrainBoostFallbackCheckout";
 
 const BRAIN_BOOST_PRODUCT_ID = "6b0d9efea9d8bbbc6381e98a";
 const BRAIN_BOOST_PRICE_ID = "6b0d9effa9d8bbbc6381e992";
@@ -95,9 +96,12 @@ const OFFER_CSS = `
   /* The SDK's raw "offer is no longer available" card is replaced by the page's
      own on-brand notice, so the CTAs never sit next to a broken offer. */
   .bbo-root #upsell-section .ghl-payment-checkout__empty{display:none}
-  .bbo-root .offer-unavailable{border:2px dashed var(--goldline);border-radius:16px;padding:18px 16px;margin:22px 0 0;background:#ffffff;text-align:left}
-  .bbo-root .offer-unavailable p{margin:0 0 10px;font-size:15px;line-height:1.5}
-  .bbo-root .offer-unavailable .btn{margin-top:8px}
+  /* Wallet / broken one-click fallback: the real $12 checkout */
+  .bbo-root .wallet-link{display:inline-block;margin:10px 0 0;padding:0;border:0;background:none;font-family:inherit;font-size:13px;font-weight:600;line-height:1.45;color:var(--calm);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .bbo-root .wallet-link:hover{color:var(--navy)}
+  .bbo-root .fallback{border:2px solid var(--calm-t);border-radius:16px;background:#ffffff;padding:20px 16px;margin:28px 0 0;text-align:left}
+  .bbo-root .fallback h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:23px;line-height:1.15;color:var(--navy);margin:0 0 8px;text-align:center}
+  .bbo-root .fallback .fallback-note{margin:0 0 16px;font-size:14px;line-height:1.5;color:var(--slate);text-align:center}
 
   .bbo-root .fine{font-size:12px;color:#6B7280;line-height:1.5;margin:30px 0 0}
 
@@ -192,7 +196,10 @@ export function BrainBoostOffer() {
     ctaError,
     upsellKey,
     thanksSearch,
+    fallbackVisible,
     triggerNativeAccept,
+    showFallback,
+    handleFallbackPaid,
   } = useUpsellCta();
 
   return (
@@ -246,9 +253,17 @@ export function BrainBoostOffer() {
           <p className="oneclick">
             One-click add — no need to re-enter your card
           </p>
-          <Link to="/thank-you" search={thanksSearch} className="nothanks">
-            No thanks, take me to my downloads
-          </Link>
+          {/* Wallet buyers (Apple Pay / Google Pay) cannot be charged one-click.
+              This reveals the real $12 checkout on a genuine tap. */}
+          <button type="button" className="wallet-link" onClick={showFallback}>
+            Paid with Apple Pay or want to use a different payment method? Pay
+            $12 here
+          </button>
+          <div>
+            <Link to="/thank-you" search={thanksSearch} className="nothanks">
+              No thanks, take me to my downloads
+            </Link>
+          </div>
         </div>
 
         {/* Short scannable body */}
@@ -337,22 +352,22 @@ export function BrainBoostOffer() {
           </Link>
         </section>
 
-        {/* Honest fallback when the SDK has no payment session to charge */}
-        {offerState === "unavailable" && (
-          <div id="offer-unavailable" className="offer-unavailable">
-            <p>
-              <strong>
-                This one-click offer couldn&apos;t be loaded for this order.
-              </strong>
+        {/* The real $12 checkout: wallet buyers, and every order the one-click
+            block cannot charge. Revealed by the page's own link or by the
+            3-second watchdog; the buyer's main order is never touched. */}
+        {fallbackVisible && (
+          <section
+            id="offer-fallback"
+            className="fallback"
+            aria-labelledby="bbo-fallback"
+          >
+            <h2 id="bbo-fallback">Pay $12 for Brain Boost Cards</h2>
+            <p className="fallback-note">
+              Same 36 cards. Enter your details and pay $12 — your toolkit order
+              is already paid and stays exactly as it is.
             </p>
-            <p>
-              Your toolkit order is already paid. Continue to your downloads and
-              we&apos;ll email your receipt.
-            </p>
-            <Link to="/thank-you" search={thanksSearch} className="btn">
-              Continue to your downloads
-            </Link>
-          </div>
+            <BrainBoostFallbackCheckout onPaid={handleFallbackPaid} />
+          </section>
         )}
 
         <p className="fine">

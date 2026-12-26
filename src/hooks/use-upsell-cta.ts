@@ -7,9 +7,16 @@
 // processing state with a hard watchdog, surfaces the SDK's actual error text,
 // and forwards to the thank-you page as soon as the block settles.
 //
-// Acceptance is only recorded AFTER the SDK reacts (it disables the button /
-// shows its own error / settles). A failed attempt clears the flag again, so the
-// thank-you receipt never shows a $12 line that was never charged.
+// Acceptance is recorded ONLY once a charge has actually completed: the SDK
+// settling on its accepted card, the fallback $12 checkout reporting a paid
+// order, or a clean redirect while the SDK is mid-charge. A timeout, an SDK
+// error, a re-enabled button or a decline explicitly clears the flag, so the
+// thank-you receipt can never show a $12 line that was never charged.
+//
+// The one-click block can only charge a reusable card. Wallet buyers (Apple Pay
+// / Google Pay) and orders without a one-click token get a real $12 checkout
+// instead: revealed automatically within 3 seconds when the block has no usable
+// accept control, and always available from the page's own link.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -23,6 +30,7 @@ import {
   clickUpsellAccept,
   hasUpsellReacted,
   readUpsellError,
+  readUpsellState,
   watchUpsellOffer,
   type UpsellOfferState,
 } from "@/lib/upsell-native";
@@ -31,9 +39,11 @@ import {
 const WATCHDOG_MS = 12000;
 /** How long the SDK gets to react to the click before we call it a failure. */
 const REACTION_MS = 700;
+/** How long the one-click block gets to render a usable accept control. */
+const FALLBACK_MS = 3000;
 
 const FALLBACK_HINT =
-  "Tap the orange button in the box above to add Brain Boost Cards.";
+  "Use the $12 payment option below to add Brain Boost Cards.";
 
 export type UpsellCtaState = "idle" | "processing" | "error";
 
@@ -48,9 +58,15 @@ export type UpsellCta = {
   upsellKey: number;
   /** Funnel params to carry into the thank-you page. */
   thanksSearch: Record<string, string>;
+  /** True once the real $12 checkout should be on the page. */
+  fallbackVisible: boolean;
   /** Fire the native $12 one-click accept. */
   triggerNativeAccept: () => void;
-  /** Scroll to the page's own notice card. */
+  /** Reveal the real $12 checkout (wallet buyers, broken one-click). */
+  showFallback: () => void;
+  /** The fallback $12 checkout reported a paid order. */
+  handleFallbackPaid: () => void;
+  /** Scroll to the page's own $12 checkout panel. */
   scrollToNotice: () => void;
   /** Scroll to the sealed block so its own accept button is on screen. */
   scrollToNativePanel: () => void;
@@ -65,11 +81,12 @@ export function useUpsellCta(): UpsellCta {
   const [ctaState, setCtaState] = useState<UpsellCtaState>("idle");
   const [ctaError, setCtaError] = useState("");
   const [upsellKey, setUpsellKey] = useState(0);
+  const [fallbackVisible, setFallbackVisible] = useState(false);
 
   const watchdog = useRef<number | null>(null);
   const reaction = useRef<number | null>(null);
   const cancelClick = useRef<(() => void) | null>(null);
-  /** True once the SDK took a click and the $12 line was written. */
+  /** True only once a $12 charge has actually completed. */
   const recorded = useRef(false);
 
   useEffect(() => {
@@ -96,17 +113,20 @@ export function useUpsellCta(): UpsellCta {
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  /** Write the $12 line only after the SDK has actually reacted. */
+  /** Write the $12 line only once a charge has actually completed. */
   const markAccepted = useCallback(() => {
     if (recorded.current) return;
     recorded.current = true;
     recordUpsellAccepted();
   }, []);
 
-  /** Undo a provisional acceptance when the charge did not go through. */
+  /**
+   * Clear the $12 line. A confirmed charge is never un-marked; every other path
+   * (timeout, SDK error, re-enabled button, decline) clears it outright, so the
+   * thank-you receipt never shows an add-on that was not charged.
+   */
   const unmarkAccepted = useCallback(() => {
-    if (!recorded.current) return;
-    recorded.current = false;
+    if (recorded.current) return;
     clearUpsellAccepted();
   }, []);
 
@@ -114,6 +134,10 @@ export function useUpsellCta(): UpsellCta {
     clearTimers();
     navigate({ to: "/thank-you", search: thanksSearchRef.current });
   }, [clearTimers, navigate]);
+
+  const showFallback = useCallback(() => {
+    setFallbackVisible(true);
+  }, []);
 
   // Track the sealed block's state. A settled accepted/declined card means the
   // SDK finished, so forward to the thank-you page even if its own nextPath
@@ -124,6 +148,7 @@ export function useUpsellCta(): UpsellCta {
     return watchUpsellOffer(section, (state) => {
       setOfferState(state);
       if (state === "accepted") {
+        // The SDK settled on its accepted card: the $12 charge completed.
         markAccepted();
         goToThanks();
       } else if (state === "declined") {
@@ -132,13 +157,56 @@ export function useUpsellCta(): UpsellCta {
       } else if (state === "ready") {
         // The SDK re-enabled its button: the previous attempt did not charge.
         unmarkAccepted();
+      } else if (state === "unavailable" || state === "pending-order") {
+        // No one-click token for this order, so the block cannot charge a
+        // saved card. Wallet buyers need the real $12 checkout instead.
+        unmarkAccepted();
+        setFallbackVisible(true);
       }
     });
   }, [upsellKey, goToThanks, markAccepted, unmarkAccepted]);
 
+  // The one-click block gets 3 seconds to render a usable accept control. If it
+  // has not, offer the real $12 checkout rather than leaving a wallet buyer with
+  // a button that cannot charge.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const section = document.getElementById("upsell-section");
+      const state = section ? readUpsellState(section) : "pending";
+      if (state === "ready" || state === "accepted" || state === "declined") {
+        return;
+      }
+      setFallbackVisible(true);
+    }, FALLBACK_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // A clean redirect (the SDK navigating to its nextPath) unloads the page
+  // without settling its card. Record the add-on then — but only while it is
+  // actually charging, never after an error, a decline or an unavailable offer.
+  useEffect(() => {
+    const onHide = () => {
+      const section = document.getElementById("upsell-section");
+      if (!section) return;
+      const state = readUpsellState(section);
+      if (
+        state === "declined" ||
+        state === "unavailable" ||
+        state === "pending-order"
+      ) {
+        return;
+      }
+      if (readUpsellError(section)) return;
+      if (!hasUpsellReacted(section)) return;
+      markAccepted();
+    };
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
+  }, [markAccepted]);
+
   const scrollToNotice = useCallback(() => {
     document
-      .getElementById("offer-unavailable")
+      .getElementById("offer-fallback")
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, []);
 
@@ -154,6 +222,9 @@ export function useUpsellCta(): UpsellCta {
       unmarkAccepted();
       setCtaState("error");
       setCtaError(message);
+      // A failed one-click attempt is exactly when a wallet buyer needs the
+      // real $12 checkout.
+      setFallbackVisible(true);
       if (remount) setUpsellKey((key) => key + 1);
     },
     [clearTimers, unmarkAccepted],
@@ -164,12 +235,13 @@ export function useUpsellCta(): UpsellCta {
     const section = document.getElementById("upsell-section");
     if (!section) {
       failCta(
-        "The one-click offer hasn't loaded yet. Please refresh this page and try again.",
+        "The one-click offer hasn't loaded yet. Use the $12 payment option below.",
       );
       return;
     }
     // The order is still being processed: there is nothing to charge yet.
     if (offerState === "pending-order") {
+      showFallback();
       scrollToNotice();
       return;
     }
@@ -179,15 +251,16 @@ export function useUpsellCta(): UpsellCta {
     setCtaError("");
 
     // Hard stop: if the native accept neither confirms nor redirects, reset the
-    // button and say what happened instead of spinning forever.
+    // button, clear the add-on flag and say what happened instead of spinning
+    // forever.
     watchdog.current = window.setTimeout(() => {
       const live = document.getElementById("upsell-section");
       const sdkError = live ? readUpsellError(live) : "";
       failCta(
         sdkError ||
-          "We couldn't confirm the $12 add-on in time. If you were charged, your receipt will arrive by email — please wait a few minutes before trying again.",
+          "We couldn't confirm the $12 add-on in time. Use the $12 payment option below to add it now.",
       );
-      scrollToNativePanel();
+      scrollToNotice();
     }, WATCHDOG_MS);
 
     cancelClick.current = clickUpsellAccept(section, {
@@ -198,29 +271,33 @@ export function useUpsellCta(): UpsellCta {
           reaction.current = null;
           const live = document.getElementById("upsell-section");
           if (!live) return;
-          if (hasUpsellReacted(live)) {
-            // The SDK is charging (button disabled / busy / settled).
-            markAccepted();
-            return;
-          }
+          // The SDK is charging (button disabled / busy / settled). The add-on
+          // is recorded only when that charge actually completes — the state
+          // watcher above owns that.
+          if (hasUpsellReacted(live)) return;
           failCta(`The one-click charge didn't start. ${FALLBACK_HINT}`);
-          scrollToNativePanel();
+          scrollToNotice();
         }, REACTION_MS);
       },
       onMissing: () => {
         failCta(`The one-click offer isn't ready yet. ${FALLBACK_HINT}`, true);
-        scrollToNativePanel();
+        scrollToNotice();
       },
     });
   }, [
     clearTimers,
     ctaState,
     failCta,
-    markAccepted,
     offerState,
-    scrollToNativePanel,
     scrollToNotice,
+    showFallback,
   ]);
+
+  /** The fallback $12 checkout completed: record the add-on and continue. */
+  const handleFallbackPaid = useCallback(() => {
+    markAccepted();
+    goToThanks();
+  }, [goToThanks, markAccepted]);
 
   return {
     offerState,
@@ -228,7 +305,10 @@ export function useUpsellCta(): UpsellCta {
     ctaError,
     upsellKey,
     thanksSearch,
+    fallbackVisible,
     triggerNativeAccept,
+    showFallback,
+    handleFallbackPaid,
     scrollToNotice,
     scrollToNativePanel,
   };
