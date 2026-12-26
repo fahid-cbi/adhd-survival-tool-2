@@ -7,7 +7,7 @@
  * throw into a page render or a checkout flow.
  */
 
-export const META_PIXEL_ID = "4653848148216436";
+export const META_PIXEL_ID = "1051045441239381";
 
 type Fbq = (...args: unknown[]) => void;
 

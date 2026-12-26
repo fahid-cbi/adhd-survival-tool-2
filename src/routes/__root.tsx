@@ -74,12 +74,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             '(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zv71a7dsoc");',
         },
         {
-          // Meta Pixel base snippet (Pixel 4653848148216436). The
+          // Meta Pixel base snippet (Pixel 1051045441239381). The
           // __mmuMetaPixelInit flag makes init + PageView run exactly once even
           // if the snippet is ever evaluated twice, and the inner loader still
           // bails out when window.fbq already exists.
           children:
-            "(function(){if(window.__mmuMetaPixelInit)return;window.__mmuMetaPixelInit=true;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');window.fbq('init','4653848148216436');window.fbq('track','PageView');})();",
+            "(function(){if(window.__mmuMetaPixelInit)return;window.__mmuMetaPixelInit=true;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');window.fbq('init','1051045441239381');window.fbq('track','PageView');})();",
         },
       ],
     }),
@@ -99,7 +99,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
         <noscript
           dangerouslySetInnerHTML={{
             __html:
-              '<img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=4653848148216436&ev=PageView&noscript=1" />',
+              '<img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1051045441239381&ev=PageView&noscript=1" />',
           }}
         />
       </head>
