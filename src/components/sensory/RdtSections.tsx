@@ -79,7 +79,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
           {/* Price line + primary CTA sit above the video so the offer is
               above the fold on a phone. Same checkout handler as everywhere. */}
           <p className="font-poppins font-extrabold text-rdt-navy text-[16px] sm:text-[18px] mt-4 sm:mt-6 leading-[1.4]">
-            $27 · Only $17 with code GIFT10 · Instant Download
+            $27 · Instant Download
           </p>
 
           <div className="mt-4 sm:mt-6 flex flex-col items-center">
@@ -123,8 +123,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
 
           {/* Price + CTA sit directly under the video. */}
           <p className="font-poppins font-extrabold text-rdt-navy text-[18px] sm:text-[20px] mt-7 leading-[1.5]">
-            Christmas break is coming. Have a plan before they&rsquo;re home all
-            day.
+            Have a plan before the next hard moment.
           </p>
 
           <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-7">

@@ -4,7 +4,6 @@ import {
   funnelSearchForNavigation,
   persistFunnelParams,
 } from "@/lib/funnel-params";
-import { ChristmasSaleBanner } from "@/components/ChristmasSaleBanner";
 import {
   SectionHero,
   SectionProblem,
@@ -51,9 +50,6 @@ export default function SensorySeeker() {
 
   return (
     <div className="min-h-screen bg-rdt-aqua font-poppins selection:bg-rdt-yellow/40">
-      {/* Christmas Flash Sale — very top, full width, above all existing content */}
-      <ChristmasSaleBanner />
-
       <SectionHero onCheckout={handleCheckout} />
 
       {/* hidden anchor ref so the sticky bar still triggers after the hero CTA */}
@@ -101,11 +97,9 @@ export default function SensorySeeker() {
       {showSticky && (
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center gap-3 border-t-[3px] border-rdt-ink bg-rdt-aqua px-3 py-2">
           <div className="flex shrink-0 flex-col leading-none">
-            <span className="font-krona text-[12px] text-rdt-ink opacity-60 line-through">
-              $27
-            </span>
-            <span className="font-krona text-[13px] text-rdt-deep mt-1">
-              $17 with GIFT10
+            <span className="font-krona text-[15px] text-rdt-deep">$27</span>
+            <span className="font-poppins text-[10px] text-rdt-ink/70 mt-1">
+              Instant download
             </span>
           </div>
           <button

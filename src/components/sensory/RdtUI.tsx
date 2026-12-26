@@ -5,7 +5,7 @@ import React from "react";
 /* Yellow ticker bar scrolling right-to-left forever. */
 export const TickerBar = () => {
   const items = [
-    "CHRISTMAS BREAK IS COMING",
+    "FROM AN OT MOM",
     "FEWER MELTDOWNS",
     "CALMER KIDS",
     "AGES 4 TO 10",

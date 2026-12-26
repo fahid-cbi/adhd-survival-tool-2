@@ -145,11 +145,6 @@
   --rdt-ink: oklch(0.19305 0 0);
   --rdt-navy: #0a1c57;
   --rdt-bright-yellow: #ffd84d;
-  /* Christmas Flash Sale banner palette */
-  --xmas-red: #a61c28;
-  --xmas-green: #14532d;
-  --xmas-gold: #ffd34d;
-  --xmas-coral: #ff6b5e;
 }
 
 .dark {
@@ -323,73 +318,6 @@
     }
     to {
       transform: translateX(-50%);
-    }
-  }
-
-  /* ---------- CHRISTMAS FLASH SALE BANNER (compact strip) ---------- */
-  .mmu-xmas {
-    background: var(--xmas-red);
-    color: #fff;
-    text-align: center;
-    padding: 0 10px 6px;
-    font-family: Helvetica, Arial, sans-serif;
-    line-height: 1.3;
-  }
-  .mmu-xmas__lights {
-    display: flex;
-    justify-content: space-around;
-    margin: 0 -10px 4px;
-    padding: 3px 4px;
-    background: var(--xmas-green);
-  }
-  .mmu-xmas__lights i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    animation: mmu-twinkle 1.4s ease-in-out infinite;
-  }
-  .mmu-xmas__lights i:nth-child(3n + 1) {
-    background: var(--xmas-gold);
-  }
-  .mmu-xmas__lights i:nth-child(3n + 2) {
-    background: var(--xmas-coral);
-    animation-delay: 0.45s;
-  }
-  .mmu-xmas__lights i:nth-child(3n) {
-    background: #fff;
-    animation-delay: 0.9s;
-  }
-  .mmu-xmas__line {
-    margin: 0;
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-  }
-  .mmu-xmas__cd {
-    display: inline-block;
-    margin-left: 6px;
-    font-weight: 800;
-    color: var(--xmas-gold);
-    white-space: nowrap;
-  }
-  @keyframes mmu-twinkle {
-    50% {
-      opacity: 0.2;
-    }
-  }
-  /* Reserve the banner's final height on phones so the live countdown filling
-     in after hydration cannot push the page down (layout shift). */
-  @media (max-width: 480px) {
-    .mmu-xmas {
-      min-height: 55px;
-    }
-    .mmu-xmas__line {
-      min-height: 33px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mmu-xmas * {
-      animation: none !important;
     }
   }
 }
