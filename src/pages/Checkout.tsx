@@ -15,6 +15,7 @@ import {
   storeEmail,
 } from "@/lib/funnel-params";
 import { clearUpsellAccepted } from "@/lib/upsell-order";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 /**
@@ -161,6 +162,15 @@ export default function Checkout() {
   ];
 
   const selectionKey = JSON.stringify(items);
+
+  // Meta Pixel: one InitiateCheckout per checkout mount (a ref keeps React's
+  // double-invoked dev effect from firing it twice).
+  const firedInitiateCheckout = useRef(false);
+  useEffect(() => {
+    if (firedInitiateCheckout.current) return;
+    firedInitiateCheckout.current = true;
+    trackMetaEvent("InitiateCheckout");
+  }, []);
 
   // Sync selection with localStorage for PaymentCheckoutBlock
   useEffect(() => {

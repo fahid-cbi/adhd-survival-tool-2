@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { readCheckoutOrder, type CheckoutOrder } from "@/integrations/payments";
 import { persistFunnelParams } from "@/lib/funnel-params";
 import { mergeUpsellIntoOrder } from "@/lib/upsell-order";
+import { trackMetaPurchaseOnce } from "@/lib/meta-pixel";
 import { AttributionHiddenFields } from "@/components/tracking/AttributionHiddenFields";
 
 const EMBLEM_URL =
@@ -305,11 +306,18 @@ export default function ThankYou() {
   useEffect(() => {
     persistFunnelParams();
     const paid = readCheckoutOrder();
-    if (!paid) return;
+    if (!paid) {
+      // No paid order in this tab: report the visit without a value.
+      trackMetaPurchaseOnce(null);
+      return;
+    }
     // Fold an accepted $12 Brain Boost upsell into the same receipt.
     const merged = mergeUpsellIntoOrder(paid);
     setOrder(merged.order);
     setUpsellAdded(merged.upsellAdded);
+    // Meta Pixel Purchase — once per order per session, so a refresh of
+    // /thank-you never double-counts the sale.
+    trackMetaPurchaseOnce(merged.order);
   }, []);
 
   // Files this buyer can open right now (empty when nothing matches).
