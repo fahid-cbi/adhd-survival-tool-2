@@ -15,6 +15,7 @@ import {
   SwipeCarousel,
   UseItWhen,
 } from "./RdtUI";
+import { LightboxImage } from "./ImageLightbox";
 
 const IMG_PRODUCT_FULL =
   "https://vibe.filesafe.space/1791786433923042602/attachments/eb194081-961f-4c84-be7b-7c000fa94387.png";
@@ -84,7 +85,7 @@ export const SectionMeetToolkit = ({
             style={{ borderRadius: "42% 58% 58% 42% / 58% 42% 58% 42%" }}
           />
           <div className="relative z-10 chunky shadow-hard-ink p-3">
-            <img
+            <LightboxImage
               src={IMG_PRODUCT_FULL}
               alt="The ADHD Survival Toolkit — all 11 printables and the guide cover"
               width={2524}
@@ -358,7 +359,7 @@ function BoardImageFrame({ src, alt }: BoardImage) {
         style={{ borderRadius: "42% 58% 58% 42% / 58% 42% 58% 42%" }}
       />
       <div className="relative z-10 chunky shadow-hard-ink p-3">
-        <img
+        <LightboxImage
           src={src}
           alt={alt}
           width={1237}
@@ -535,7 +536,7 @@ export const SectionWhatsInsideRdt = () => (
                   style={{ borderRadius: "42% 58% 58% 42% / 58% 42% 58% 42%" }}
                 />
                 <div className="relative z-10 chunky shadow-hard-ink p-3">
-                  <img
+                  <LightboxImage
                     src={k.src}
                     alt={k.alt}
                     width={1237}

@@ -12,6 +12,7 @@ import {
   TestimonialCard,
   ValueRow,
 } from "./RdtUI";
+import { LightboxImage } from "./ImageLightbox";
 
 const IMG_LINDSEY =
   "https://vibe.filesafe.space/1791786433923042602/attachments/f908d055-a5db-4941-9bd0-8fc8460e3093.jpg";
@@ -447,7 +448,7 @@ export const SectionFinalCloseRdt = ({
             style={{ borderRadius: "42% 58% 58% 42% / 58% 42% 58% 42%" }}
           />
           <div className="relative z-10 chunky shadow-hard-ink p-3">
-            <img
+            <LightboxImage
               src={IMG_PRODUCT}
               alt="The ADHD Survival Toolkit printables mockup"
               width={2524}

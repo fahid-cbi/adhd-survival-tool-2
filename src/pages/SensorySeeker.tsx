@@ -21,6 +21,7 @@ import {
   SectionQuestionsRdt,
   SectionFinalCloseRdt,
 } from "@/components/sensory/RdtSectionsC";
+import { ImageLightbox } from "@/components/sensory/ImageLightbox";
 
 export default function SensorySeeker() {
   const navigate = useNavigate();
@@ -92,6 +93,10 @@ export default function SensorySeeker() {
           child&rsquo;s healthcare provider. © Modern Mom University.
         </p>
       </footer>
+
+      {/* One shared image lightbox for the whole page. Every <LightboxImage />
+          below opens it; nothing renders until a visitor taps an image. */}
+      <ImageLightbox />
 
       {/* MOBILE STICKY BOTTOM BAR — slim, price left / buy right */}
       {showSticky && (

@@ -1,4 +1,5 @@
 import React from "react";
+import { LightboxImage } from "./ImageLightbox";
 
 /* Reusable building blocks for the bold, fun, kid-friendly redesign. */
 
@@ -213,7 +214,7 @@ export const PhotoBlob = ({
       style={{ borderRadius: "42% 58% 58% 42% / 58% 42% 58% 42%" }}
     />
     <div className="relative z-10 chunky shadow-hard-ink p-2 sm:p-3">
-      <img
+      <LightboxImage
         src={src}
         alt={alt}
         width={width}
