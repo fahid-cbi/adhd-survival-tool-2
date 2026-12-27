@@ -6,6 +6,12 @@
 // folds it into the SAME "Here's what you ordered" list (one merged receipt,
 // no duplicate upsell card). If the sealed block already wrote a merged order,
 // the line is detected by priceId and nothing is added twice.
+//
+// A record is only ever written once a $12 charge can actually have happened
+// (see use-upsell-cta), and it is tied to the ONE order it was charged for.
+// A record that cannot be tied to the order being displayed is stale and is
+// dropped, so a receipt can never bill a buyer for an add-on that was never
+// charged.
 
 import type { CheckoutOrder, CheckoutOrderLine } from "@/integrations/payments";
 
@@ -26,6 +32,8 @@ type AcceptedUpsell = {
   name: string;
   unitAmount: number;
   quantity: number;
+  /** The primary order this add-on was charged for. */
+  orderId: string;
 };
 
 function storage(): Storage | null {
@@ -37,12 +45,20 @@ function storage(): Storage | null {
   }
 }
 
-/** Remember that the buyer accepted the $12 add-on in this browser tab. */
-export function recordUpsellAccepted(): void {
+/**
+ * Remember that the buyer paid the $12 add-on for one specific order.
+ * `orderId` is required: a record that cannot be tied to an order must never
+ * add a line to a receipt.
+ */
+export function recordUpsellAccepted(orderId: string): void {
+  if (!orderId) return;
   const store = storage();
   if (!store) return;
   try {
-    store.setItem(STORAGE_KEY, JSON.stringify(BRAIN_BOOST_UPSELL));
+    store.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...BRAIN_BOOST_UPSELL, orderId }),
+    );
   } catch {
     // storage refused — the receipt simply shows the primary order
   }
@@ -68,7 +84,7 @@ function readAcceptedUpsell(): AcceptedUpsell | null {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return null;
     const value = parsed as Record<string, unknown>;
-    const { productId, priceId, name, unitAmount, quantity } = value;
+    const { productId, priceId, name, unitAmount, quantity, orderId } = value;
     if (
       typeof productId !== "string" ||
       typeof priceId !== "string" ||
@@ -77,11 +93,13 @@ function readAcceptedUpsell(): AcceptedUpsell | null {
       !Number.isFinite(unitAmount) ||
       typeof quantity !== "number" ||
       !Number.isFinite(quantity) ||
-      quantity <= 0
+      quantity <= 0 ||
+      typeof orderId !== "string" ||
+      !orderId
     ) {
       return null;
     }
-    return { productId, priceId, name, unitAmount, quantity };
+    return { productId, priceId, name, unitAmount, quantity, orderId };
   } catch {
     return null;
   }
@@ -90,8 +108,9 @@ function readAcceptedUpsell(): AcceptedUpsell | null {
 /**
  * Fold an accepted upsell into the paid order: one extra line at the end of the
  * main line-item list, with the amount added to both the subtotal and the total
- * paid today. Returns the order unchanged when there is nothing to merge or the
- * sealed block already included the line.
+ * paid today. Returns the order unchanged when there is nothing to merge, the
+ * sealed block already included the line, or the record belongs to another
+ * order.
  */
 export function mergeUpsellIntoOrder(order: CheckoutOrder): {
   order: CheckoutOrder;
@@ -99,7 +118,15 @@ export function mergeUpsellIntoOrder(order: CheckoutOrder): {
 } {
   const upsell = readAcceptedUpsell();
   if (!upsell) return { order, upsellAdded: false };
+  // The sealed block may already have written the merged order itself.
   if (order.lines.some((line) => line.priceId === upsell.priceId)) {
+    return { order, upsellAdded: false };
+  }
+  // The add-on belongs to exactly one order. A record from a different order
+  // (or a legacy record with no order id) is stale: drop it instead of billing
+  // this receipt for a charge that was never made.
+  if (upsell.orderId !== order.orderId) {
+    clearUpsellAccepted();
     return { order, upsellAdded: false };
   }
 

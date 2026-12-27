@@ -7,10 +7,11 @@
 // processing state with a hard watchdog, surfaces the SDK's actual error text,
 // and forwards to the thank-you page as soon as the block settles.
 //
-// Acceptance is recorded ONLY once a charge has actually completed: the SDK
-// settling on its accepted card, the fallback $12 checkout reporting a paid
-// order, or a clean redirect while the SDK is mid-charge. A timeout, an SDK
-// error, a re-enabled button or a decline explicitly clears the flag, so the
+// Acceptance is recorded ONLY once a $12 charge can actually have happened: the
+// buyer clicked the offer in this page view AND the SDK settled on its accepted
+// card, or the fallback $12 checkout reported an order that really is the $12
+// add-on. The record is tied to the primary order it was charged for. A timeout,
+// an SDK error, a re-enabled button or a decline clears the flag, so the
 // thank-you receipt can never show a $12 line that was never charged.
 //
 // The one-click block can only charge a reusable card. Wallet buyers (Apple Pay
@@ -21,11 +22,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 
+import { readCheckoutOrder, type CheckoutOrder } from "@/integrations/payments";
 import {
   funnelSearchForNavigation,
   persistFunnelParams,
 } from "@/lib/funnel-params";
 import { clearUpsellAccepted, recordUpsellAccepted } from "@/lib/upsell-order";
+import { isPaidBrainBoostOrder, readBaseOrder } from "@/lib/upsell-fallback";
 import {
   clickUpsellAccept,
   hasUpsellReacted,
@@ -65,7 +68,7 @@ export type UpsellCta = {
   /** Reveal the real $12 checkout (wallet buyers, broken one-click). */
   showFallback: () => void;
   /** The fallback $12 checkout reported a paid order. */
-  handleFallbackPaid: () => void;
+  handleFallbackPaid: (order: CheckoutOrder) => void;
   /** Scroll to the page's own $12 checkout panel. */
   scrollToNotice: () => void;
   /** Scroll to the sealed block so its own accept button is on screen. */
@@ -88,6 +91,22 @@ export function useUpsellCta(): UpsellCta {
   const cancelClick = useRef<(() => void) | null>(null);
   /** True only once a $12 charge has actually completed. */
   const recorded = useRef(false);
+  /** True once the buyer clicked the offer in this page view. */
+  const clicked = useRef(false);
+
+  /**
+   * The order the add-on belongs to: the primary order the buyer just paid. The
+   * fallback checkout overwrites the stored summary with its own $12 order, so
+   * the order saved before it wins; a summary holding only the add-on is never
+   * treated as the primary order.
+   */
+  const primaryOrderId = useCallback((): string => {
+    const base = readBaseOrder();
+    if (base) return base.orderId;
+    const paid = readCheckoutOrder();
+    if (!paid) return "";
+    return isPaidBrainBoostOrder(paid) ? "" : paid.orderId;
+  }, []);
 
   useEffect(() => {
     persistFunnelParams();
@@ -113,12 +132,20 @@ export function useUpsellCta(): UpsellCta {
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  /** Write the $12 line only once a charge has actually completed. */
+  /**
+   * Write the $12 line only when a charge can actually have happened: the buyer
+   * clicked the offer in this page view, and the add-on can be tied to the order
+   * they just paid. A success card that appears without a click is the SDK
+   * resolving the PRIMARY payment's return params, not a $12 charge.
+   */
   const markAccepted = useCallback(() => {
     if (recorded.current) return;
+    if (!clicked.current) return;
+    const orderId = primaryOrderId();
+    if (!orderId) return;
     recorded.current = true;
-    recordUpsellAccepted();
-  }, []);
+    recordUpsellAccepted(orderId);
+  }, [primaryOrderId]);
 
   /**
    * Clear the $12 line. A confirmed charge is never un-marked; every other path
@@ -181,28 +208,18 @@ export function useUpsellCta(): UpsellCta {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // A clean redirect (the SDK navigating to its nextPath) unloads the page
-  // without settling its card. Record the add-on then — but only while it is
-  // actually charging, never after an error, a decline or an unavailable offer.
+  // A charge can only start from a real click on the offer. The SDK also shows
+  // its success card when it resolves the PRIMARY payment's return params, so a
+  // success card on its own is not proof of a $12 charge — a click is.
   useEffect(() => {
-    const onHide = () => {
-      const section = document.getElementById("upsell-section");
-      if (!section) return;
-      const state = readUpsellState(section);
-      if (
-        state === "declined" ||
-        state === "unavailable" ||
-        state === "pending-order"
-      ) {
-        return;
-      }
-      if (readUpsellError(section)) return;
-      if (!hasUpsellReacted(section)) return;
-      markAccepted();
+    const section = document.getElementById("upsell-section");
+    if (!section) return;
+    const onClick = () => {
+      clicked.current = true;
     };
-    window.addEventListener("pagehide", onHide);
-    return () => window.removeEventListener("pagehide", onHide);
-  }, [markAccepted]);
+    section.addEventListener("click", onClick, true);
+    return () => section.removeEventListener("click", onClick, true);
+  }, [upsellKey]);
 
   const scrollToNotice = useCallback(() => {
     document
@@ -247,6 +264,9 @@ export function useUpsellCta(): UpsellCta {
     }
 
     clearTimers();
+    // A real gesture on the offer: this is what makes a later success card
+    // trustworthy.
+    clicked.current = true;
     setCtaState("processing");
     setCtaError("");
 
@@ -293,11 +313,22 @@ export function useUpsellCta(): UpsellCta {
     showFallback,
   ]);
 
-  /** The fallback $12 checkout completed: record the add-on and continue. */
-  const handleFallbackPaid = useCallback(() => {
-    markAccepted();
-    goToThanks();
-  }, [goToThanks, markAccepted]);
+  /**
+   * The fallback $12 checkout completed. Its block can also resolve the PRIMARY
+   * payment on a redirect return, so the order it reports must really be the $12
+   * add-on before anything is recorded or the buyer is moved on.
+   */
+  const handleFallbackPaid = useCallback(
+    (order: CheckoutOrder) => {
+      if (!isPaidBrainBoostOrder(order)) return;
+      const orderId = primaryOrderId();
+      if (!orderId) return;
+      recorded.current = true;
+      recordUpsellAccepted(orderId);
+      goToThanks();
+    },
+    [goToThanks, primaryOrderId],
+  );
 
   return {
     offerState,

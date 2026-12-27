@@ -124,3 +124,16 @@ export function isBrainBoostOnlyOrder(order: CheckoutOrder): boolean {
     order.lines.every((line) => line.productId === BRAIN_BOOST_UPSELL.productId)
   );
 }
+
+/**
+ * True only for an order that really is the $12 add-on: nothing but Brain Boost
+ * Cards, and at least $12 charged. The fallback checkout can also resolve the
+ * PRIMARY payment on a redirect return, so its reported order is checked here
+ * before the add-on is ever recorded as paid.
+ */
+export function isPaidBrainBoostOrder(order: CheckoutOrder): boolean {
+  return (
+    isBrainBoostOnlyOrder(order) &&
+    order.amount >= BRAIN_BOOST_UPSELL.unitAmount
+  );
+}

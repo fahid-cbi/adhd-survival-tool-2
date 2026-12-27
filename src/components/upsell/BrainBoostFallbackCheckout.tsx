@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
-import { PaymentCheckoutBlock } from "@/integrations/payments";
+import {
+  PaymentCheckoutBlock,
+  type CheckoutOrder,
+} from "@/integrations/payments";
 import {
   prepareBrainBoostSelection,
   saveBaseOrder,
@@ -18,8 +21,8 @@ import {
 export function BrainBoostFallbackCheckout({
   onPaid,
 }: {
-  /** Runs once the $12 add-on order is paid. */
-  onPaid: () => void;
+  /** Runs with the paid order once the $12 add-on is paid. */
+  onPaid: (order: CheckoutOrder) => void;
 }) {
   const [ready, setReady] = useState(false);
   const restoreRef = useRef<(() => void) | null>(null);
@@ -49,7 +52,7 @@ export function BrainBoostFallbackCheckout({
   return (
     <PaymentCheckoutBlock
       fields={{ address: "hidden" }}
-      onSuccess={() => onPaid()}
+      onSuccess={(order) => onPaid(order)}
     />
   );
 }
