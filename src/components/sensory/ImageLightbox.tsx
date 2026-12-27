@@ -38,6 +38,10 @@ type LightboxImageProps = Omit<
  * An <img> that also acts as the "enlarge" trigger. Keeps every existing prop
  * (width/height/loading/decoding/className) so intrinsic sizing and lazy
  * loading behave exactly as before.
+ *
+ * It is a real button for assistive tech and keyboards (role + tabIndex +
+ * Enter/Space), it never navigates or touches the URL, and it renders the same
+ * markup on the server and the client — the overlay only appears after a tap.
  */
 export function LightboxImage({
   src,
@@ -56,7 +60,7 @@ export function LightboxImage({
       alt={alt}
       role="button"
       tabIndex={0}
-      aria-label={alt ? `Enlarge image: ${alt}` : "Enlarge image"}
+      aria-label="View larger image"
       onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented) open();
@@ -69,7 +73,7 @@ export function LightboxImage({
           open();
         }
       }}
-      className={`${className} cursor-zoom-in`}
+      className={`${className} cursor-pointer`}
     />
   );
 }
@@ -122,7 +126,7 @@ export function ImageLightbox() {
       role="dialog"
       aria-modal="true"
       aria-label={shot.alt || "Enlarged image"}
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-rdt-ink/95 p-4 sm:p-8"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-rdt-ink p-4 sm:p-8"
       onClick={close}
     >
       <button
