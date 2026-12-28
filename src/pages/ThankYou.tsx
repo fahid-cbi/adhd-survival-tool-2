@@ -25,13 +25,13 @@ type DownloadFile = { label: string; url: string; note?: string };
 const SENSORY_SEEKER_FILE: DownloadFile = {
   label: "Open Your Sensory Seeker Hub",
   url: "https://sensoryhub.modernmomuniversity.com",
-  note: "All your printable PDFs are in the Printables tab, including your 85 page Workbook and your 11\u00d714 and 18\u00d724 Wall Posters",.",
+  note: "All your printable PDFs are in the Printables tab, including your 85 page Workbook and your 11\u00d714 and 18\u00d724 Wall Posters.",
 };
 
 const ADHD_TOOLKIT_FILE: DownloadFile = {
   label: "Open Your ADHD Survival Hub",
   url: "https://adhdhub.modernmomuniversity.com",
-  note: "All your printable PDFs are in the Printables tab, including your 56 page Workbook, 11\u00d714 Wall Posters, and sheets you can print at home",.",
+  note: "All your printable PDFs are in the Printables tab, including your 56 page Workbook, 11\u00d714 Wall Posters, and sheets you can print at home.",
 };
 
 const SCHOOL_PACK_FILE: DownloadFile = {
