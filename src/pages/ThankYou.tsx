@@ -20,16 +20,18 @@ const INSTAGRAM_POSTS = [
 
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 
-type DownloadFile = { label: string; url: string };
+type DownloadFile = { label: string; url: string; note?: string };
 
 const SENSORY_SEEKER_FILE: DownloadFile = {
-  label: "Download Sensory Seeker Survival Toolkit",
-  url: "https://drive.google.com/file/d/1jEHJlhDcNRUiyGDNtq9E2h73hY-FTbUR/view?usp=sharing",
+  label: "Open Your Sensory Seeker Hub",
+  url: "https://sensoryhub.modernmomuniversity.com",
+  note: "All your printable PDFs are in the Printables tab, including your 85 page Workbook and your 11\u00d714 and 18\u00d724 Wall Posters",.",
 };
 
 const ADHD_TOOLKIT_FILE: DownloadFile = {
-  label: "Download ADHD Survival Toolkit",
-  url: "https://drive.google.com/file/d/1n-cr77HvVKhLzVEzEBNfGlGSbmSKJ-PN/view?usp=sharing",
+  label: "Open Your ADHD Survival Hub",
+  url: "https://adhdhub.modernmomuniversity.com",
+  note: "All your printable PDFs are in the Printables tab, including your 56 page Workbook, 11\u00d714 Wall Posters, and sheets you can print at home",.",
 };
 
 const SCHOOL_PACK_FILE: DownloadFile = {
@@ -268,31 +270,44 @@ function InstantDownloads({ files }: { files: DownloadFile[] }) {
         links to your inbox so you always have them.
       </p>
 
+      {files.some((file) => file.note) ? (
+        <p className="mt-4 rounded-lg bg-[#FDF5EA] px-4 py-3 text-sm leading-relaxed text-[#052845]">
+          Phone tip: Open your Hub on your phone and tap Share, then Add to
+          Home Screen, so it sits right beside your apps.
+        </p>
+      ) : null}
+
       <div className="mt-6 flex flex-col gap-3">
         {files.map((file) => (
-          <a
-            key={file.url}
-            href={file.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E4572E] px-5 py-4 text-center text-base font-bold text-white shadow-md transition hover:brightness-110 active:scale-[0.99]"
-          >
-            <svg
-              className="h-5 w-5 flex-none"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+          <div key={file.url}>
+            <a
+              href={file.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E4572E] px-5 py-4 text-center text-base font-bold text-white shadow-md transition hover:brightness-110 active:scale-[0.99]"
             >
-              <path d="M12 3v12" />
-              <path d="m7 11 5 5 5-5" />
-              <path d="M5 21h14" />
-            </svg>
-            <span>{file.label}</span>
-          </a>
+              <svg
+                className="h-5 w-5 flex-none"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12" />
+                <path d="m7 11 5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              <span>{file.label}</span>
+            </a>
+            {file.note ? (
+              <p className="mt-2 px-1 text-sm leading-relaxed text-[#414B56]">
+                {file.note}
+              </p>
+            ) : null}
+          </div>
         ))}
       </div>
     </section>
