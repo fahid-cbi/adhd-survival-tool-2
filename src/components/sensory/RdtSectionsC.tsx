@@ -195,12 +195,13 @@ export const SectionPurchaseRdt = ({
         {VALUE_ROWS.map((row) => (
           <ValueRow key={row.item} item={row.item} price={row.price} />
         ))}
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-white border-[3px] border-rdt-ink rounded-2xl px-5 py-4"><span className="font-poppins font-extrabold text-rdt-ink text-[15px] sm:text-[16px]">Interactive Phone Hub</span><span className="font-poppins shrink-0 whitespace-nowrap text-[17px]"><s className="text-rdt-deep" style={{ marginRight: "8px", fontWeight: 600 }}>$19</s> <strong style={{ color: "var(--rdt-orange)", fontWeight: 800 }}>FREE</strong></span></div>
         <div className="flex items-center justify-between bg-rdt-yellow border-[3px] border-rdt-ink rounded-2xl px-5 py-4">
           <span className="font-poppins font-extrabold text-rdt-ink text-[15px] sm:text-[16px]">
             Total value
           </span>
           <span className="font-krona text-rdt-ink text-[20px] sm:text-[22px] shrink-0 ml-4">
-            $87
+            $106
           </span>
         </div>
       </div>
@@ -462,7 +463,7 @@ export const SectionFinalCloseRdt = ({
       </div>
 
       <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-8">
-        Valued at $87. Yours today for only
+        Valued at $106. Yours today for only
       </p>
 
       <p className="font-krona text-rdt-ink text-[26px] mt-2">

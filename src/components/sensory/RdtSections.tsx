@@ -71,17 +71,15 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
           </div>
 
           {/* Interactive Hub teaser pill */}
-          <div className="mt-3 flex justify-center">
-            <span className="hub-badge">
-              + NEW! Interactive Phone Hub Included Free
-            </span>
-          </div>
+          
 
           <h1 className="font-krona text-rdt-deep text-[30px] min-[360px]:text-[34px] leading-[1.15] mt-5 sm:mt-12">
             Help Your Child Handle Big Feelings, So One &ldquo;No&rdquo;
             Doesn&rsquo;t{" "}
             <span className="text-rdt-orange">Ruin the Whole Day</span>.
           </h1>
+
+          <div className="hub-hero-banner" style={{ width: "100%", margin: "16px auto 0", boxSizing: "border-box", padding: "12px 14px", borderRadius: "16px", border: "3px solid var(--rdt-ink)", backgroundColor: "var(--rdt-yellow)", color: "var(--rdt-navy)", boxShadow: "4px 4px 0 var(--rdt-orange)", fontFamily: '"Poppins", system-ui, sans-serif', fontSize: "20px", fontWeight: 800, lineHeight: 1.25, textAlign: "center" }}>NEW: Interactive Phone Hub Included FREE ($19 value)</div>
 
           {/* Price line + primary CTA sit above the video so the offer is
               above the fold on a phone. Same checkout handler as everywhere. */}
@@ -134,7 +132,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
           </p>
 
           <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-7">
-            Valued at $87. Yours today for only
+            Valued at $106. Yours today for only
           </p>
 
           <p className="font-krona font-semibold text-rdt-navy text-[48px] sm:text-[64px] leading-none mt-2">
