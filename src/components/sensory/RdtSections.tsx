@@ -70,6 +70,13 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
             </div>
           </div>
 
+          {/* Interactive Hub teaser pill */}
+          <div className="mt-3 flex justify-center">
+            <span className="hub-badge">
+              + NEW! Interactive Phone Hub Included Free
+            </span>
+          </div>
+
           <h1 className="font-krona text-rdt-deep text-[30px] min-[360px]:text-[34px] leading-[1.15] mt-5 sm:mt-12">
             Help Your Child Handle Big Feelings, So One &ldquo;No&rdquo;
             Doesn&rsquo;t{" "}

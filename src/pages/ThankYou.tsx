@@ -272,8 +272,8 @@ function InstantDownloads({ files }: { files: DownloadFile[] }) {
 
       {files.some((file) => file.note) ? (
         <p className="mt-4 rounded-lg bg-[#FDF5EA] px-4 py-3 text-sm leading-relaxed text-[#052845]">
-          Phone tip: Open your Hub on your phone and tap Share, then Add to
-          Home Screen, so it sits right beside your apps.
+          Phone tip: Open your Hub on your phone and tap Share, then Add to Home
+          Screen, so it sits right beside your apps.
         </p>
       ) : null}
 

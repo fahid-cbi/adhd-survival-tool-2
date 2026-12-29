@@ -22,6 +22,7 @@ import {
   SectionFinalCloseRdt,
 } from "@/components/sensory/RdtSectionsC";
 import { ImageLightbox } from "@/components/sensory/ImageLightbox";
+import { KitInteractiveHub } from "@/components/sensory/KitInteractiveHub";
 
 export default function SensorySeeker() {
   const navigate = useNavigate();
@@ -55,6 +56,9 @@ export default function SensorySeeker() {
 
       {/* hidden anchor ref so the sticky bar still triggers after the hero CTA */}
       <div ref={heroCtaRef} className="sr-only" aria-hidden="true" />
+
+      {/* Interactive Hub mini demo, right after the hero */}
+      <KitInteractiveHub />
 
       <SectionProblem />
 
