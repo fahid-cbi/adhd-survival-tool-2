@@ -148,20 +148,19 @@ export function KitInteractiveHub() {
   return (
     <section
       id="interactive-hub"
-      className="relative overflow-hidden bg-cream px-6 py-[72px]"
+      className="hub-section relative overflow-hidden px-6 py-[72px]"
     >
-      <span
-        aria-hidden="true"
-        className="absolute right-5 top-8 font-krona text-rdt-orange"
-        style={{ fontSize: "26px", lineHeight: 1 }}
-      >
+      {/* Playful accents around the section, never over the copy. */}
+      <span aria-hidden="true" className="hub-spark hub-spark--tl">
         ✦
       </span>
-      <span
-        aria-hidden="true"
-        className="absolute bottom-10 left-5 font-krona text-rdt-teal"
-        style={{ fontSize: "18px", lineHeight: 1 }}
-      >
+      <span aria-hidden="true" className="hub-spark hub-spark--tr">
+        ✦
+      </span>
+      <span aria-hidden="true" className="hub-spark hub-spark--bl">
+        ✦
+      </span>
+      <span aria-hidden="true" className="hub-spark hub-spark--br">
         ✦
       </span>
 
@@ -183,7 +182,53 @@ export function KitInteractiveHub() {
 
         <div className="mt-10 grid gap-8 sm:gap-10 md:grid-cols-2 md:items-center">
           {/* ---------- PHONE ---------- */}
-          <div>
+          <div className="hub-phone-stage">
+            {/* Colorful halo behind the frame, plus accents above and below
+                the phone (beside it on wider screens). Nothing sits over the
+                screen. */}
+            <span aria-hidden="true" className="hub-halo" />
+            <span aria-hidden="true" className="hub-accent hub-accent--tl">
+              ✦
+            </span>
+            <span aria-hidden="true" className="hub-accent hub-accent--tr">
+              ✦
+            </span>
+            <span aria-hidden="true" className="hub-accent hub-accent--bl">
+              ✦
+            </span>
+            <span aria-hidden="true" className="hub-accent hub-accent--br">
+              ✦
+            </span>
+            <span aria-hidden="true" className="hub-accent hub-accent--side-l">
+              ✦
+            </span>
+            <span aria-hidden="true" className="hub-accent hub-accent--side-r">
+              ✦
+            </span>
+            <span
+              aria-hidden="true"
+              className="hub-confetti-dot hub-confetti-dot--1"
+            />
+            <span
+              aria-hidden="true"
+              className="hub-confetti-dot hub-confetti-dot--2"
+            />
+            <span
+              aria-hidden="true"
+              className="hub-confetti-dot hub-confetti-dot--3"
+            />
+            <span
+              aria-hidden="true"
+              className="hub-confetti-dot hub-confetti-dot--4"
+            />
+            <span
+              aria-hidden="true"
+              className="hub-confetti-dot hub-confetti-dot--5"
+            />
+            <span
+              aria-hidden="true"
+              className="hub-confetti-dot hub-confetti-dot--6"
+            />
             <div className="hub-phone">
               <div className="hub-screen">
                 <div className="hub-rainbow" aria-hidden="true">

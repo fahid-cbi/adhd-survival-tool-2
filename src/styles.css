@@ -158,6 +158,18 @@
   --hub-mint: oklch(0.71328 0.11213 159.86); /* #5CB88A */
   --hub-sky: oklch(0.68214 0.10587 235.24); /* #4FA3D1 */
   --hub-lilac: oklch(0.66036 0.14115 296.242); /* #9B7EDE */
+  /* Tints used only OUTSIDE the phone screen: the section gradient wash, the
+     halo behind the frame, and the frame's colorful edge. */
+  --hub-blob-coral: oklch(0.67364 0.16013 30.087 / 0.34);
+  --hub-blob-gold: oklch(0.80178 0.14932 78.41 / 0.34);
+  --hub-blob-mint: oklch(0.71328 0.11213 159.86 / 0.26);
+  --hub-blob-sky: oklch(0.68214 0.10587 235.24 / 0.3);
+  --hub-blob-lilac: oklch(0.66036 0.14115 296.242 / 0.3);
+  --hub-halo-orange: oklch(0.67364 0.16013 30.087 / 0.62);
+  --hub-halo-teal: oklch(0.71328 0.11213 159.86 / 0.55);
+  --hub-halo-purple: oklch(0.66036 0.14115 296.242 / 0.52);
+  --hub-halo-gold: oklch(0.80178 0.14932 78.41 / 0.5);
+  --hub-frame-edge: oklch(0.80178 0.14932 78.41 / 0.55);
 }
 
 .dark {
@@ -335,6 +347,217 @@
   }
 
   /* ---------- INTERACTIVE HUB (home page mini demo) ---------- */
+  /* Everything OUTSIDE the phone screen carries the color: a soft five-color
+     wash on the section, a coral/teal/purple halo behind the frame, a bolder
+     navy frame with a colorful edge, and playful accents around the phone.
+     The screen itself keeps the real app palette (cream, white, navy). */
+  .hub-section {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--hub-screen);
+    background-image:
+      radial-gradient(
+        42% 32% at 6% 4%,
+        var(--hub-blob-coral) 0%,
+        transparent 72%
+      ),
+      radial-gradient(
+        36% 30% at 96% 6%,
+        var(--hub-blob-gold) 0%,
+        transparent 72%
+      ),
+      radial-gradient(
+        44% 34% at 94% 88%,
+        var(--hub-blob-lilac) 0%,
+        transparent 74%
+      ),
+      radial-gradient(
+        40% 32% at 4% 94%,
+        var(--hub-blob-sky) 0%,
+        transparent 72%
+      ),
+      radial-gradient(
+        58% 46% at 50% 42%,
+        var(--hub-blob-mint) 0%,
+        transparent 78%
+      );
+  }
+
+  .hub-spark {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    font-family: "Krona One", system-ui, sans-serif;
+    line-height: 1;
+  }
+  .hub-spark--tl {
+    top: 30px;
+    left: 14px;
+    font-size: 18px;
+    color: var(--hub-gold);
+  }
+  .hub-spark--tr {
+    top: 22px;
+    right: 16px;
+    font-size: 26px;
+    color: var(--hub-coral);
+  }
+  .hub-spark--bl {
+    bottom: 26px;
+    left: 16px;
+    font-size: 22px;
+    color: var(--hub-mint);
+  }
+  .hub-spark--br {
+    bottom: 34px;
+    right: 18px;
+    font-size: 16px;
+    color: var(--hub-lilac);
+  }
+
+  .hub-phone-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 26px 0 30px;
+  }
+
+  /* Soft multi-color glow behind the frame. No blur filter: the gradient
+     falloff does the work, so nothing repaints while scrolling. */
+  .hub-halo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 0;
+    width: min(124%, 440px);
+    height: min(94%, 480px);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    background-image:
+      radial-gradient(
+        circle at 20% 18%,
+        var(--hub-halo-orange) 0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        circle at 82% 26%,
+        var(--hub-halo-purple) 0%,
+        transparent 60%
+      ),
+      radial-gradient(
+        circle at 44% 90%,
+        var(--hub-halo-teal) 0%,
+        transparent 64%
+      ),
+      radial-gradient(
+        circle at 62% 58%,
+        var(--hub-halo-gold) 0%,
+        transparent 58%
+      );
+  }
+
+  /* Accents sit above and below the phone on phones, and beside it on wider
+     screens, so nothing ever covers the screen or the copy. */
+  .hub-accent {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    font-family: "Krona One", system-ui, sans-serif;
+    line-height: 1;
+  }
+  .hub-accent--tl {
+    top: 0;
+    left: 2px;
+    font-size: 20px;
+    color: var(--hub-coral);
+  }
+  .hub-accent--tr {
+    top: 4px;
+    right: 4px;
+    font-size: 15px;
+    color: var(--hub-lilac);
+  }
+  .hub-accent--bl {
+    bottom: 0;
+    left: 6px;
+    font-size: 16px;
+    color: var(--hub-mint);
+  }
+  .hub-accent--br {
+    bottom: 4px;
+    right: 2px;
+    font-size: 22px;
+    color: var(--hub-gold);
+  }
+  .hub-accent--side-l,
+  .hub-accent--side-r {
+    display: none;
+  }
+
+  .hub-confetti-dot {
+    position: absolute;
+    z-index: 2;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .hub-confetti-dot--1 {
+    top: 8px;
+    left: 34px;
+    background-color: var(--hub-gold);
+  }
+  .hub-confetti-dot--2 {
+    top: 12px;
+    right: 44px;
+    background-color: var(--hub-sky);
+  }
+  .hub-confetti-dot--3 {
+    bottom: 10px;
+    left: 48px;
+    background-color: var(--hub-lilac);
+  }
+  .hub-confetti-dot--4 {
+    bottom: 16px;
+    right: 34px;
+    background-color: var(--hub-coral);
+  }
+  .hub-confetti-dot--5,
+  .hub-confetti-dot--6 {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .hub-accent--side-l {
+      display: block;
+      top: 34%;
+      left: -20px;
+      font-size: 24px;
+      color: var(--hub-sky);
+    }
+    .hub-accent--side-r {
+      display: block;
+      top: 64%;
+      right: -20px;
+      font-size: 18px;
+      color: var(--hub-coral);
+    }
+    .hub-confetti-dot--5 {
+      display: block;
+      top: 28%;
+      left: -10px;
+      background-color: var(--hub-mint);
+    }
+    .hub-confetti-dot--6 {
+      display: block;
+      bottom: 30%;
+      right: -8px;
+      background-color: var(--hub-gold);
+    }
+  }
+
   .hub-eyebrow {
     display: inline-flex;
     align-items: center;
@@ -371,15 +594,21 @@
     box-shadow: 2px 2px 0 0 var(--rdt-ink);
   }
 
+  /* Bolder navy frame with a thin gold edge and a soft purple glow. */
   .hub-phone {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 320px;
     margin: 0 auto;
     padding: 9px;
-    border: 3px solid var(--rdt-ink);
+    border: 4px solid var(--hub-navy);
     border-radius: 34px;
-    background-color: var(--card);
-    box-shadow: 0 18px 40px -14px oklch(0.19305 0 0 / 0.45);
+    background-color: var(--hub-card);
+    box-shadow:
+      0 0 0 3px var(--hub-frame-edge),
+      0 22px 46px -14px oklch(0.27004 0.06644 248.315 / 0.5),
+      0 0 44px -8px var(--hub-halo-purple);
     overflow: hidden;
   }
 
@@ -703,21 +932,35 @@
     align-items: flex-start;
     gap: 10px;
   }
+  /* Brighter bullet icons: one vivid palette color per bullet, navy ring. */
   .hub-dot {
     display: flex;
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
-    margin-top: 2px;
-    border: 2px solid var(--rdt-ink);
+    width: 26px;
+    height: 26px;
+    margin-top: 1px;
+    border: 2px solid var(--hub-navy);
     border-radius: 999px;
-    background-color: var(--rdt-orange);
-    color: var(--card);
+    background-color: var(--hub-coral);
+    color: var(--hub-card);
     font-family: "Krona One", system-ui, sans-serif;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1;
+    box-shadow: 0 5px 14px -4px var(--hub-halo-orange);
+  }
+  .hub-bullet:nth-child(4n + 2) .hub-dot {
+    background-color: var(--hub-gold);
+    box-shadow: 0 5px 14px -4px var(--hub-blob-gold);
+  }
+  .hub-bullet:nth-child(4n + 3) .hub-dot {
+    background-color: var(--hub-mint);
+    box-shadow: 0 5px 14px -4px var(--hub-halo-teal);
+  }
+  .hub-bullet:nth-child(4n + 4) .hub-dot {
+    background-color: var(--hub-lilac);
+    box-shadow: 0 5px 14px -4px var(--hub-halo-purple);
   }
 
   @keyframes hub-bounce {
