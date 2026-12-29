@@ -36,6 +36,11 @@ export const Route = createFileRoute("/")({
         content:
           "A 56-page guide, 4 wall posters, and the Interactive Hub for parents of kids with ADHD, ages 4 to 10. From an OT mom. $27 instant download.",
       },
+      // The route owns every tag in <head> so the server HTML and the first
+      // client render are identical. Without it, a host or platform that
+      // injects its own robots tag (preview deployments do) leaves an extra
+      // <head> child that React cannot hydrate.
+      { name: "robots", content: "index, follow" },
       {
         property: "og:title",
         content: "The ADHD Survival Toolkit for Parents",
