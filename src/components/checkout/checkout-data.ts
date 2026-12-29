@@ -37,8 +37,8 @@ export const ORDER_BUMPS: OrderBump[] = [
     originalPrice: 27,
     headline: "Does your child crash, climb and never stop moving?",
     description:
-      "For the kid who crashes, climbs and never stops moving, and the mom who's touched out by 4 p.m. Get 9 printables, including two 18×24 posters, My Sensory Menu and My Body Feels, that your child points to instead of climbing on you, a calm-body routine for before school or the store, and a My Bedtime Routine picture chart for wound-up nights. Plus a 7-module guide for ages 4–10 from an OT and sensory-seeker mom. Normally $27, just $17 here.",
-    specs: "9 printables · 2 posters · instant download",
+      "For the kid who crashes, climbs and never stops moving, and the mom who's touched out by 4 p.m. Get 4 wall posters in 11×14 and 18×24: My Sensory Menu and My Body Feels, that your child points to instead of climbing on you, My Sensory Day for before school or the store, and My Bedtime Routine for wound-up nights. Plus an 85-page, 7-module toolkit for ages 3 to 10 from an OT and sensory-seeker mom. Normally $27, just $17 here.",
+    specs: "85-page toolkit · 4 wall posters · instant download",
     image:
       "https://vibe.filesafe.space/1796765677444805946/attachments/eaf37123-3064-437b-9b17-23a1f81f824f.png",
     alt: "The Sensory Seeker Survival Toolkit",
