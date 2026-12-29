@@ -114,8 +114,8 @@ export default function Choose() {
                   The Sensory Seeker Survival Toolkit
                 </h2>
                 <p className="text-sm md:text-base text-primary/80 font-light leading-relaxed">
-                  The 85-page toolkit plus 4 wall posters for home,
-                  transitions, and bedtime.
+                  The 85-page toolkit plus 4 wall posters for home, transitions,
+                  and bedtime.
                 </p>
               </div>
 

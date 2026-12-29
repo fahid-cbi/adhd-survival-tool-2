@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 const MMU_DEMO_CSS = `
 .mmd{background:#F6F0E6;color:#052845;font-family:Montserrat,ui-sans-serif,system-ui,sans-serif;display:flex;flex-direction:column;min-height:560px;border-radius:26px;overflow:hidden;text-align:left;line-height:1.35}
@@ -90,11 +91,69 @@ function MmuNav({
 const A_IMG = "https://adhd-interactive-hub.apps.grok.bot/assets/cutouts/";
 
 const A_LEVELS = [
-  { n: 1, name: "Fine", feel: "Calm. Ready. Easy to be around.", youDo: "Notice it out loud. This is when you practice.", youSay: "You're a 1. Your body feels calm right now.", moves: [] as string[], c: "#1A9AB4", t: "#EAF7F9", s: "#147582" },
-  { n: 2, name: "Bugged", feel: "Something is bothering me a little.", youDo: "Point to the thermometer. Let them name it.", youSay: "What number are you? Then: Butterfly Wing Taps or Birthday Candle Countdown?", moves: ["Butterfly Wing Taps: Cross arms and tap shoulders slowly 10 times", "Birthday Candle Countdown: Blow out 5 pretend candles nice and slow"], c: "#7DB446", t: "#F1F8E8", s: "#3F6B1C" },
-  { n: 3, name: "Frustrated", feel: "Grumbly. Hard to listen. Want to quit.", youDo: "Point to the Calm-Down Menu. Offer two choices.", youSay: "Want to take a walk or do a Cool Water Splash?", moves: ["Cool Water Splash: Splash cool water on my face 5 times"], c: "#F2A02E", t: "#FEF6E6", s: "#9A5804" },
-  { n: 4, name: "Really mad", feel: "Fists tight. Face hot. Voice loud.", youDo: "Fewer words. Move with them.", youSay: "Thunder Drum or Stomp the Bugs?", moves: ["Thunder Drum Countdown: Tap knees loud to soft from 10 down to 1", "Stomp the Bugs: Stomp both feet hard 15 times"], c: "#EE6A32", t: "#FDEEE9", s: "#B83A17" },
-  { n: 5, name: "Exploding", feel: "Yelling, throwing, hitting. I can't think.", youDo: "Keep everyone safe. Stay close and calm. No teaching, no questions.", youSay: "You're safe. I'm right here.", moves: [] as string[], c: "#D62F2F", t: "#FDECEC", s: "#9B1C1C" },
+  {
+    n: 1,
+    name: "Fine",
+    feel: "Calm. Ready. Easy to be around.",
+    youDo: "Notice it out loud. This is when you practice.",
+    youSay: "You're a 1. Your body feels calm right now.",
+    moves: [] as string[],
+    c: "#1A9AB4",
+    t: "#EAF7F9",
+    s: "#147582",
+  },
+  {
+    n: 2,
+    name: "Bugged",
+    feel: "Something is bothering me a little.",
+    youDo: "Point to the thermometer. Let them name it.",
+    youSay:
+      "What number are you? Then: Butterfly Wing Taps or Birthday Candle Countdown?",
+    moves: [
+      "Butterfly Wing Taps: Cross arms and tap shoulders slowly 10 times",
+      "Birthday Candle Countdown: Blow out 5 pretend candles nice and slow",
+    ],
+    c: "#7DB446",
+    t: "#F1F8E8",
+    s: "#3F6B1C",
+  },
+  {
+    n: 3,
+    name: "Frustrated",
+    feel: "Grumbly. Hard to listen. Want to quit.",
+    youDo: "Point to the Calm-Down Menu. Offer two choices.",
+    youSay: "Want to take a walk or do a Cool Water Splash?",
+    moves: ["Cool Water Splash: Splash cool water on my face 5 times"],
+    c: "#F2A02E",
+    t: "#FEF6E6",
+    s: "#9A5804",
+  },
+  {
+    n: 4,
+    name: "Really mad",
+    feel: "Fists tight. Face hot. Voice loud.",
+    youDo: "Fewer words. Move with them.",
+    youSay: "Thunder Drum or Stomp the Bugs?",
+    moves: [
+      "Thunder Drum Countdown: Tap knees loud to soft from 10 down to 1",
+      "Stomp the Bugs: Stomp both feet hard 15 times",
+    ],
+    c: "#EE6A32",
+    t: "#FDEEE9",
+    s: "#B83A17",
+  },
+  {
+    n: 5,
+    name: "Exploding",
+    feel: "Yelling, throwing, hitting. I can't think.",
+    youDo:
+      "Keep everyone safe. Stay close and calm. No teaching, no questions.",
+    youSay: "You're safe. I'm right here.",
+    moves: [] as string[],
+    c: "#D62F2F",
+    t: "#FDECEC",
+    s: "#9B1C1C",
+  },
 ];
 
 const A_MOMENTS = [
@@ -128,24 +187,51 @@ function AdhdDemo() {
             <span style={{ color: "#3F6FD1" }}>H</span>ub
           </p>
           <div className="mmd-pills">
-            <span className="mmd-pill">Ages 4 to 10 · No Diagnosis Required</span>
-            <span className="mmd-pill" style={{ background: "#EEF4FD", border: 0 }}>Lindsey Thomas, OTR/L</span>
+            <span className="mmd-pill">
+              Ages 4 to 10 · No Diagnosis Required
+            </span>
+            <span
+              className="mmd-pill"
+              style={{ background: "#EEF4FD", border: 0 }}
+            >
+              Lindsey Thomas, OTR/L
+            </span>
           </div>
         </div>
 
         {tab !== 0 ? (
           <>
-            <div className="mmd-card" style={{ borderColor: MMU_COLORS[tab].c }}>
+            <div
+              className="mmd-card"
+              style={{ borderColor: MMU_COLORS[tab].c }}
+            >
               <div className="mmd-top" style={{ padding: "12px" }}>
                 <p className="mmd-k">Inside your Hub</p>
-                <p className="mmd-serif mmd-h">{["", "Brain Boost & Calm", "Routines", "30-Day Rhythm", "Toolkit tools"][tab]}</p>
+                <p className="mmd-serif mmd-h">
+                  {
+                    [
+                      "",
+                      "Brain Boost & Calm",
+                      "Routines",
+                      "30-Day Rhythm",
+                      "Toolkit tools",
+                    ][tab]
+                  }
+                </p>
                 <p className="mmd-txt">{A_LOCKED[tab]}</p>
               </div>
-              <span className="mmd-foot" style={{ background: MMU_COLORS[tab].t }}>
+              <span
+                className="mmd-foot"
+                style={{ background: MMU_COLORS[tab].t }}
+              >
                 🔒 Unlocks with your toolkit
               </span>
             </div>
-            <button type="button" className="mmd-back" onClick={() => setTab(0)}>
+            <button
+              type="button"
+              className="mmd-back"
+              onClick={() => setTab(0)}
+            >
               Back to the preview
             </button>
           </>
@@ -153,7 +239,9 @@ function AdhdDemo() {
           <>
             <div className="mmd-soft">
               <p className="mmd-serif mmd-h">My Feelings Thermometer</p>
-              <p className="mmd-sub">How big is my feeling? Point to the number.</p>
+              <p className="mmd-sub">
+                How big is my feeling? Point to the number.
+              </p>
             </div>
             <div className="mmd-nums">
               {A_LEVELS.map((x) => (
@@ -164,7 +252,11 @@ function AdhdDemo() {
                   aria-pressed={x.n === level}
                   aria-label={`Feeling number ${x.n}`}
                   onClick={() => setLevel(x.n)}
-                  style={{ borderColor: x.c, color: x.s, background: x.n === level ? x.t : "#fff" }}
+                  style={{
+                    borderColor: x.c,
+                    color: x.s,
+                    background: x.n === level ? x.t : "#fff",
+                  }}
                 >
                   {x.n}
                 </button>
@@ -172,38 +264,78 @@ function AdhdDemo() {
             </div>
             <div className="mmd-card" style={{ borderColor: L.c }}>
               <div className="mmd-top" style={{ padding: "10px 11px" }}>
-                <p className="mmd-k" style={{ color: L.s }}>{L.n} · {L.name}</p>
+                <p className="mmd-k" style={{ color: L.s }}>
+                  {L.n} · {L.name}
+                </p>
                 <p className="mmd-txt">{L.feel}</p>
-                <p className="mmd-txt" style={{ fontWeight: 700 }}>You do: {L.youDo}</p>
-                <p className="mmd-txt" style={{ fontWeight: 700 }}>You say: {L.youSay}</p>
+                <p className="mmd-txt" style={{ fontWeight: 700 }}>
+                  You do: {L.youDo}
+                </p>
+                <p className="mmd-txt" style={{ fontWeight: 700 }}>
+                  You say: {L.youSay}
+                </p>
               </div>
               <span className="mmd-foot" style={{ background: L.t }}>
                 {L.moves.length
-                  ? L.moves.map((mv) => <span key={mv} style={{ display: "block" }}>{mv}</span>)
+                  ? L.moves.map((mv) => (
+                      <span key={mv} style={{ display: "block" }}>
+                        {mv}
+                      </span>
+                    ))
                   : "Clue. Count. Calm."}
               </span>
             </div>
-            <p className="mmd-serif mmd-h" style={{ fontSize: 18 }}>What's happening right now?</p>
+            <p className="mmd-serif mmd-h" style={{ fontSize: 18 }}>
+              What's happening right now?
+            </p>
             <div className="mmd-grid">
               {A_MOMENTS.slice(0, 2).map((x, i) => (
-                <div key={x.label} className="mmd-card" style={{ borderColor: MMU_COLORS[i].c }}>
+                <div
+                  key={x.label}
+                  className="mmd-card"
+                  style={{ borderColor: MMU_COLORS[i].c }}
+                >
                   <span className="mmd-top" style={{ alignItems: "center" }}>
                     <span className="mmd-art" style={{ width: 44, height: 44 }}>
-                      <img src={A_IMG + x.img} alt="" width={38} height={38} loading="lazy" style={{ width: 38, height: 38 }} />
+                      <img
+                        src={A_IMG + x.img}
+                        alt=""
+                        width={38}
+                        height={38}
+                        loading="lazy"
+                        style={{ width: 38, height: 38 }}
+                      />
                     </span>
                   </span>
-                  <span className="mmd-foot mmd-serif" style={{ background: MMU_COLORS[i].t, color: MMU_COLORS[i].s, textAlign: "center", fontSize: 13 }}>
+                  <span
+                    className="mmd-foot mmd-serif"
+                    style={{
+                      background: MMU_COLORS[i].t,
+                      color: MMU_COLORS[i].s,
+                      textAlign: "center",
+                      fontSize: 13,
+                    }}
+                  >
                     {x.label}
                   </span>
                 </div>
               ))}
             </div>
-            <p className="mmd-lock">🔒 These moments, the Calm-Down Menu, and the rejection scripts unlock inside your Hub.</p>
+            <p className="mmd-lock">
+              🔒 These moments, the Calm-Down Menu, and the rejection scripts
+              unlock inside your Hub.
+            </p>
           </>
         )}
       </div>
       <MmuNav
-        tabs={[["✧", "SOS"], ["☺", "Kids"], ["☰", "Routines"], ["▥", "30 Days"], ["•••", "More"]]}
+        tabs={[
+          ["✧", "SOS"],
+          ["☺", "Kids"],
+          ["☰", "Routines"],
+          ["▥", "30 Days"],
+          ["•••", "More"],
+        ]}
         active={tab}
         onPick={setTab}
       />
@@ -231,14 +363,22 @@ const MMU_WAYS_CSS = `
 .mmi li i{flex:none;width:20px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:11px;font-weight:800;margin-top:1px}
 `;
 
-function MmuInside({ title, items }: { title: string; items: [string, string][] }) {
+function MmuInside({
+  title,
+  items,
+}: {
+  title: string;
+  items: [string, string][];
+}) {
   return (
     <div className="mmi">
       <h3 className="mmi-h">{title}</h3>
       <ul>
         {items.map(([lead, rest], i) => (
           <li key={lead}>
-            <i aria-hidden="true" style={{ background: MMU_COLORS[i % 5].c }}>✓</i>
+            <i aria-hidden="true" style={{ background: MMU_COLORS[i % 5].c }}>
+              ✓
+            </i>
             <span>
               <strong style={{ fontWeight: 800 }}>{lead}</strong>
               {rest}
@@ -254,24 +394,44 @@ function MmuTwoWays({ print, tap }: { print: string; tap: string }) {
   return (
     <section className="mmw" aria-labelledby="two-ways-title">
       <div className="mmw-in">
-        <h2 id="two-ways-title" className="mmw-h">Two ways to use it</h2>
-        <p className="mmw-p">Print it for the fridge. Tap it in the hard moment.</p>
+        <h2 id="two-ways-title" className="mmw-h">
+          Two ways to use it
+        </h2>
+        <p className="mmw-p">
+          Print it for the fridge. Tap it in the hard moment.
+        </p>
         <div className="mmw-g">
           <div className="mmw-c" style={{ borderColor: "#F39A1E" }}>
             <div className="mmw-t">
-              <span className="mmw-i" aria-hidden="true" style={{ background: "#FEF6E6" }}>🖨️</span>
+              <span
+                className="mmw-i"
+                aria-hidden="true"
+                style={{ background: "#FEF6E6" }}
+              >
+                🖨️
+              </span>
               <h3 className="mmw-n">Print it for the fridge</h3>
               <p className="mmw-d">{print}</p>
             </div>
-            <div className="mmw-f" style={{ background: "#FEF6E6" }}>Print it</div>
+            <div className="mmw-f" style={{ background: "#FEF6E6" }}>
+              Print it
+            </div>
           </div>
           <div className="mmw-c" style={{ borderColor: "#2FA8B8" }}>
             <div className="mmw-t">
-              <span className="mmw-i" aria-hidden="true" style={{ background: "#EAF7F9" }}>📱</span>
+              <span
+                className="mmw-i"
+                aria-hidden="true"
+                style={{ background: "#EAF7F9" }}
+              >
+                📱
+              </span>
               <h3 className="mmw-n">Tap it in the hard moment</h3>
               <p className="mmw-d">{tap}</p>
             </div>
-            <div className="mmw-f" style={{ background: "#EAF7F9" }}>Tap it</div>
+            <div className="mmw-f" style={{ background: "#EAF7F9" }}>
+              Tap it
+            </div>
           </div>
         </div>
       </div>
@@ -295,146 +455,196 @@ const INSIDE: [string, string][] = [
   ["30-day chart", " and the Day 30 certificate"],
 ];
 
+/* Where the phone demo lives. On phones it is portalled into the hero slot,
+   on tablet and desktop into the Hub section slot. One single instance. */
+export const HUB_DEMO_SLOT_MOBILE = "hub-demo-slot-mobile";
+export const HUB_DEMO_SLOT_DESKTOP = "hub-demo-slot-desktop";
+export const HUB_DEMO_ANCHOR = "interactive-hub-demo";
+const HUB_MOBILE_QUERY = "(max-width: 639px)";
+
+/* The phone preview plus its "Try it" caption. Rendered once and moved
+   between slots, so there is never a second copy on the page. */
+function HubPhoneStage() {
+  return (
+    <div id={HUB_DEMO_ANCHOR}>
+      <div className="hub-phone-stage">
+        {/* Colorful halo behind the frame, plus accents above and below
+            the phone (beside it on wider screens). Nothing sits over the
+            screen. */}
+        <span aria-hidden="true" className="hub-halo" />
+        <span aria-hidden="true" className="hub-accent hub-accent--tl">
+          ✦
+        </span>
+        <span aria-hidden="true" className="hub-accent hub-accent--tr">
+          ✦
+        </span>
+        <span aria-hidden="true" className="hub-accent hub-accent--bl">
+          ✦
+        </span>
+        <span aria-hidden="true" className="hub-accent hub-accent--br">
+          ✦
+        </span>
+        <span aria-hidden="true" className="hub-accent hub-accent--side-l">
+          ✦
+        </span>
+        <span aria-hidden="true" className="hub-accent hub-accent--side-r">
+          ✦
+        </span>
+        <span
+          aria-hidden="true"
+          className="hub-confetti-dot hub-confetti-dot--1"
+        />
+        <span
+          aria-hidden="true"
+          className="hub-confetti-dot hub-confetti-dot--2"
+        />
+        <span
+          aria-hidden="true"
+          className="hub-confetti-dot hub-confetti-dot--3"
+        />
+        <span
+          aria-hidden="true"
+          className="hub-confetti-dot hub-confetti-dot--4"
+        />
+        <span
+          aria-hidden="true"
+          className="hub-confetti-dot hub-confetti-dot--5"
+        />
+        <span
+          aria-hidden="true"
+          className="hub-confetti-dot hub-confetti-dot--6"
+        />
+        <div className="hub-phone">
+          <AdhdDemo />
+        </div>
+      </div>
+      <p className="text-center font-poppins text-[13px] font-extrabold text-rdt-navy">
+        Try it: tap a number in the phone.
+      </p>
+    </div>
+  );
+}
+
+/* Mounts the demo into whichever slot matches the viewport. Renders nothing on
+   the server and on the first client render, so server HTML and the first
+   client render always match (no hydration mismatch). */
+export function HubPhoneDemo() {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia(HUB_MOBILE_QUERY);
+    const sync = () => {
+      setSlot(
+        document.getElementById(
+          mq.matches ? HUB_DEMO_SLOT_MOBILE : HUB_DEMO_SLOT_DESKTOP,
+        ),
+      );
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  if (!slot) return null;
+  return createPortal(<HubPhoneStage />, slot);
+}
+
 /* Interactive Hub section with a tappable mini preview styled like the live
    ADHD Survival Interactive Hub. */
 export function KitInteractiveHub() {
   return (
     <>
-    <section
-      id="interactive-hub"
-      className="hub-section relative overflow-hidden px-6 py-[72px]"
-    >
-      {/* Playful accents around the section, never over the copy. */}
-      <span aria-hidden="true" className="hub-spark hub-spark--tl">
-        ✦
-      </span>
-      <span aria-hidden="true" className="hub-spark hub-spark--tr">
-        ✦
-      </span>
-      <span aria-hidden="true" className="hub-spark hub-spark--bl">
-        ✦
-      </span>
-      <span aria-hidden="true" className="hub-spark hub-spark--br">
-        ✦
-      </span>
+      <section
+        id="interactive-hub"
+        className="hub-section relative overflow-hidden px-6 py-[72px]"
+      >
+        {/* Playful accents around the section, never over the copy. */}
+        <span aria-hidden="true" className="hub-spark hub-spark--tl">
+          ✦
+        </span>
+        <span aria-hidden="true" className="hub-spark hub-spark--tr">
+          ✦
+        </span>
+        <span aria-hidden="true" className="hub-spark hub-spark--bl">
+          ✦
+        </span>
+        <span aria-hidden="true" className="hub-spark hub-spark--br">
+          ✦
+        </span>
 
-      <div className="mx-auto max-w-2xl">
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Montserrat:wght@400;600;700&display=swap"
-        />
-        <style>{MMU_DEMO_CSS + MMU_WAYS_CSS}</style>
-        <div className="flex justify-center">
-          <span className="hub-eyebrow">THE INTERACTIVE HUB</span>
-        </div>
-
-        <h2 className="mt-5 text-center font-krona text-[22px] leading-[1.18] text-rdt-navy sm:text-[28px]">
-          Your child just heard &ldquo;no&rdquo; and it&rsquo;s going from 0 to 100.
-        </h2>
-
-        <div className="mx-auto mt-4 max-w-lg space-y-3 font-poppins text-[16px] leading-[1.6] text-rdt-ink sm:text-[17px]">
-          <p>
-            You don&rsquo;t have time to flip through a book. And talking more
-            usually makes it bigger.
-          </p>
-          <p>
-            Open the Hub and tap the Feelings Thermometer. Your child points to
-            their number, and the Hub shows what helps at that number, from 1 to
-            5. At a 4, that means Thunder Drum or Stomp the Bugs, just like your
-            toolkit says. At a 5, it reminds you to stay close and say,
-            &ldquo;You&rsquo;re safe. I&rsquo;m right here.&rdquo;
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-8 sm:gap-10 md:grid-cols-2 md:items-start">
-          <div>
-          <div className="hub-phone-stage">
-            {/* Colorful halo behind the frame, plus accents above and below
-                the phone (beside it on wider screens). Nothing sits over the
-                screen. */}
-            <span aria-hidden="true" className="hub-halo" />
-            <span aria-hidden="true" className="hub-accent hub-accent--tl">
-              ✦
-            </span>
-            <span aria-hidden="true" className="hub-accent hub-accent--tr">
-              ✦
-            </span>
-            <span aria-hidden="true" className="hub-accent hub-accent--bl">
-              ✦
-            </span>
-            <span aria-hidden="true" className="hub-accent hub-accent--br">
-              ✦
-            </span>
-            <span aria-hidden="true" className="hub-accent hub-accent--side-l">
-              ✦
-            </span>
-            <span aria-hidden="true" className="hub-accent hub-accent--side-r">
-              ✦
-            </span>
-            <span
-              aria-hidden="true"
-              className="hub-confetti-dot hub-confetti-dot--1"
-            />
-            <span
-              aria-hidden="true"
-              className="hub-confetti-dot hub-confetti-dot--2"
-            />
-            <span
-              aria-hidden="true"
-              className="hub-confetti-dot hub-confetti-dot--3"
-            />
-            <span
-              aria-hidden="true"
-              className="hub-confetti-dot hub-confetti-dot--4"
-            />
-            <span
-              aria-hidden="true"
-              className="hub-confetti-dot hub-confetti-dot--5"
-            />
-            <span
-              aria-hidden="true"
-              className="hub-confetti-dot hub-confetti-dot--6"
-            />
-            <div className="hub-phone">
-              <AdhdDemo />
-            </div>
+        <div className="mx-auto max-w-2xl">
+          <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Montserrat:wght@400;600;700&display=swap"
+          />
+          <style>{MMU_DEMO_CSS + MMU_WAYS_CSS}</style>
+          <div className="flex justify-center">
+            <span className="hub-eyebrow">THE INTERACTIVE HUB</span>
           </div>
-            <p className="text-center font-poppins text-[13px] font-extrabold text-rdt-navy">
-              Try it: tap a number in the phone.
+
+          <h2 className="mt-5 text-center font-krona text-[22px] leading-[1.18] text-rdt-navy sm:text-[28px]">
+            Your child just heard &ldquo;no&rdquo; and it&rsquo;s going from 0
+            to 100.
+          </h2>
+
+          <div className="mx-auto mt-4 max-w-lg space-y-3 font-poppins text-[16px] leading-[1.6] text-rdt-ink sm:text-[17px]">
+            <p>
+              You don&rsquo;t have time to flip through a book. And talking more
+              usually makes it bigger.
+            </p>
+            <p>
+              Open the Hub and tap the Feelings Thermometer. Your child points
+              to their number, and the Hub shows what helps at that number, from
+              1 to 5. At a 4, that means Thunder Drum or Stomp the Bugs, just
+              like your toolkit says. At a 5, it reminds you to stay close and
+              say, &ldquo;You&rsquo;re safe. I&rsquo;m right here.&rdquo;
             </p>
           </div>
 
-          <MmuInside title="Inside the Hub" items={INSIDE} />
-        </div>
+          <div className="mt-10 grid gap-8 sm:gap-10 md:grid-cols-2 md:items-start">
+            <div className="hub-demo-col">
+              {/* 640px and wider: the single phone demo (and its caption) is
+                portalled in here. On phones this column is hidden, because the
+                demo moves up into the hero. */}
+              <div
+                id={HUB_DEMO_SLOT_DESKTOP}
+                className="hub-demo-slot-desktop"
+              />
+              <HubPhoneDemo />
+            </div>
 
-        <div className="mx-auto mt-8 max-w-lg space-y-3 font-poppins text-[16px] leading-[1.6] text-rdt-ink sm:text-[17px]">
-          <p>
-            If your child says &ldquo;You hate me,&rdquo; the rejection scripts
-            are one tap away, so you&rsquo;re not stuck trying to find the words.
-          </p>
-          <p>
-            On calm days, the Hub helps you get ahead of it. The Where Do I
-            Start? checklist shows you which tool fits your child best. The
-            morning and bedtime routines are there to tap through, and the
-            transition timer gives your child a countdown they can see.
-          </p>
-          <p className="font-extrabold text-rdt-navy">
-            The Hub is an app right on your phone, no download needed. Save it
-            to your home screen and it&rsquo;s there when you need it.
+            <MmuInside title="Inside the Hub" items={INSIDE} />
+          </div>
+
+          <div className="mx-auto mt-8 max-w-lg space-y-3 font-poppins text-[16px] leading-[1.6] text-rdt-ink sm:text-[17px]">
+            <p>
+              If your child says &ldquo;You hate me,&rdquo; the rejection
+              scripts are one tap away, so you&rsquo;re not stuck trying to find
+              the words.
+            </p>
+            <p>
+              On calm days, the Hub helps you get ahead of it. The Where Do I
+              Start? checklist shows you which tool fits your child best. The
+              morning and bedtime routines are there to tap through, and the
+              transition timer gives your child a countdown they can see.
+            </p>
+            <p className="font-extrabold text-rdt-navy">
+              The Hub is an app right on your phone, no download needed. Save it
+              to your home screen and it&rsquo;s there when you need it.
+            </p>
+          </div>
+
+          <p className="mt-6 text-center font-poppins text-[14px] font-extrabold leading-[1.55] text-rdt-deep sm:text-[15px]">
+            All included for the same price. No subscription and no extra fee.
           </p>
         </div>
-
-        <p className="mt-6 text-center font-poppins text-[14px] font-extrabold leading-[1.55] text-rdt-deep sm:text-[15px]">
-          All included for the same price. No subscription and no extra fee.
-        </p>
-      </div>
-    </section>
-    <div className="h-[3px] w-full bg-rdt-ink" aria-hidden="true" />
-    <MmuTwoWays
-      print="Hang the 4 posters at your child's eye level: My Body Clues, My Feelings Thermometer, My Engine Meter, and My Calm-Down Menu. Practice on calm days. Your child learns to point to a number or a clue, then pick a way to calm down."
-      tap="The meltdown happens in the car, at grandma's, or in the middle of the store. Open the Hub and pull up the Feelings Thermometer, the Calm-Down Menu, or the exact words to say, right there on your phone."
-    />
-    <div className="h-[3px] w-full bg-rdt-ink" aria-hidden="true" />
+      </section>
+      <div className="h-[3px] w-full bg-rdt-ink" aria-hidden="true" />
+      <MmuTwoWays
+        print="Hang the 4 posters at your child's eye level: My Body Clues, My Feelings Thermometer, My Engine Meter, and My Calm-Down Menu. Practice on calm days. Your child learns to point to a number or a clue, then pick a way to calm down."
+        tap="The meltdown happens in the car, at grandma's, or in the middle of the store. Open the Hub and pull up the Feelings Thermometer, the Calm-Down Menu, or the exact words to say, right there on your phone."
+      />
+      <div className="h-[3px] w-full bg-rdt-ink" aria-hidden="true" />
     </>
   );
 }

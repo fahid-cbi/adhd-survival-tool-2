@@ -18,6 +18,7 @@ import {
   TickerBar,
   UseItWhen,
 } from "./RdtUI";
+import { HUB_DEMO_ANCHOR, HUB_DEMO_SLOT_MOBILE } from "./KitInteractiveHub";
 
 const PHOTO_ENGINE_METER_HERO =
   "https://vibe.filesafe.space/1791786433923042602/attachments/b562031b-a019-404e-b4ed-b7249a46d2e8.jpg";
@@ -52,8 +53,8 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
       <TickerBar />
       <section className="bg-rdt-aqua px-6 pt-[76px] pb-[72px] overflow-x-hidden relative">
         <Sparkle color="orange" size={36} className="top-6 right-4" />
-        <div className="max-w-2xl mx-auto text-center relative">
-          <div className="flex justify-center">
+        <div className="max-w-2xl mx-auto text-center relative hero-mflow">
+          <div className="flex justify-center ho-1">
             <div className="relative inline-flex flex-col items-center">
               <Sticker
                 emoji="🐯"
@@ -65,20 +66,23 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
                 <span className="block">
                   ADHD SURVIVAL TOOLKIT + INTERACTIVE HUB
                 </span>
-                <span className="block mt-0.5">AGES 4 TO 10 · NO DIAGNOSIS REQUIRED</span>
+                <span className="block mt-0.5">
+                  AGES 4 TO 10 · NO DIAGNOSIS REQUIRED
+                </span>
               </span>
             </div>
           </div>
 
           {/* Interactive Hub teaser pill */}
-          
 
-          <h1 className="font-krona text-rdt-deep text-[28px] min-[360px]:text-[30px] sm:text-[34px] leading-[1.15] mt-5 sm:mt-12">
+          <h1 className="ho-2 font-krona text-rdt-deep text-[28px] min-[360px]:text-[30px] sm:text-[34px] leading-[1.15] mt-5 sm:mt-12">
             You said no, and now{" "}
-            <span className="text-rdt-orange">the whole afternoon is gone.</span>
+            <span className="text-rdt-orange">
+              the whole afternoon is gone.
+            </span>
           </h1>
 
-          <p className="font-poppins text-rdt-ink text-[16px] sm:text-[18px] leading-[1.55] mt-4 max-w-md mx-auto">
+          <p className="ho-7 font-poppins text-rdt-ink text-[16px] sm:text-[18px] leading-[1.55] mt-4 max-w-md mx-auto">
             <strong className="block font-extrabold text-rdt-navy text-[18px] sm:text-[20px] leading-[1.35] mb-2">
               Print it for the fridge. Tap it in the hard moment.
             </strong>
@@ -88,30 +92,103 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
             download needed.
           </p>
 
-          <a href="#interactive-hub" className="hub-hero-banner" onClick={(e) => { const target = document.getElementById("interactive-hub"); if (target) { e.preventDefault(); target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } }} style={{ width: "100%", margin: "16px auto 0", boxSizing: "border-box", padding: "12px 14px", borderRadius: "16px", border: "3px solid var(--rdt-ink)", backgroundColor: "var(--rdt-yellow)", color: "var(--rdt-navy)", boxShadow: "4px 4px 0 var(--rdt-orange)", fontFamily: '"Poppins", system-ui, sans-serif', fontSize: "20px", fontWeight: 800, lineHeight: 1.25, textAlign: "center" , display: "block", textDecoration: "none", cursor: "pointer", textWrap: "balance" }}><span style={{ display: "block", textWrap: "balance" }}>NEW: Interactive Phone Hub</span> <span style={{ display: "block", textWrap: "balance" }}>Included FREE ($19 value)</span><span style={{ display: "block", marginTop: "5px", fontSize: "13px", fontWeight: 700, lineHeight: 1.3, textDecoration: "underline", textUnderlineOffset: "2px" }}>See it <span aria-hidden="true">↓</span></span></a>
+          <a
+            href="#interactive-hub"
+            className="hub-hero-banner ho-4"
+            onClick={(e) => {
+              const target =
+                document.getElementById(HUB_DEMO_ANCHOR) ??
+                document.getElementById("interactive-hub");
+              if (target) {
+                e.preventDefault();
+                target.scrollIntoView({
+                  behavior: window.matchMedia(
+                    "(prefers-reduced-motion: reduce)",
+                  ).matches
+                    ? "auto"
+                    : "smooth",
+                  block: "start",
+                });
+              }
+            }}
+            style={{
+              width: "100%",
+              margin: "16px auto 0",
+              boxSizing: "border-box",
+              padding: "12px 14px",
+              borderRadius: "16px",
+              border: "3px solid var(--rdt-ink)",
+              backgroundColor: "var(--rdt-yellow)",
+              color: "var(--rdt-navy)",
+              boxShadow: "4px 4px 0 var(--rdt-orange)",
+              fontFamily: '"Poppins", system-ui, sans-serif',
+              fontSize: "20px",
+              fontWeight: 800,
+              lineHeight: 1.25,
+              textAlign: "center",
+              display: "block",
+              textDecoration: "none",
+              cursor: "pointer",
+              textWrap: "balance",
+            }}
+          >
+            <span style={{ display: "block", textWrap: "balance" }}>
+              NEW: Interactive Phone Hub
+            </span>{" "}
+            <span style={{ display: "block", textWrap: "balance" }}>
+              Included FREE ($19 value)
+            </span>
+            <span
+              style={{
+                display: "block",
+                marginTop: "5px",
+                fontSize: "13px",
+                fontWeight: 700,
+                lineHeight: 1.3,
+                textDecoration: "underline",
+                textUnderlineOffset: "2px",
+              }}
+            >
+              See it <span aria-hidden="true">↓</span>
+            </span>
+          </a>
+
+          {/* Mobile-only home for the Interactive Hub phone demo. On phones
+              (max-width: 639px) the single demo instance is portalled in here
+              so it sits right under the banner; 640px and wider keep it inside
+              the Hub section, so this slot stays out of the layout there. */}
+          <div
+            id={HUB_DEMO_SLOT_MOBILE}
+            className="hub-demo-slot-mobile ho-5"
+          />
 
           {/* Price line + primary CTA sit above the video so the offer is
               above the fold on a phone. Same checkout handler as everywhere. */}
-          <p className="font-poppins font-extrabold text-rdt-navy text-[16px] sm:text-[18px] mt-4 sm:mt-6 leading-[1.4]">
-            $27 · Launch price with the Interactive Hub included · Instant download
+          <p className="ho-8 font-poppins font-extrabold text-rdt-navy text-[16px] sm:text-[18px] mt-4 sm:mt-6 leading-[1.4]">
+            $27 · Launch price with the Interactive Hub included · Instant
+            download
           </p>
 
-          <div className="mt-4 sm:mt-6 flex flex-col items-center">
+          <div className="ho-6 mt-4 sm:mt-6 flex flex-col items-center">
             <RdtButton
               onClick={onCheckout}
               label="YES, I WANT FEWER MELTDOWNS"
             />
-            <p className="font-poppins font-extrabold text-rdt-deep text-[14px] sm:text-[15px] mt-3">
-              14-Day Good Fit Promise
-            </p>
           </div>
+
+          {/* On phones the promise line moves below the price line, so it is a
+              sibling here; on tablet and desktop it still sits right under the
+              button. */}
+          <p className="ho-9 font-poppins font-extrabold text-rdt-deep text-[14px] sm:text-[15px] mt-3">
+            14-Day Good Fit Promise
+          </p>
 
           {/* Hero reel — the frame hugs the 9:16 video itself: no card, no padding.
               The reel is clickable and runs the exact same checkout handler
               (persistFunnelParams + navigate) as the CTA buttons above/below.
               The fixed 9:16 aspect-ratio plus a min-height reserve the frame's
               full height before the video paints, so nothing jumps on mobile. */}
-          <div className="mt-6 sm:mt-9 flex justify-center">
+          <div className="ho-3 mt-6 sm:mt-9 flex justify-center">
             <button
               type="button"
               onClick={onCheckout}

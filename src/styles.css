@@ -423,6 +423,78 @@
     padding: 26px 0 30px;
   }
 
+  /* The phone demo is a single instance portalled into whichever slot is
+     active: the hero slot below 640px, the Hub section slot from 640px up.
+     The min-height reserves the demo's space before it mounts, so nothing
+     jumps while the page hydrates. */
+  .hub-demo-slot-mobile {
+    display: none;
+  }
+  /* 805px is the demo's real rendered height at 360px and wider, 882px at
+     320px, so the slot holds exactly the right space before it mounts. */
+  .hub-demo-slot-desktop {
+    min-height: 805px;
+  }
+
+  /* Phones only (max-width: 639px): the hero follows the phone-first order,
+     label, headline, video, Hub banner and phone demo, buy button, intro,
+     price, promise, then the rest. 640px and wider keep the original block
+     flow exactly as it was. */
+  @media (max-width: 639px) {
+    .hub-demo-slot-desktop {
+      display: none;
+    }
+    .hub-demo-slot-mobile {
+      display: block;
+      margin-top: 18px;
+      min-height: 805px;
+    }
+    /* Narrowest phones wrap the demo a little taller. */
+    @media (max-width: 359px) {
+      .hub-demo-slot-mobile {
+        min-height: 882px;
+      }
+    }
+    .hub-demo-col {
+      display: none;
+    }
+
+    .hero-mflow {
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-mflow > * {
+      order: 10;
+    }
+    .hero-mflow > .ho-1 {
+      order: 1;
+    }
+    .hero-mflow > .ho-2 {
+      order: 2;
+    }
+    .hero-mflow > .ho-3 {
+      order: 3;
+    }
+    .hero-mflow > .ho-4 {
+      order: 4;
+    }
+    .hero-mflow > .ho-5 {
+      order: 5;
+    }
+    .hero-mflow > .ho-6 {
+      order: 6;
+    }
+    .hero-mflow > .ho-7 {
+      order: 7;
+    }
+    .hero-mflow > .ho-8 {
+      order: 8;
+    }
+    .hero-mflow > .ho-9 {
+      order: 9;
+    }
+  }
+
   /* Soft multi-color glow behind the frame. No blur filter: the gradient
      falloff does the work, so nothing repaints while scrolling. */
   .hub-halo {

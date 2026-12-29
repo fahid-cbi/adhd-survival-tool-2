@@ -145,18 +145,54 @@ export const SectionWhoMadeThisRdt = () => (
 
 /* ============ SECTION 7: PURCHASE ============ */
 const STACK_ITEMS = [
-  { lead: "The ADHD Survival Toolkit (56-page PDF).", text: "Why the ADHD brain works differently, and what to do and say for meltdowns, rejection, mornings, homework, screens, bedtime, and school." },
-  { lead: "4 wall posters (11×14).", text: "My Calm-Down Menu, My Engine Meter, My Feelings Thermometer, and My Body Clues." },
-  { lead: "The ADHD Survival Interactive Hub.", text: "An app right on your phone, no download needed. It matches your toolkit, so the moves and dosages are the same." },
-  { lead: "Inside the Hub: Feelings Thermometer, 1 to 5.", text: "Your child points to a number, and it shows what helps at that number." },
-  { lead: "Inside the Hub: Engine Meter and Body Clues.", text: "So your child can show you how their body feels and spot the clues early." },
-  { lead: "Inside the Hub: all 15 Calm-Down Menu moves.", text: "Each with its exact dosage." },
-  { lead: "Inside the Hub: rejection scripts and hard-moment cards.", text: "The words for “You hate me,” plus short cards for meltdowns, worry, mornings, after school, and being out in public." },
-  { lead: "Inside the Hub: Before I React.", text: "For the moment you're about to lose it." },
-  { lead: "Inside the Hub: morning and bedtime routines, and a transition timer kids can see.", text: "" },
-  { lead: "Inside the Hub: Where Do I Start? checklist, My Big Feelings Plan, and Start Tonight.", text: "" },
-  { lead: "The 30-day chart.", text: "Half credit when you helped, full credit when they did it alone, and a star. It's in the toolkit and on your phone." },
-  { lead: "The Day 30 certificate.", text: "“I know my Clues, my Count and my Calm.”" },
+  {
+    lead: "The ADHD Survival Toolkit (56-page PDF).",
+    text: "Why the ADHD brain works differently, and what to do and say for meltdowns, rejection, mornings, homework, screens, bedtime, and school.",
+  },
+  {
+    lead: "4 wall posters (11×14).",
+    text: "My Calm-Down Menu, My Engine Meter, My Feelings Thermometer, and My Body Clues.",
+  },
+  {
+    lead: "The ADHD Survival Interactive Hub.",
+    text: "An app right on your phone, no download needed. It matches your toolkit, so the moves and dosages are the same.",
+  },
+  {
+    lead: "Inside the Hub: Feelings Thermometer, 1 to 5.",
+    text: "Your child points to a number, and it shows what helps at that number.",
+  },
+  {
+    lead: "Inside the Hub: Engine Meter and Body Clues.",
+    text: "So your child can show you how their body feels and spot the clues early.",
+  },
+  {
+    lead: "Inside the Hub: all 15 Calm-Down Menu moves.",
+    text: "Each with its exact dosage.",
+  },
+  {
+    lead: "Inside the Hub: rejection scripts and hard-moment cards.",
+    text: "The words for “You hate me,” plus short cards for meltdowns, worry, mornings, after school, and being out in public.",
+  },
+  {
+    lead: "Inside the Hub: Before I React.",
+    text: "For the moment you're about to lose it.",
+  },
+  {
+    lead: "Inside the Hub: morning and bedtime routines, and a transition timer kids can see.",
+    text: "",
+  },
+  {
+    lead: "Inside the Hub: Where Do I Start? checklist, My Big Feelings Plan, and Start Tonight.",
+    text: "",
+  },
+  {
+    lead: "The 30-day chart.",
+    text: "Half credit when you helped, full credit when they did it alone, and a star. It's in the toolkit and on your phone.",
+  },
+  {
+    lead: "The Day 30 certificate.",
+    text: "“I know my Clues, my Count and my Calm.”",
+  },
 ];
 
 const VALUE_ROWS = [
@@ -202,7 +238,10 @@ export const SectionPurchaseRdt = ({
         guessing.
       </p>
 
-      <div className="chunky mt-8 p-5 sm:p-8" style={{ boxShadow: "8px 8px 0 var(--rdt-orange)" }}>
+      <div
+        className="chunky mt-8 p-5 sm:p-8"
+        style={{ boxShadow: "8px 8px 0 var(--rdt-orange)" }}
+      >
         <h3 className="font-krona text-rdt-navy text-[18px] leading-[1.3]">
           Everything inside the ADHD Survival Toolkit + Interactive Hub
         </h3>
@@ -213,7 +252,9 @@ export const SectionPurchaseRdt = ({
                 ✦
               </span>
               <span>
-                <strong className="font-extrabold text-rdt-navy">{b.lead}</strong>{" "}
+                <strong className="font-extrabold text-rdt-navy">
+                  {b.lead}
+                </strong>{" "}
                 {b.text}
               </span>
             </li>
@@ -229,7 +270,22 @@ export const SectionPurchaseRdt = ({
         {VALUE_ROWS.map((row) => (
           <ValueRow key={row.item} item={row.item} price={row.price} />
         ))}
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-white border-[3px] border-rdt-ink rounded-2xl px-5 py-4"><span className="font-poppins font-extrabold text-rdt-ink text-[15px] sm:text-[16px]">Interactive Phone Hub</span><span className="font-poppins shrink-0 whitespace-nowrap text-[17px]"><s className="text-rdt-deep" style={{ marginRight: "8px", fontWeight: 600 }}>$19</s> <strong style={{ color: "var(--rdt-orange)", fontWeight: 800 }}>FREE</strong></span></div>
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-white border-[3px] border-rdt-ink rounded-2xl px-5 py-4">
+          <span className="font-poppins font-extrabold text-rdt-ink text-[15px] sm:text-[16px]">
+            Interactive Phone Hub
+          </span>
+          <span className="font-poppins shrink-0 whitespace-nowrap text-[17px]">
+            <s
+              className="text-rdt-deep"
+              style={{ marginRight: "8px", fontWeight: 600 }}
+            >
+              $19
+            </s>{" "}
+            <strong style={{ color: "var(--rdt-orange)", fontWeight: 800 }}>
+              FREE
+            </strong>
+          </span>
+        </div>
         <div className="flex items-center justify-between bg-rdt-yellow border-[3px] border-rdt-ink rounded-2xl px-5 py-4">
           <span className="font-poppins font-extrabold text-rdt-ink text-[15px] sm:text-[16px]">
             Total value
@@ -509,7 +565,8 @@ export const SectionFinalCloseRdt = ({
       </p>
 
       <p className="font-krona text-rdt-ink text-[26px] mt-2">
-        ADHD Survival Toolkit + Interactive Hub | <span className="text-rdt-deep">$27</span>
+        ADHD Survival Toolkit + Interactive Hub |{" "}
+        <span className="text-rdt-deep">$27</span>
       </p>
 
       <div className="mt-6 flex flex-col items-center">
