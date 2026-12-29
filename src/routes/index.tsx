@@ -34,7 +34,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A 90-page guide with 11 printables, scripts, and routines for parents of kids with ADHD, ages 5 to 11. From an OT mom. $27 instant download.",
+          "A 56-page guide, 4 wall posters, and the Interactive Hub for parents of kids with ADHD, ages 4 to 10. From an OT mom. $27 instant download.",
       },
       {
         property: "og:title",
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "A 90-page guide with 11 printables, scripts, and routines for parents of kids with ADHD, ages 5 to 11. From an OT mom. $27 instant download.",
+          "A 56-page guide, 4 wall posters, and the Interactive Hub for parents of kids with ADHD, ages 4 to 10. From an OT mom. $27 instant download.",
       },
       { property: "og:type", content: "website" },
       {

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/checkout")({
       {
         name: "description",
         content:
-          "Complete your order for The ADHD Survival Toolkit for Parents and optional upgrade packs. Instant download with 11 printables.",
+          "Complete your order for The ADHD Survival Toolkit for Parents and optional upgrade packs. Instant download with a 56-page toolkit and 4 wall posters.",
       },
       {
         property: "og:title",
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/checkout")({
       {
         property: "og:description",
         content:
-          "Complete your order for The ADHD Survival Toolkit for Parents and optional upgrade packs. Instant download with 11 printables.",
+          "Complete your order for The ADHD Survival Toolkit for Parents and optional upgrade packs. Instant download with a 56-page toolkit and 4 wall posters.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

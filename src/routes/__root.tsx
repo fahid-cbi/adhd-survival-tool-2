@@ -21,7 +21,7 @@ import NotFound from "@/pages/NotFound";
 import appCss from "../styles.css?url";
 
 const description =
-  "A 90-page guide with 11 printables, scripts, and routines for parents of kids with ADHD, ages 5 to 11. From an OT mom. $27 instant download.";
+  "A 56-page guide, 4 wall posters, and the Interactive Hub for parents of kids with ADHD, ages 4 to 10. From an OT mom. $27 instant download.";
 const title = "The ADHD Survival Toolkit for Parents";
 const socialImage =
   "https://assets.cdn.filesafe.space/xWSBzdJJ6NYTrKHfisEx/media/6acd750a011eef2fd1560543.png";

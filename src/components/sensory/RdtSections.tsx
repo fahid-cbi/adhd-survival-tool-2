@@ -61,11 +61,11 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
                 bg="yellow"
                 className="left-1/2 -translate-x-1/2 -top-[44px]"
               />
-              <span className="inline-flex flex-col items-center justify-center bg-white border-[3px] border-rdt-ink rounded-full px-3 sm:px-6 py-2 font-poppins font-extrabold text-[10.5px] sm:text-[12px] tracking-[0.05em] sm:tracking-[0.18em] uppercase text-rdt-ink shadow-hard-ink-sm text-center leading-tight max-w-full">
-                <span className="block whitespace-nowrap">
-                  FOR KIDS WITH ADHD OR SIGNS OF IT
+              <span className="inline-flex flex-col items-center justify-center bg-white border-[3px] border-rdt-ink rounded-[20px] px-3 sm:px-6 py-2 font-poppins font-extrabold text-[10.5px] sm:text-[12px] tracking-[0.03em] sm:tracking-[0.12em] uppercase text-rdt-ink shadow-hard-ink-sm text-center leading-tight max-w-full">
+                <span className="block">
+                  ADHD SURVIVAL TOOLKIT + INTERACTIVE HUB
                 </span>
-                <span className="block whitespace-nowrap">AGES 4 TO 10</span>
+                <span className="block mt-0.5">AGES 4 TO 10 · NO DIAGNOSIS REQUIRED</span>
               </span>
             </div>
           </div>
@@ -73,18 +73,27 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
           {/* Interactive Hub teaser pill */}
           
 
-          <h1 className="font-krona text-rdt-deep text-[30px] min-[360px]:text-[34px] leading-[1.15] mt-5 sm:mt-12">
-            Help Your Child Handle Big Feelings, So One &ldquo;No&rdquo;
-            Doesn&rsquo;t{" "}
-            <span className="text-rdt-orange">Ruin the Whole Day</span>.
+          <h1 className="font-krona text-rdt-deep text-[28px] min-[360px]:text-[30px] sm:text-[34px] leading-[1.15] mt-5 sm:mt-12">
+            You said no, and now{" "}
+            <span className="text-rdt-orange">the whole afternoon is gone.</span>
           </h1>
+
+          <p className="font-poppins text-rdt-ink text-[16px] sm:text-[18px] leading-[1.55] mt-4 max-w-md mx-auto">
+            <strong className="block font-extrabold text-rdt-navy text-[18px] sm:text-[20px] leading-[1.35] mb-2">
+              Print it for the fridge. Tap it in the hard moment.
+            </strong>
+            Hang the posters where your child can point to how big the feeling
+            is, and keep the matching Interactive Hub on your phone for the
+            moment it blows up. The Hub is an app right on your phone, no
+            download needed.
+          </p>
 
           <a href="#interactive-hub" className="hub-hero-banner" onClick={(e) => { const target = document.getElementById("interactive-hub"); if (target) { e.preventDefault(); target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } }} style={{ width: "100%", margin: "16px auto 0", boxSizing: "border-box", padding: "12px 14px", borderRadius: "16px", border: "3px solid var(--rdt-ink)", backgroundColor: "var(--rdt-yellow)", color: "var(--rdt-navy)", boxShadow: "4px 4px 0 var(--rdt-orange)", fontFamily: '"Poppins", system-ui, sans-serif', fontSize: "20px", fontWeight: 800, lineHeight: 1.25, textAlign: "center" , display: "block", textDecoration: "none", cursor: "pointer", textWrap: "balance" }}><span style={{ display: "block", textWrap: "balance" }}>NEW: Interactive Phone Hub</span> <span style={{ display: "block", textWrap: "balance" }}>Included FREE ($19 value)</span><span style={{ display: "block", marginTop: "5px", fontSize: "13px", fontWeight: 700, lineHeight: 1.3, textDecoration: "underline", textUnderlineOffset: "2px" }}>See it <span aria-hidden="true">↓</span></span></a>
 
           {/* Price line + primary CTA sit above the video so the offer is
               above the fold on a phone. Same checkout handler as everywhere. */}
           <p className="font-poppins font-extrabold text-rdt-navy text-[16px] sm:text-[18px] mt-4 sm:mt-6 leading-[1.4]">
-            $27 · Instant Download
+            $27 · Launch price with the Interactive Hub included · Instant download
           </p>
 
           <div className="mt-4 sm:mt-6 flex flex-col items-center">
@@ -128,11 +137,11 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
 
           {/* Price + CTA sit directly under the video. */}
           <p className="font-poppins font-extrabold text-rdt-navy text-[18px] sm:text-[20px] mt-7 leading-[1.5]">
-            Have a plan before the next hard moment.
+            ADHD Survival Toolkit + Interactive Hub
           </p>
 
           <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-7">
-            Valued at $106. Yours today for only
+            Valued at $106. Launch price with the Interactive Hub included
           </p>
 
           <p className="font-krona font-semibold text-rdt-navy text-[48px] sm:text-[64px] leading-none mt-2">

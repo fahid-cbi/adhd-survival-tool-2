@@ -87,7 +87,7 @@ export const SectionMeetToolkit = ({
           <div className="relative z-10 chunky shadow-hard-ink p-3">
             <LightboxImage
               src={IMG_PRODUCT_FULL}
-              alt="The ADHD Survival Toolkit, all 11 printables and the guide cover"
+              alt="The ADHD Survival Toolkit printables and guide cover"
               width={2524}
               height={1133}
               loading="lazy"
@@ -191,12 +191,13 @@ const KID_BOARD_DATA: BoardData[] = [
     num: "02",
     title: "MY CALM-DOWN MENU",
     subtitle: "Your child picks what helps.",
-    desc: "Pictures of real calm-down tools. Your child points to one and tries it. It\u2019s their choice, so it works better than you telling them what to do.",
+    desc: "15 calm-down moves in 3 rows: Get It Out, Slow It Down, and Quiet Reset. Your child points to one and tries it. It\u2019s their choice, so it works better than you telling them what to do.",
     chips: [
-      "Wall push-ups",
-      "Blanket burrito",
-      "Cold water",
-      "Pinwheel breaths",
+      "Thunder Drum Countdown: tap knees loud to soft from 10 down to 1",
+      "Stomp the Bugs: stomp both feet hard 15 times",
+      "Butterfly Wing Taps: tap shoulders slowly 10 times",
+      "Blanket Burrito: wrap up snug for 2 minutes",
+      "Cool Water Splash: splash cool water on my face 5 times",
     ],
     useWhen:
       "they\u2019re upset and anything YOU suggest gets an automatic no.",
@@ -211,7 +212,7 @@ const KID_BOARD_DATA: BoardData[] = [
     num: "03",
     title: "MY ENGINE METER",
     subtitle: "So your child can show you how their body feels right now.",
-    desc: "Too fast, just right, or slow and tired. They point to the animal that matches their body. Each one comes with what they can do next.",
+    desc: "Way too fast, too fast, just right, or too slow. They point to the animal that matches their body. Each one comes with what they can do next, like Hungry Bear Crawl down the hall and back, or Alphabet Rocket Jumps from A to Z.",
     chips: [
       "\uD83D\uDC2F Tiger",
       "\uD83D\uDC30 Rabbit",
@@ -233,11 +234,11 @@ const KID_BOARD_DATA: BoardData[] = [
     subtitle: "Learn the signs before the meltdown.",
     desc: "Big feelings show up in the body first. This board teaches your child to notice them, then gives them words for what they feel.",
     chips: [
-      "Heart beating fast",
-      "Tight fists",
-      "Body getting tight",
-      "Hot face",
-      "Slow and tired",
+      "Heart Pounding",
+      "Tight Fists",
+      "Hot Face",
+      "Tummy Ache",
+      "Go Quiet",
     ],
     useWhen:
       "\u201CI don\u2019t know what\u2019s wrong\u201D is all you\u2019re getting.",
@@ -308,18 +309,18 @@ const PARENT_TOOL_DATA: BoardData[] = [
   },
   {
     num: "10",
-    title: "THE ONE-WEEK TRACKER",
-    subtitle: "Know what\u2019s actually working.",
-    desc: "Write down what you tried and what happened. At the end of the week, keep it, change it or drop it.",
+    title: "MY 30-DAY CHART",
+    subtitle: "See the progress, one day at a time.",
+    desc: "Color half the box if you helped and all of it if they did it on their own. Star any day your child used Clue. Count. Calm. on their own.",
     useWhen: "you want to KNOW whether it\u2019s working instead of guessing.",
   },
 ];
 
 const PLAN_CARD: BoardData = {
   num: "11",
-  title: "THE 90-PAGE ADHD SURVIVAL PLAN",
+  title: "THE 56-PAGE ADHD SURVIVAL TOOLKIT",
   subtitle: "For every hard part of the day.",
-  desc: "Every topic covers what it looks like, why it happens, what to do, and the exact words to say.",
+  desc: "Every topic covers what it looks like, why it happens, what to do, and the exact words to say. Plus Brain Boost, the 5-minute move before homework, with games like Figure-8 Rainbow Breath (trace a big sideways 8, 5 times).",
   chips: [
     "Meltdowns + big feelings",
     "Rejection + worry",
@@ -465,9 +466,9 @@ export const SectionWhatsInsideRdt = () => (
         </AquaHighlighter>
       </div>
 
-      {/* FOR YOUR CHILD: 7 PICTURE BOARDS */}
+      {/* FOR YOUR CHILD: 4 WALL POSTERS */}
       <div className="mt-10 flex justify-center">
-        <PillTag>FOR YOUR CHILD: 7 PICTURE BOARDS</PillTag>
+        <PillTag>FOR YOUR CHILD: 4 WALL POSTERS</PillTag>
       </div>
 
       <div className="mt-6 flex justify-center">
@@ -480,7 +481,17 @@ export const SectionWhatsInsideRdt = () => (
       </div>
 
       <div className="mt-10 space-y-12">
-        {KID_BOARD_DATA.map((board) => (
+        {KID_BOARD_DATA.slice(0, 4).map((board) => (
+          <BoardCard key={board.num} {...board} variant="kid" />
+        ))}
+      </div>
+
+      <div className="mt-12 flex justify-center">
+        <PillTag>PLUS THE PLAN + ROUTINE PRINTABLES</PillTag>
+      </div>
+
+      <div className="mt-10 space-y-12">
+        {KID_BOARD_DATA.slice(4).map((board) => (
           <BoardCard key={board.num} {...board} variant="kid" />
         ))}
       </div>
@@ -512,7 +523,7 @@ export const SectionWhatsInsideRdt = () => (
           ))}
         </div>
         <p className="text-center text-sm text-rdt-ink/70 mt-5">
-          From <em>When It Feels Like Rejection</em>, one of 11 printables
+          From <em>When It Feels Like Rejection</em>, one of the printables
           inside.
         </p>
       </div>
@@ -552,7 +563,7 @@ export const SectionWhatsInsideRdt = () => (
         </SwipeCarousel>
       </div>
 
-      {/* Card 11: 90-page plan */}
+      {/* Card 11: 56-page toolkit */}
       <div className="mt-12">
         <BoardCard {...PLAN_CARD} variant="deep" />
       </div>

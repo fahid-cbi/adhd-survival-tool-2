@@ -31,13 +31,13 @@ const toolkitIncludes = [
   "Clear explanations of sensory-seeking behavior",
   "Heavy-work and movement ideas that fit real family life",
   "After-school decompression and bedtime routines",
-  "Printable pack: quick-reference guide, tracker, prep plan, bedtime builder & daily input menu",
+  "4 wall posters: My Sensory Menu, My Body Feels, My Sensory Day and My Bedtime Routine",
 ];
 
 const schoolPackIncludes = [
   "Teacher communication templates (letter + email)",
   "Student “All About Me” profile form",
-  "Classroom break board — “Move My Body” / “Calm My Body”",
+  "Classroom break board: “Move My Body” / “Calm My Body”",
   "School conversation starters & school-to-home progress notes",
   "Coach & activity leader note for sports and extra-curriculars",
   "Everything in the Sensory Seeker Survival Toolkit",
@@ -114,7 +114,7 @@ export default function Choose() {
                   The Sensory Seeker Survival Toolkit
                 </h2>
                 <p className="text-sm md:text-base text-primary/80 font-light leading-relaxed">
-                  The 72-page guide plus the printable pack — for home,
+                  The 85-page toolkit plus 4 wall posters for home,
                   transitions, and bedtime.
                 </p>
               </div>
@@ -148,7 +148,7 @@ export default function Choose() {
                   onClick={() => openCheckout(TOOLKIT_CHECKOUT)}
                   className="w-full h-14 bg-accent hover:bg-accent/90 text-accent-foreground rounded-none px-8 tracking-wide text-base font-semibold shadow-md transition-transform duration-150 active:scale-[0.99]"
                 >
-                  Get the Toolkit — $27
+                  Get the Toolkit · $27
                 </Button>
                 <p className="text-xs text-primary/55 font-light text-center">
                   Immediate digital download • No diagnosis needed
@@ -234,7 +234,7 @@ export default function Choose() {
                   onClick={() => openCheckout(SCHOOL_PACK_CHECKOUT)}
                   className="w-full h-14 bg-accent hover:bg-accent/90 text-accent-foreground rounded-none px-8 tracking-wide text-base font-semibold shadow-lg transition-transform duration-150 active:scale-[0.99]"
                 >
-                  Get the Toolkit + School Pack — $36
+                  Get the Toolkit + School Pack · $36
                 </Button>
                 <p className="text-xs text-primary-foreground/60 font-light text-center">
                   Immediate digital download • No diagnosis needed

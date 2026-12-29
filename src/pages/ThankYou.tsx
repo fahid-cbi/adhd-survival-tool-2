@@ -25,13 +25,13 @@ type DownloadFile = { label: string; url: string; note?: string };
 const SENSORY_SEEKER_FILE: DownloadFile = {
   label: "Open Your Sensory Seeker Hub",
   url: "https://sensoryhub.modernmomuniversity.com",
-  note: "All your printable PDFs are in the Printables tab, including your 85 page Workbook and your 11\u00d714 and 18\u00d724 Wall Posters.",
+  note: "All your printable PDFs are in the Printables tab, including your 85-page Workbook and your 4 Wall Posters in 11\u00d714 and 18\u00d724.",
 };
 
 const ADHD_TOOLKIT_FILE: DownloadFile = {
   label: "Open Your ADHD Survival Hub",
   url: "https://adhdhub.modernmomuniversity.com",
-  note: "All your printable PDFs are in the Printables tab, including your 56 page Workbook, 11\u00d714 Wall Posters, and sheets you can print at home.",
+  note: "All your printable PDFs are in the Printables tab, including your 56-page Workbook, your 4 Wall Posters in 11\u00d714, and sheets you can print at home.",
 };
 
 const SCHOOL_PACK_FILE: DownloadFile = {
@@ -234,7 +234,7 @@ function OrderReceipt({
         />
         {upsellAdded ? (
           <p className="pt-1 text-sm text-[#6B7280]">
-            Includes your $12 Brain Boost Cards add-on — one click, same saved
+            Includes your $12 Brain Boost Cards add-on: one click, same saved
             card.
           </p>
         ) : null}
@@ -384,7 +384,7 @@ export default function ThankYou() {
         <p className="mt-5 min-h-[88px] text-base leading-relaxed text-[#414B56] sm:min-h-[64px] sm:text-lg">
           {order
             ? downloads.length > 0
-              ? "Your instant downloads and receipt are below — and we've also emailed your links to your inbox."
+              ? "Your instant downloads and receipt are below, and we've also emailed your links to your inbox."
               : "Your receipt is below. Your digital products are on their way to your inbox."
             : "Thank you for your purchase. Your digital products are on their way to your inbox."}
         </p>
@@ -414,7 +414,7 @@ export default function ThankYou() {
                 1
               </span>
               <p className="text-base leading-relaxed text-[#414B56]">
-                <span className="font-bold text-[#052845]">Your inbox</span> —
+                <span className="font-bold text-[#052845]">Your inbox</span>:
                 the email should arrive within a few minutes. If you have
                 multiple inboxes, check the one you used at checkout.
               </p>
@@ -425,9 +425,9 @@ export default function ThankYou() {
               </span>
               <p className="text-base leading-relaxed text-[#414B56]">
                 <span className="font-bold text-[#052845]">
-                  Your Promotions tab
+                  Your Promotions tab:
                 </span>{" "}
-                — Gmail sometimes files our emails here. Drag it to your main
+                Gmail sometimes files our emails here. Drag it to your main
                 inbox so future emails land where you&apos;ll see them.
               </p>
             </li>
@@ -437,9 +437,9 @@ export default function ThankYou() {
               </span>
               <p className="text-base leading-relaxed text-[#414B56]">
                 <span className="font-bold text-[#052845]">
-                  Your Spam folder
+                  Your Spam folder:
                 </span>{" "}
-                — if it landed here, mark it as <em>&quot;Not spam&quot;</em> so
+                If it landed here, mark it as <em>&quot;Not spam&quot;</em> so
                 we can reach you next time.
               </p>
             </li>
@@ -466,7 +466,7 @@ export default function ThankYou() {
           </h2>
           <p className="mt-4 text-base leading-relaxed text-[#414B56] sm:text-lg">
             Daily ADHD parenting tips, real-life moments, and tools you can use
-            tonight. Come say hi — we&apos;re @modernmomuniversity.
+            tonight. Come say hi. We&apos;re @modernmomuniversity.
           </p>
 
           <div className="mt-6">

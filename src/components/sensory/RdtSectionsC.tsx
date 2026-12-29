@@ -144,9 +144,24 @@ export const SectionWhoMadeThisRdt = () => (
 );
 
 /* ============ SECTION 7: PURCHASE ============ */
+const STACK_ITEMS = [
+  { lead: "The ADHD Survival Toolkit (56-page PDF).", text: "Why the ADHD brain works differently, and what to do and say for meltdowns, rejection, mornings, homework, screens, bedtime, and school." },
+  { lead: "4 wall posters (11×14).", text: "My Calm-Down Menu, My Engine Meter, My Feelings Thermometer, and My Body Clues." },
+  { lead: "The ADHD Survival Interactive Hub.", text: "An app right on your phone, no download needed. It matches your toolkit, so the moves and dosages are the same." },
+  { lead: "Inside the Hub: Feelings Thermometer, 1 to 5.", text: "Your child points to a number, and it shows what helps at that number." },
+  { lead: "Inside the Hub: Engine Meter and Body Clues.", text: "So your child can show you how their body feels and spot the clues early." },
+  { lead: "Inside the Hub: all 15 Calm-Down Menu moves.", text: "Each with its exact dosage." },
+  { lead: "Inside the Hub: rejection scripts and hard-moment cards.", text: "The words for “You hate me,” plus short cards for meltdowns, worry, mornings, after school, and being out in public." },
+  { lead: "Inside the Hub: Before I React.", text: "For the moment you're about to lose it." },
+  { lead: "Inside the Hub: morning and bedtime routines, and a transition timer kids can see.", text: "" },
+  { lead: "Inside the Hub: Where Do I Start? checklist, My Big Feelings Plan, and Start Tonight.", text: "" },
+  { lead: "The 30-day chart.", text: "Half credit when you helped, full credit when they did it alone, and a star. It's in the toolkit and on your phone." },
+  { lead: "The Day 30 certificate.", text: "“I know my Clues, my Count and my Calm.”" },
+];
+
 const VALUE_ROWS = [
-  { item: "The 90-page ADHD Survival Plan", price: "$39" },
-  { item: "7 picture boards your child can point to", price: "$29" },
+  { item: "The 56-page ADHD Survival Toolkit", price: "$39" },
+  { item: "4 wall posters your child can point to", price: "$29" },
   { item: "4 parent tools with word-for-word scripts", price: "$19" },
 ];
 
@@ -187,7 +202,26 @@ export const SectionPurchaseRdt = ({
         guessing.
       </p>
 
-      <p className="font-poppins text-white text-[16px] mt-8 mb-4">
+      <div className="chunky mt-8 p-5 sm:p-8" style={{ boxShadow: "8px 8px 0 var(--rdt-orange)" }}>
+        <h3 className="font-krona text-rdt-navy text-[18px] leading-[1.3]">
+          Everything inside the ADHD Survival Toolkit + Interactive Hub
+        </h3>
+        <ul className="mt-5 space-y-4 font-poppins text-rdt-ink text-[15px] sm:text-[16px] leading-[1.55]">
+          {STACK_ITEMS.map((b) => (
+            <li key={b.lead} className="flex items-start gap-3">
+              <span aria-hidden="true" className="shrink-0 text-rdt-orange">
+                ✦
+              </span>
+              <span>
+                <strong className="font-extrabold text-rdt-navy">{b.lead}</strong>{" "}
+                {b.text}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <p className="font-poppins text-white text-[16px] mt-10 mb-4">
         What each piece would cost on its own:
       </p>
 
@@ -206,12 +240,20 @@ export const SectionPurchaseRdt = ({
         </div>
       </div>
 
-      <p className="font-poppins font-semibold text-white text-[18px] mt-8 mb-4">
-        Yours today for only
+      <p className="font-krona text-white text-[17px] leading-[1.35] mt-8">
+        ADHD Survival Toolkit + Interactive Hub
+      </p>
+
+      <p className="font-poppins font-semibold text-white text-[18px] mt-3 mb-4">
+        Launch price with the Interactive Hub included:
       </p>
 
       <p className="font-krona font-semibold text-rdt-bright-yellow text-[48px] sm:text-[64px] leading-none">
         $27
+      </p>
+
+      <p className="font-poppins font-semibold text-white text-[14px] mt-3">
+        Instant download · 14-Day Good Fit Promise
       </p>
 
       <div className="mt-6">
@@ -336,11 +378,11 @@ const FAQS = [
   },
   {
     q: "Is this a physical book?",
-    a: "No. It\u2019s a digital download you print at home.",
+    a: "No. It\u2019s a digital download. You get the toolkit PDF, the 4 wall posters, and the Interactive Hub, an app right on your phone, no download needed.",
   },
   {
     q: "Can I read it on my phone?",
-    a: "Yes. The boards are made to be printed and hung up.",
+    a: "Yes. The Interactive Hub works right on your phone, and the posters are made to be printed and hung up.",
   },
   {
     q: "Does my child need a diagnosis?",
@@ -438,7 +480,7 @@ export const SectionFinalCloseRdt = ({
       <div className="mt-6 space-y-2 font-poppins text-rdt-ink text-[18px] leading-[1.6]">
         <p>Download it in two minutes.</p>
         <p>Print the Feelings Thermometer and the Calm-Down Menu tonight.</p>
-        <p>Show your child their new boards tomorrow.</p>
+        <p>Save the Hub to your phone home screen for the next hard moment.</p>
       </div>
 
       <div className="mt-8">
@@ -463,11 +505,11 @@ export const SectionFinalCloseRdt = ({
       </div>
 
       <p className="font-poppins font-semibold text-rdt-navy text-[16px] mt-8">
-        Valued at $106. Yours today for only
+        Launch price with the Interactive Hub included
       </p>
 
       <p className="font-krona text-rdt-ink text-[26px] mt-2">
-        The ADHD Survival Toolkit | <span className="text-rdt-deep">$27</span>
+        ADHD Survival Toolkit + Interactive Hub | <span className="text-rdt-deep">$27</span>
       </p>
 
       <div className="mt-6 flex flex-col items-center">

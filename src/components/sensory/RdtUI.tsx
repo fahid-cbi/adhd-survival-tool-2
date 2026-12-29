@@ -10,7 +10,7 @@ export const TickerBar = () => {
     "FEWER MELTDOWNS",
     "CALMER KIDS",
     "AGES 4 TO 10",
-    "PRINT TONIGHT",
+    "PRINT IT + TAP IT",
     "$27",
   ];
   const group = (
