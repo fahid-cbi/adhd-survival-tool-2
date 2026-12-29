@@ -87,7 +87,7 @@ export const SectionMeetToolkit = ({
           <div className="relative z-10 chunky shadow-hard-ink p-3">
             <LightboxImage
               src={IMG_PRODUCT_FULL}
-              alt="The ADHD Survival Toolkit — all 11 printables and the guide cover"
+              alt="The ADHD Survival Toolkit, all 11 printables and the guide cover"
               width={2524}
               height={1133}
               loading="lazy"

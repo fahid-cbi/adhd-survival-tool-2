@@ -388,7 +388,7 @@ export const TestimonialCard = ({
       <BoldText text={quote} />
     </p>
     <p className="font-krona text-rdt-deep text-[13px] mt-4 uppercase tracking-wide">
-      &mdash; {name}
+      {name}
     </p>
   </div>
 );

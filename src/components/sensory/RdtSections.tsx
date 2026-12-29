@@ -108,7 +108,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
             <button
               type="button"
               onClick={onCheckout}
-              aria-label="Get The ADHD Survival Toolkit for Parents — go to checkout"
+              aria-label="Get The ADHD Survival Toolkit for Parents, go to checkout"
               className="group relative block w-[85vw] max-w-[380px] aspect-[9/16] min-h-[420px] cursor-pointer overflow-hidden rounded-[24px] border-[3px] border-rdt-ink bg-rdt-ink p-0 shadow-hard-ink"
             >
               <video
@@ -122,7 +122,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
                 preload="auto"
                 controls={false}
                 disablePictureInPicture
-                aria-label="Three steps to help your child name a big feeling — short video"
+                aria-label="Three steps to help your child name a big feeling, short video"
                 className="absolute inset-0 block h-full w-full object-contain"
               />
             </button>
