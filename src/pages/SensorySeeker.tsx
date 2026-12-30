@@ -16,6 +16,7 @@ import {
 import {
   SectionProofRdt,
   SectionWhoMadeThisRdt,
+  SectionMomsSayingRdt,
   SectionPurchaseRdt,
   SectionForYouRdt,
   SectionQuestionsRdt,
@@ -77,6 +78,9 @@ export default function SensorySeeker() {
 
       <div className="h-[3px] w-full bg-rdt-ink" aria-hidden="true" />
       <SectionWhoMadeThisRdt />
+
+      <div className="h-[3px] w-full bg-rdt-ink" aria-hidden="true" />
+      <SectionMomsSayingRdt />
 
       <div className="h-[3px] w-full bg-rdt-ink" aria-hidden="true" />
       <SectionPurchaseRdt onCheckout={handleCheckout} />

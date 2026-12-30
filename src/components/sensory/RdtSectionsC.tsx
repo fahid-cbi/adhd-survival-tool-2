@@ -143,6 +143,98 @@ export const SectionWhoMadeThisRdt = () => (
   </section>
 );
 
+/* ============ SECTION 6B: WHAT MOMS ARE SAYING ============ */
+const MOM_QUOTES = [
+  {
+    name: "Ananta",
+    label: "Verified buyer",
+    quote:
+      "They are by far the most comprehensive and practical resources I've come across for my almost 5 year old, who is definitely a sensory seeker. We've already spent thousands of dollars on parent coaching, and I genuinely wish I'd discovered your guides sooner!",
+  },
+  {
+    name: "Veronica",
+    label: "Verified buyer",
+    quote:
+      "It's definitely been helpful! ...The teacher part was a great way to quickly get the new teacher up to speed!",
+  },
+  {
+    name: "Sterling",
+    label: "Verified buyer",
+    quote:
+      "The hub is incredible! When I purchased the toolkits I just printed everything, but having the hub is [so] helpful for a mom on the go who doesn't always have the papers.",
+  },
+  {
+    name: "Ananta",
+    label: "Verified buyer",
+    quote:
+      "We've already done some brain exercises and I've shown my son the charts. He is already excited about his bedtime routine! He was very happy to do some heavy body movement yesterday night.",
+  },
+  {
+    name: "Cynda",
+    label: "Verified buyer",
+    quote:
+      "Thank you for the wonderful information packets. Looking forward to getting other new information from you!",
+  },
+  {
+    name: "Katie",
+    label: "Verified buyer, early childhood special education teacher",
+    quote:
+      "I'm an early childhood special education teacher and know the value in these tools. It's honestly exactly what I've been looking for for my students, too!",
+  },
+];
+
+export const SectionMomsSayingRdt = () => (
+  <section className="bg-rdt-aqua px-6 py-[72px]">
+    <div className="max-w-5xl mx-auto">
+      <h2 className="font-krona uppercase text-rdt-deep text-center text-[24px] sm:text-[28px] leading-[1.15]">
+        What moms are saying
+      </h2>
+
+      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {MOM_QUOTES.map((t, i) => (
+          <figure
+            key={`${t.name}-${i}`}
+            className="flex flex-col bg-cream border-[3px] border-rdt-ink rounded-3xl p-6 shadow-hard-ink-sm"
+          >
+            <div className="flex items-center gap-3">
+              {/* small five-color accent strip */}
+              <span
+                aria-hidden="true"
+                className="flex h-[6px] w-14 shrink-0 overflow-hidden rounded-full"
+              >
+                <i className="hub-c-coral flex-1" />
+                <i className="hub-c-gold flex-1" />
+                <i className="hub-c-teal flex-1" />
+                <i className="hub-c-purple flex-1" />
+                <i className="hub-c-sky flex-1" />
+              </span>
+              <span
+                aria-hidden="true"
+                className="font-krona text-rdt-orange text-[30px] leading-[0.6]"
+              >
+                &ldquo;
+              </span>
+            </div>
+
+            <blockquote className="mt-3 font-poppins italic text-rdt-ink text-[16px] leading-[1.6]">
+              {t.quote}
+            </blockquote>
+
+            <figcaption className="mt-5">
+              <p className="font-krona text-rdt-deep text-[13px] uppercase tracking-wide">
+                {t.name}
+              </p>
+              <p className="font-poppins text-rdt-ink/70 text-[12px] mt-1 leading-[1.4]">
+                {t.label}
+              </p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
 /* ============ SECTION 7: PURCHASE ============ */
 const STACK_ITEMS = [
   {
