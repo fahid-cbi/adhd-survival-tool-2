@@ -216,7 +216,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
               </span>
               <span className="mt-2 font-poppins italic text-rdt-ink text-[14px] sm:text-[15px] leading-[1.5]">
                 &ldquo;By far the most comprehensive and practical resources
-                I&rsquo;ve come across.&rdquo;
+                I've come across.&rdquo;
               </span>
               <span className="mt-1 font-poppins text-rdt-ink/70 text-[12px] leading-[1.4]">
                 Ananta, verified buyer
