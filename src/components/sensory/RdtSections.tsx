@@ -174,6 +174,54 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
               onClick={onCheckout}
               label="YES, I WANT FEWER MELTDOWNS"
             />
+
+            {/* One short hero testimonial, directly under the first buy
+                button. Tapping it smooth-scrolls to the full
+                "What moms are saying" section. Compact: no card, no stars. */}
+            <button
+              type="button"
+              onClick={() => {
+                const target = document.getElementById("what-moms-are-saying");
+                if (!target) return;
+                const reduce = window.matchMedia(
+                  "(prefers-reduced-motion: reduce)",
+                ).matches;
+                target.scrollIntoView({
+                  behavior: reduce ? "auto" : "smooth",
+                  block: "start",
+                });
+                if (reduce) return;
+                // Images above this section can finish loading mid-scroll and
+                // pull it up, so re-align once the smooth scroll settles.
+                window.setTimeout(
+                  () =>
+                    target.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    }),
+                  900,
+                );
+              }}
+              className="mt-4 flex max-w-[320px] cursor-pointer flex-col items-center text-center"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-[5px] w-10 shrink-0 overflow-hidden rounded-full"
+              >
+                <i className="hub-c-coral flex-1" />
+                <i className="hub-c-gold flex-1" />
+                <i className="hub-c-teal flex-1" />
+                <i className="hub-c-purple flex-1" />
+                <i className="hub-c-sky flex-1" />
+              </span>
+              <span className="mt-2 font-poppins italic text-rdt-ink text-[14px] sm:text-[15px] leading-[1.5]">
+                &ldquo;By far the most comprehensive and practical resources
+                I&rsquo;ve come across.&rdquo;
+              </span>
+              <span className="mt-1 font-poppins text-rdt-ink/70 text-[12px] leading-[1.4]">
+                Ananta, verified buyer
+              </span>
+            </button>
           </div>
 
           {/* On phones the promise line moves below the price line, so it is a

@@ -184,7 +184,7 @@ const MOM_QUOTES = [
 ];
 
 export const SectionMomsSayingRdt = () => (
-  <section className="bg-rdt-aqua px-6 py-[72px]">
+  <section id="what-moms-are-saying" className="bg-rdt-aqua px-6 py-[72px]">
     <div className="max-w-5xl mx-auto">
       <h2 className="font-krona uppercase text-rdt-deep text-center text-[24px] sm:text-[28px] leading-[1.15]">
         What moms are saying
