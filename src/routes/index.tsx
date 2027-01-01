@@ -109,6 +109,16 @@ export const Route = createFileRoute("/")({
         href: GOCHI_HAND_WOFF2,
         crossOrigin: "anonymous",
       },
+      {
+        rel: "stylesheet",
+        href: "https://mmu-sales-trim.modernmomuniversity.workers.dev/adhd.css",
+      },
+    ],
+    scripts: [
+      {
+        src: "https://mmu-sales-trim.modernmomuniversity.workers.dev/adhd.js",
+        defer: true,
+      },
     ],
   }),
   component: SensorySeeker,
