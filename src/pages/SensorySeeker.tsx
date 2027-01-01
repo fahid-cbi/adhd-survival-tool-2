@@ -24,6 +24,7 @@ import {
 } from "@/components/sensory/RdtSectionsC";
 import { ImageLightbox } from "@/components/sensory/ImageLightbox";
 import { KitInteractiveHub } from "@/components/sensory/KitInteractiveHub";
+import { NewYearSaleBanner } from "@/components/NewYearSaleBanner";
 
 export default function SensorySeeker() {
   const navigate = useNavigate();
@@ -53,6 +54,9 @@ export default function SensorySeeker() {
 
   return (
     <div className="min-h-screen bg-rdt-aqua font-poppins selection:bg-rdt-yellow/40">
+      {/* Temporary New Year flash sale. Self-hides at the fixed UTC cutoff. */}
+      <NewYearSaleBanner />
+
       <SectionHero onCheckout={handleCheckout} />
 
       {/* hidden anchor ref so the sticky bar still triggers after the hero CTA */}

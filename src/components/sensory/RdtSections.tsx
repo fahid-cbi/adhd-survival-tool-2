@@ -19,6 +19,7 @@ import {
   UseItWhen,
 } from "./RdtUI";
 import { HUB_DEMO_ANCHOR, HUB_DEMO_SLOT_MOBILE } from "./KitInteractiveHub";
+import { NyePriceLine } from "../NewYearSaleBanner";
 
 const PHOTO_ENGINE_METER_HERO =
   "https://vibe.filesafe.space/1791786433923042602/attachments/b562031b-a019-404e-b4ed-b7249a46d2e8.jpg";
@@ -272,6 +273,8 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
           <p className="font-krona font-semibold text-rdt-navy text-[48px] sm:text-[64px] leading-none mt-2">
             $27
           </p>
+
+          <NyePriceLine className="mt-2" />
 
           <div className="mt-6 flex flex-col items-center">
             <RdtButton

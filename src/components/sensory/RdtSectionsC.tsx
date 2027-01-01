@@ -13,6 +13,7 @@ import {
   ValueRow,
 } from "./RdtUI";
 import { LightboxImage } from "./ImageLightbox";
+import { NyePriceLine } from "../NewYearSaleBanner";
 
 const IMG_LINDSEY =
   "https://vibe.filesafe.space/1791786433923042602/attachments/f908d055-a5db-4941-9bd0-8fc8460e3093.jpg";
@@ -400,6 +401,8 @@ export const SectionPurchaseRdt = ({
         $27
       </p>
 
+      <NyePriceLine tone="dark" />
+
       <p className="font-poppins font-semibold text-white text-[14px] mt-3">
         Instant download · 14-Day Good Fit Promise
       </p>
@@ -660,6 +663,8 @@ export const SectionFinalCloseRdt = ({
         ADHD Survival Toolkit + Interactive Hub |{" "}
         <span className="text-rdt-deep">$27</span>
       </p>
+
+      <NyePriceLine />
 
       <div className="mt-6 flex flex-col items-center">
         <RdtButton onClick={onCheckout} label="YES, I WANT FEWER MELTDOWNS" />
