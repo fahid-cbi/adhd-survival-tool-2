@@ -24,7 +24,7 @@ import {
 } from "@/components/sensory/RdtSectionsC";
 import { ImageLightbox } from "@/components/sensory/ImageLightbox";
 import { KitInteractiveHub } from "@/components/sensory/KitInteractiveHub";
-import { NewYearSaleBanner } from "@/components/NewYearSaleBanner";
+import { NewYearSaleBanner, NyeCodeLine } from "@/components/NewYearSaleBanner";
 
 export default function SensorySeeker() {
   const navigate = useNavigate();
@@ -112,20 +112,23 @@ export default function SensorySeeker() {
 
       {/* MOBILE STICKY BOTTOM BAR — slim, price left / buy right */}
       {showSticky && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center gap-3 border-t-[3px] border-rdt-ink bg-rdt-aqua px-3 py-2">
-          <div className="flex shrink-0 flex-col leading-none">
-            <span className="font-krona text-[15px] text-rdt-deep">$27</span>
-            <span className="font-poppins text-[10px] text-rdt-ink/70 mt-1">
-              Instant download
-            </span>
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t-[3px] border-rdt-ink bg-rdt-aqua px-3 pb-2 pt-1">
+          <NyeCodeLine className="nye-code-line--bar" />
+          <div className="flex items-center gap-3 pt-1">
+            <div className="flex shrink-0 flex-col leading-none">
+              <span className="font-krona text-[15px] text-rdt-deep">$27</span>
+              <span className="font-poppins text-[10px] text-rdt-ink/70 mt-1">
+                Instant download
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleCheckout}
+              className="ml-auto flex-1 max-w-[210px] rounded-full border-[3px] border-rdt-ink bg-rdt-orange px-4 py-2.5 font-krona text-[13px] uppercase leading-none text-rdt-ink shadow-hard-ink-sm transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            >
+              Get the Toolkit →
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleCheckout}
-            className="ml-auto flex-1 max-w-[210px] rounded-full border-[3px] border-rdt-ink bg-rdt-orange px-4 py-2.5 font-krona text-[13px] uppercase leading-none text-rdt-ink shadow-hard-ink-sm transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-          >
-            Get the Toolkit →
-          </button>
         </div>
       )}
     </div>

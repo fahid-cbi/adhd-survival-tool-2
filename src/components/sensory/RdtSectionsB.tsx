@@ -16,6 +16,7 @@ import {
   UseItWhen,
 } from "./RdtUI";
 import { LightboxImage } from "./ImageLightbox";
+import { NyeCodeLine } from "../NewYearSaleBanner";
 
 const IMG_PRODUCT_FULL =
   "https://vibe.filesafe.space/1791786433923042602/attachments/eb194081-961f-4c84-be7b-7c000fa94387.png";
@@ -152,6 +153,7 @@ export const SectionMeetToolkit = ({
       </div>
 
       <div className="mt-8 flex flex-col items-center">
+        <NyeCodeLine />
         <RdtButton onClick={onCheckout} label="YES, I WANT FEWER MELTDOWNS" />
       </div>
     </div>

@@ -1156,15 +1156,19 @@
   .nye-banner__code-wrap {
     white-space: nowrap;
   }
-  .nye-banner__code {
+  /* Bright, high-contrast code pill: solid orange, navy text, navy outline.
+     Used in the banner, every sale price line and every buy-button code line. */
+  .nye-banner__code,
+  .nye-code-pill {
     display: inline-block;
-    padding: 1px 6px;
-    border: 1.5px solid var(--nye-gold);
+    padding: 1px 8px;
+    border: 2px solid var(--nye-navy);
     border-radius: 7px;
-    background-color: #e4ac5c38;
-    color: var(--nye-gold);
+    background-color: var(--nye-orange);
+    color: var(--nye-navy);
     font-weight: 800;
     letter-spacing: 0.06em;
+    white-space: nowrap;
   }
   .nye-banner__deadline {
     display: flex;
@@ -1437,6 +1441,33 @@
   .nye-price--on-dark .nye-price__arrow,
   .nye-price--on-dark .nye-price__now {
     color: var(--nye-orange-bright);
+  }
+
+  /* "Use code NYE10 for $10 off" line, directly above every main buy button. */
+  .nye-code-line {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: 14px auto 10px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background-color: var(--nye-navy);
+    color: var(--nye-cream);
+    font-family: "Poppins", system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.35;
+    text-align: center;
+  }
+  .nye-code-line--on-dark {
+    background-color: var(--nye-cream);
+    color: var(--nye-navy);
+  }
+  /* Slim variant inside the mobile sticky buy bar. */
+  .nye-code-line--bar {
+    margin: 3px auto 0;
+    padding: 2px 9px;
+    font-size: 11.5px;
   }
 }
 

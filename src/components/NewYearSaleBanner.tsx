@@ -189,7 +189,36 @@ export function NyePriceLine({
       <span className="nye-price__arrow" aria-hidden="true">
         →
       </span>
-      <span className="nye-price__now">Only $17 with code NYE10</span>
+      <span className="nye-price__now">
+        Only $17 with code <span className="nye-code-pill">NYE10</span>
+      </span>
+    </p>
+  );
+}
+
+/**
+ * Small "Use code NYE10 for $10 off" line that sits directly above every main
+ * buy button. Navy label with bold cream text and the bright orange code pill.
+ * `tone="dark"` inverts the label on navy/teal sections so it stays readable.
+ * Hides with the rest of the sale at the fixed UTC cutoff.
+ */
+export function NyeCodeLine({
+  tone = "light",
+  className = "",
+}: {
+  tone?: "light" | "dark";
+  className?: string;
+}) {
+  const active = useNyeSaleActive();
+  if (!active) return null;
+
+  return (
+    <p
+      className={`nye-code-line${tone === "dark" ? " nye-code-line--on-dark" : ""} ${className}`}
+    >
+      <span>
+        Use code <span className="nye-code-pill">NYE10</span> for $10 off
+      </span>
     </p>
   );
 }

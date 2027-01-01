@@ -13,7 +13,7 @@ import {
   ValueRow,
 } from "./RdtUI";
 import { LightboxImage } from "./ImageLightbox";
-import { NyePriceLine } from "../NewYearSaleBanner";
+import { NyeCodeLine, NyePriceLine } from "../NewYearSaleBanner";
 
 const IMG_LINDSEY =
   "https://vibe.filesafe.space/1791786433923042602/attachments/f908d055-a5db-4941-9bd0-8fc8460e3093.jpg";
@@ -416,6 +416,7 @@ export const SectionPurchaseRdt = ({
       </div>
 
       <div className="mt-8 flex flex-col items-center">
+        <NyeCodeLine tone="dark" />
         <RdtButton onClick={onCheckout} label="YES, I WANT FEWER MELTDOWNS" />
       </div>
 
@@ -667,6 +668,7 @@ export const SectionFinalCloseRdt = ({
       <NyePriceLine />
 
       <div className="mt-6 flex flex-col items-center">
+        <NyeCodeLine />
         <RdtButton onClick={onCheckout} label="YES, I WANT FEWER MELTDOWNS" />
         <p className="font-poppins text-rdt-ink text-[15px] mt-4">
           Instant download. Print tonight.

@@ -19,7 +19,7 @@ import {
   UseItWhen,
 } from "./RdtUI";
 import { HUB_DEMO_ANCHOR, HUB_DEMO_SLOT_MOBILE } from "./KitInteractiveHub";
-import { NyePriceLine } from "../NewYearSaleBanner";
+import { NyeCodeLine, NyePriceLine } from "../NewYearSaleBanner";
 
 const PHOTO_ENGINE_METER_HERO =
   "https://vibe.filesafe.space/1791786433923042602/attachments/b562031b-a019-404e-b4ed-b7249a46d2e8.jpg";
@@ -171,6 +171,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
           </p>
 
           <div className="ho-6 mt-4 sm:mt-6 flex flex-col items-center">
+            <NyeCodeLine />
             <RdtButton
               onClick={onCheckout}
               label="YES, I WANT FEWER MELTDOWNS"
@@ -277,6 +278,7 @@ export function SectionHero({ onCheckout }: { onCheckout: () => void }) {
           <NyePriceLine className="mt-2" />
 
           <div className="mt-6 flex flex-col items-center">
+            <NyeCodeLine />
             <RdtButton
               onClick={onCheckout}
               label="YES, I WANT FEWER MELTDOWNS"
